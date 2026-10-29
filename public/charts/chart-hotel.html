@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Customer Service Satisfaction</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT & COLOR PALETTE ═══════════════ */
+:root {
+  /* System Palette (fixed) */
+  --color-white:         #FFFFFF;
+  --color-light-gray:    #DDDDDD;
+  --color-gray:          #D9D9D9;
+  --color-off-white:     #F9F5F2;
+  --color-dark-gray:     #242423;
+  --color-black:         #000000;
+  --color-pink:          #FE92EA;
+  --color-bright-yellow: #E7F192;
+  --color-golden-yellow: #FED238;
+  --color-red:           #DC341E;
+  --color-teal:          #29A68D;
+  --color-light-blue:    #8F9BFF;
+  --color-brick-red:     #9E322D;
+  --color-lavender:      #C6A2FF;
+
+  --bezier: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+  color: var(--color-black);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════ CHART WRAPPER ═══════════════ */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-black);
+  border-radius: 16px;
+  padding: 14px 16px 12px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-title {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  color: var(--color-black);
+}
+
+.pies-container {
+  display: flex;
+  justify-content: space-around;
+  gap: 20px;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.pie-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.pie-year {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--color-black);
+}
+
+.canvas-holder {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.chart-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative;
+  z-index: 5;
+}
+
+/* Custom Legend */
+.custom-legend {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 20px;
+}
+
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-black);
+}
+
+.leg-color {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--color-black);
+}
+.lc-exc { background: var(--color-teal); }
+.lc-goo { background: var(--color-light-blue); }
+.lc-sat { background: var(--color-golden-yellow); }
+.lc-poo { background: var(--color-pink); }
+.lc-vpo { background: var(--color-red); }
+
+/* Custom Tooltip */
+#cht-tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-black);
+  padding: 8px 12px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-black);
+  white-space: nowrap;
+  opacity: 0;
+  transition: all .2s var(--bezier);
+  transform: translateY(10px);
+  z-index: 100;
+}
+
+#cht-tip.vis { opacity: 1; transform: translateY(0); }
+#cht-tip .tm {
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: var(--color-black);
+  border-bottom: 1.5px solid var(--color-black);
+  padding-bottom: 4px;
+  text-transform: uppercase;
+}
+#cht-tip .tr { display: flex; align-items: center; gap: 8px; }
+.dot {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--color-black);
+  flex-shrink: 0;
+}
+
+/* Intro Animation */
+@keyframes fUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.chart-wrap { animation: fUp .5s var(--bezier) both; }
+
+@media (max-width: 600px) {
+  .chart-wrap { min-height: 180px; }
+}
+</style>
+</head>
+<body>
+
+  <div class="chart-wrap" id="cWrap">
+    <div class="chart-title">HOTEL CUSTOMER SERVICE SATISFACTION</div>
+    
+    <div class="pies-container">
+      <div class="pie-box">
+        <div class="pie-year">2005</div>
+        <div class="canvas-holder">
+          <canvas id="c2005"></canvas>
+        </div>
+      </div>
+      <div class="pie-box">
+        <div class="pie-year">2010</div>
+        <div class="canvas-holder">
+          <canvas id="c2010"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-legend">
+      <div class="leg-item"><div class="leg-color lc-exc"></div>Excellent</div>
+      <div class="leg-item"><div class="leg-color lc-goo"></div>Good</div>
+      <div class="leg-item"><div class="leg-color lc-sat"></div>Satisfactory</div>
+      <div class="leg-item"><div class="leg-color lc-poo"></div>Poor</div>
+      <div class="leg-item"><div class="leg-color lc-vpo"></div>Very poor</div>
+    </div>
+
+    <div id="cht-tip">
+      <div class="tm" id="ct-yr">—</div>
+      <div class="tr"><span class="dot" id="ct-dot"></span><span id="ct-val">—</span></div>
+    </div>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SF = "'Manrope', sans-serif";
+
+// Data Mapping
+const LABELS = ['Excellent', 'Good', 'Satisfactory', 'Poor', 'Very poor'];
+const DATA_2005 = [5, 14, 45, 21, 15];
+const DATA_2010 = [28, 39, 17, 12, 4];
+
+// Get variables directly from CSS
+const rootStyle = getComputedStyle(document.documentElement);
+const cBlack        = rootStyle.getPropertyValue('--color-black').trim();
+const cTeal         = rootStyle.getPropertyValue('--color-teal').trim();
+const cLightBlue    = rootStyle.getPropertyValue('--color-light-blue').trim();
+const cGoldenYellow = rootStyle.getPropertyValue('--color-golden-yellow').trim();
+const cPink         = rootStyle.getPropertyValue('--color-pink').trim();
+const cRed          = rootStyle.getPropertyValue('--color-red').trim();
+
+const COLORS = [cTeal, cLightBlue, cGoldenYellow, cPink, cRed];
+const BORDER_COLORS = [cBlack, cBlack, cBlack, cBlack, cBlack];
+
+// Common Chart Options
+const commonOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: { duration: 1200, easing: 'easeInOutCubic', animateRotate: true, animateScale: false },
+  legend: { display: false },
+  tooltips: { enabled: false },
+  hover: { mode: 'nearest', intersect: true, animationDuration: 150 }
+};
+
+let c05, c10;
+
+// Build both pies. Called only after fonts + layout settle (see bottom of
+// file) — if a font swap reflows the layout and resizes the canvas while the
+// chart is animating, Chart.js 2.9 cancels the rotate and snaps to the end.
+function buildCharts() {
+  c05 = new Chart($('c2005').getContext('2d'), {
+    type: 'pie',
+    data: {
+      labels: LABELS,
+      datasets: [{
+        data: DATA_2005,
+        backgroundColor: COLORS,
+        borderColor: BORDER_COLORS,
+        borderWidth: 3,
+        hoverBackgroundColor: COLORS,
+        hoverBorderColor: BORDER_COLORS,
+        hoverBorderWidth: 3
+      }]
+    },
+    options: commonOpts
+  });
+
+  c10 = new Chart($('c2010').getContext('2d'), {
+    type: 'pie',
+    data: {
+      labels: LABELS,
+      datasets: [{
+        data: DATA_2010,
+        backgroundColor: COLORS,
+        borderColor: BORDER_COLORS,
+        borderWidth: 3,
+        hoverBackgroundColor: COLORS,
+        hoverBorderColor: BORDER_COLORS,
+        hoverBorderWidth: 3
+      }]
+    },
+    options: commonOpts
+  });
+
+  attachHoverEvent('c2005', c05, '2005');
+  attachHoverEvent('c2010', c10, '2010');
+}
+
+// Custom Tooltip Logic
+const cW = $('cWrap');
+const tip = $('cht-tip');
+let ht;
+
+function attachHoverEvent(canvasId, chartObj, year) {
+  const canvas = $(canvasId);
+  
+  canvas.addEventListener('mousemove', e => {
+    clearTimeout(ht);
+    const r = cW.getBoundingClientRect();
+    const pts = chartObj.getElementsAtEvent(e);
+    
+    if (!pts || !pts.length) { 
+      ht = setTimeout(() => tip.classList.remove('vis'), 120); 
+      return; 
+    }
+    
+    const i = pts[0]._index;
+    
+    // Update tooltip content
+    $('ct-yr').textContent = `${LABELS[i]} (${year})`;
+    $('ct-val').textContent = `${chartObj.data.datasets[0].data[i]}%`;
+    $('ct-dot').style.backgroundColor = COLORS[i];
+
+    // Position tooltip
+    let x = e.clientX - r.left + 15;
+    let y = e.clientY - r.top - 40;
+    
+    if (x + 150 > cW.offsetWidth) x -= 170;
+    if (y < 0) y = 10;
+    
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+    tip.classList.add('vis');
+  });
+
+  canvas.addEventListener('mouseleave', () => { 
+    ht = setTimeout(() => tip.classList.remove('vis'), 140);
+  });
+}
+
+// Defer chart creation until web fonts are loaded and the flex layout has
+// settled. Otherwise the Manrope font swap reflows the legend/labels,
+// resizes the pie canvas mid-animation, and Chart.js cancels the rotate.
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(function () { requestAnimationFrame(buildCharts); });
+} else {
+  setTimeout(buildCharts, 200);
+}
+
+// Report natural height
+function reportHeight() {
+  var h = document.documentElement.scrollHeight || document.body.scrollHeight;
+  try { parent.postMessage({ type: 'chart-resize', height: h }, '*'); } catch(e) {}
+}
+window.addEventListener('load', function() { setTimeout(reportHeight, 50); setTimeout(reportHeight, 1300); });
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/roughjs@4.3.1/bundled/rough.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-rough@0.2.0/dist/chartjs-plugin-rough.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gb-light: rgba(255, 255, 255, 0.08);
+      --text:     #e6dfce;
+      --bezier:   cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: auto;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Livvic', sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: auto;
+      background: transparent;
+      border: 1px solid var(--gb-light);
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      overflow: hidden;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      animation: fUp .8s var(--bezier) both;
+    }
+    .chart-wrap::before, .chart-wrap::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      border-color: rgba(255,255,255,0.08);
+      border-style: solid;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .chart-wrap::before { top: 16px; left: 16px; border-width: 2px 0 0 2px; border-radius: 6px 0 0 0; }
+    .chart-wrap::after  { bottom: 16px; right: 16px; border-width: 0 2px 2px 0; border-radius: 0 0 6px 0; }
+    @keyframes fUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .chart-title {
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .line-holder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 200px;
+    }
+    .custom-legend {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px 24px;
+    }
+    .leg-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(230,223,206,0.8); }
+    .leg-color { width: 12px; height: 12px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="chart-wrap" id="cWrap">
+    <div class="chart-title">Percentage of age groups visiting the cinema, 2000–2011</div>
+    <div class="line-holder">
+      <canvas id="cLine"></canvas>
+    </div>
+    <div class="custom-legend">
+      <div class="leg-item">
+        <div class="leg-color" style="background:#ef9d6a;box-shadow:0 0 8px rgba(239,157,106,0.6);"></div>7–14
+      </div>
+      <div class="leg-item">
+        <div class="leg-color" style="background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,0.6);"></div>15–24
+      </div>
+      <div class="leg-item">
+        <div class="leg-color" style="background:#45bca9;box-shadow:0 0 8px rgba(69,188,169,0.6);"></div>25–35
+      </div>
+      <div class="leg-item">
+        <div class="leg-color" style="background:#8b5cf6;box-shadow:0 0 8px rgba(139,92,246,0.6);"></div>35 and over
+      </div>
+    </div>
+  </div>
+  <script>
+    const labels = ['2000','','','2002','','','2004','','','2006','','','2008','','','2010','2011'];
+    const data = {
+      labels,
+      datasets: [
+        { label:'7-14',        data:[11,17,15,13,13,18.5,19,15,17,22,26,31,25,34,39,37,31],   borderColor:'#ef9d6a', backgroundColor:'rgba(239,157,106,0)', fill:false, borderWidth:2.5, pointRadius:0, pointHoverRadius:7, pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'#ef9d6a', pointHoverBorderWidth:2, lineTension:0 },
+        { label:'15-24',       data:[16,20,23.5,25.5,26.5,30,34,33,44.5,34.5,50,37,37,52,52,57.5,52.5], borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0)', fill:false, borderWidth:2.5, pointRadius:0, pointHoverRadius:7, pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'#ef4444', pointHoverBorderWidth:2, lineTension:0 },
+        { label:'25-35',       data:[4,7,8,7,10,11,11.5,15,15,20,24.5,18.5,18.5,33,32.5,24,30.5], borderColor:'#45bca9', backgroundColor:'rgba(69,188,169,0)', fill:false, borderWidth:2.5, pointRadius:0, pointHoverRadius:7, pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'#45bca9', pointHoverBorderWidth:2, lineTension:0 },
+        { label:'35 and over', data:[2,3.5,3,2,3.5,3,4,4,5,5.5,5.5,8,6,10.5,10.5,11.5,14], borderColor:'#8b5cf6', backgroundColor:'rgba(139,92,246,0)', fill:false, borderWidth:2.5, pointRadius:0, pointHoverRadius:7, pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'#8b5cf6', pointHoverBorderWidth:2, lineTension:0 }
+      ]
+    };
+    const config = {
+      type: 'line',
+      data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 25 } },
+        animation: { duration: 1200, easing: 'easeOutQuart' },
+        legend: { display: false },
+        tooltips: { enabled: false },
+        hover: { mode: 'index', intersect: false, animationDuration: 0 },
+        plugins: { rough: { roughness: 0.8, bowing: 0.5, step: 0.5, fillStyle: 'hachure', fillWeight: 1, hachureAngle: -45, hachureGap: 4 } },
+        scales: {
+          xAxes: [{
+            gridLines: { display: false, drawBorder: false },
+            ticks: { fontColor: 'transparent', fontFamily:"'Livvic',sans-serif", fontSize:13, padding:8 }
+          }],
+          yAxes: [{
+            gridLines: { display:true, color:'rgba(255,255,255,0.03)', zeroLineColor:'rgba(255,255,255,0.03)', drawBorder:false },
+            ticks: { fontFamily:"'Livvic',sans-serif", fontColor:'rgba(230,223,206,0.4)', fontSize:13, padding:8, min:0, max:60, stepSize:10 },
+            scaleLabel: { display:true, labelString:'PERCENTAGE', fontColor:'rgba(255,255,255,0.4)', fontFamily:"'Livvic',sans-serif", fontSize:14 }
+          }]
+        }
+      },
+      plugins: [{
+        id: 'smartXLabels',
+        afterDraw: function(chart) {
+          var xAxis = chart.scales['x-axis-0'];
+          if (!xAxis) return;
+          var ctx = chart.ctx;
+          ctx.save();
+          ctx.font = "13px 'Livvic', sans-serif";
+          ctx.fillStyle = "rgba(230,223,206,0.6)";
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          var rotationDeg = xAxis.labelRotation || 0;
+          var rotationRad = rotationDeg * Math.PI / 180;
+          chart.data.labels.forEach(function(label, index) {
+            if (!label) return;
+            var xCenter = xAxis.getPixelForTick(index);
+            var textWidth = ctx.measureText(label).width;
+            var yCenter = xAxis.top + 12 + (textWidth / 2) * Math.sin(rotationRad);
+            ctx.translate(xCenter, yCenter);
+            ctx.rotate(-rotationRad);
+            ctx.fillText(label, 0, 0);
+            ctx.rotate(rotationRad);
+            ctx.translate(-xCenter, -yCenter);
+          });
+          ctx.restore();
+        }
+      }]
+    };
+    setTimeout(() => {
+      const ctx = document.getElementById('cLine').getContext('2d');
+      new Chart(ctx, config);
+    }, 150);
+
+    function reportHeight() {
+      var h = document.documentElement.scrollHeight || document.body.scrollHeight;
+      try { parent.postMessage({ type: 'chart-resize', height: h }, '*'); } catch(e) {}
+    }
+    window.addEventListener('load', function() {
+      setTimeout(reportHeight, 50);
+      setTimeout(reportHeight, 1300);
+      window.addEventListener('resize', reportHeight);
+    });
+  </script>
+</body>
+</html>

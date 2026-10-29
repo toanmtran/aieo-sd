@@ -1,0 +1,436 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Shared styles. Feature styles live in src/styles and are imported
+   after this file by the root layout, in a fixed order. */
+
+/* ═══════════════ ROOT THEME — NEUBRUTALISM ═══════════════ */
+:root {
+  /* System palette (fixed) */
+  --color-white:         #FFFFFF;
+  --color-light-gray:    #DDDDDD;
+  --color-gray:          #D9D9D9;
+  --color-off-white:     #F9F5F2;  /* parchment */
+  --color-dark-gray:     #242423;
+  --color-black:         #000000;
+  --color-pink:          #FE92EA;  /* pink */
+  --color-bright-yellow: #E7F192;  /* lime cream */
+  --color-golden-yellow: #FED238;  /* golden pollen */
+  --color-red:           #DC341E;
+  --color-teal:          #29A68D;
+  --color-light-blue:    #8F9BFF;
+  --color-brick-red:     #9E322D;
+  --color-lavender:      #C6A2FF;  /* mauve */
+
+  /* Semantic */
+  --bg:      var(--color-off-white);
+  --surface: var(--color-white);
+  --ink:     var(--color-black);
+  --text:    var(--color-dark-gray);
+  --dim:     #6B6A66;
+  --teal:    var(--color-teal);
+  --amber:   var(--color-golden-yellow);
+
+  /* Neubrutalism primitives */
+  --nb-border:    2px solid var(--color-black);
+  --nb-shadow:    4px 4px 0 var(--color-black);
+  --nb-shadow-sm: 2px 2px 0 var(--color-black);
+  --nb-shadow-lg: 6px 6px 0 var(--color-black);
+  --nb-radius:    14px;
+  --bezier: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Legacy tokens — kept until remaining pages are redesigned */
+  --glass:     var(--color-white);
+  --glass-hov: var(--color-off-white);
+  --gb:        rgba(0, 0, 0, 0.12);
+  --gb-light:  rgba(0, 0, 0, 0.2);
+  --teal-dk:   #186a5a;
+  --add-c:     #1f8f4e;
+  --del-c:     #DC341E;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { height: 100%; scroll-behavior: smooth; }
+
+body {
+  font-family: 'Manrope', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* ═══════════════ SCROLLBAR ═══════════════ */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-gray); }
+::-webkit-scrollbar-thumb { background: var(--color-black); border-radius: 0; border: 2px solid var(--color-gray); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-dark-gray); }
+* { scrollbar-width: thin; scrollbar-color: var(--color-black) var(--color-gray); }
+
+/* Reusable write-tab-style scrollbar: a solid black thumb on an off-white
+   track, no inset border — apply `nb-scroll` to any scrollable element. */
+.nb-scroll { scrollbar-width: thin; scrollbar-color: var(--color-black) var(--color-off-white); }
+.nb-scroll::-webkit-scrollbar { width: 10px; }
+.nb-scroll::-webkit-scrollbar-thumb { background: var(--color-black); border: none; border-radius: 0; }
+.nb-scroll::-webkit-scrollbar-track { background: var(--color-off-white); }
+
+/* ═══════════════ NEUBRUTALISM CARD ═══════════════ */
+.nb-card {
+  position: relative;
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  transition: transform 0.15s var(--bezier), box-shadow 0.15s var(--bezier);
+}
+
+.nb-card-hover:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--nb-shadow-lg);
+}
+
+.nb-card-flat,
+.glass-card-flat {
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: 12px;
+  box-shadow: var(--nb-shadow);
+}
+
+/* ═══════════════ BUTTONS — NEUBRUTALISM ═══════════════ */
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: var(--nb-border);
+  border-radius: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--color-black);
+  box-shadow: var(--nb-shadow-sm);
+  transition: transform 0.1s var(--bezier), box-shadow 0.1s var(--bezier), background 0.1s var(--bezier);
+}
+
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-ghost:hover,
+.btn-danger:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--nb-shadow);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active,
+.btn-danger:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--color-black);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-ghost:disabled,
+.btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.btn-primary  { background: var(--color-golden-yellow); }
+.btn-secondary { background: var(--color-teal); color: var(--color-white); }
+.btn-ghost    { background: var(--color-white); }
+.btn-danger   { background: var(--color-red); color: var(--color-white); }
+
+/* ═══════════════ INPUTS — NEUBRUTALISM ═══════════════ */
+.input-field {
+  width: 100%;
+  background: var(--color-white);
+  border: var(--nb-border);
+  color: var(--text);
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  outline: none;
+  transition: box-shadow 0.12s var(--bezier), transform 0.12s var(--bezier);
+}
+
+.input-field:focus {
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.input-field::placeholder { color: var(--dim); font-weight: 500; }
+
+textarea.input-field { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+.input-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-black);
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* ═══════════════ BADGE — NEUBRUTALISM ═══════════════ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1.5px solid var(--color-black);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.badge-teal {
+  background: var(--color-teal);
+  color: var(--color-white);
+}
+
+.badge-amber {
+  background: var(--color-golden-yellow);
+  color: var(--color-black);
+}
+
+.badge-dim {
+  background: var(--color-gray);
+  color: var(--color-black);
+}
+
+/* ═══════════════ SECTION HEADERS — NEUBRUTALISM ═══════════════ */
+.section-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-black);
+  margin-bottom: 20px;
+}
+
+.section-hdr::after {
+  content: '';
+  flex: 1;
+  height: 3px;
+  background: var(--color-black);
+}
+
+/* ═══════════════ CONFIRM MODAL ═══════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s var(--bezier);
+}
+
+.modal-box {
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: 16px;
+  padding: 28px 32px;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: var(--nb-shadow-lg);
+  animation: popIn 0.3s var(--bezier) forwards;
+}
+
+@media (max-width: 639px) {
+  .modal-box {
+    padding: 20px 20px;
+    width: 95%;
+    border-radius: 14px;
+  }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+/* "Band 9" box: zoom-in overshoot, settle to normal — tilted down on the right. */
+@keyframes band9Pop {
+  0%   { transform: rotate(5deg) scale(0.2); opacity: 0; }
+  60%  { transform: rotate(5deg) scale(1.18); opacity: 1; }
+  80%  { transform: rotate(5deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(5deg) scale(1); opacity: 1; }
+}
+
+/* ═══════════════ LOADING ═══════════════ */
+.loading-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--color-black);
+  background: var(--color-golden-yellow);
+  animation: loading-bounce 600ms ease infinite alternate;
+}
+
+.loading-dot:nth-child(2) { animation-delay: 200ms; }
+.loading-dot:nth-child(3) { animation-delay: 400ms; }
+
+@keyframes loading-bounce {
+  to { transform: translateY(-12px); }
+}
+
+/* ═══════════════ SIDEBAR — NEUBRUTALISM ═══════════════ */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  color: var(--color-dark-gray);
+  font-size: 15.5px;
+  font-weight: 700;
+  transition: transform 0.12s var(--bezier), background 0.12s var(--bezier), border-color 0.12s var(--bezier);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.sidebar-link:hover {
+  background: var(--color-bright-yellow);
+  border-color: var(--color-black);
+  color: var(--color-black);
+}
+
+.sidebar-link.active {
+  background: var(--color-pink);
+  border-color: var(--color-black);
+  color: var(--color-black);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+/* Link whose thick underline wipes in left→right on hover, out on leave. */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: var(--color-bright-yellow);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--bezier);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* ═══════════════ PROMPT BLOCK — NEUBRUTALISM ═══════════════ */
+.prompt-block {
+  position: relative;
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 16px;
+  line-height: 1.7;
+  font-weight: 500;
+  color: var(--color-black);
+  box-shadow: var(--nb-shadow);
+}
+
+.prompt-block::before, .prompt-block::after { content: none; }
+
+.prompt-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-black);
+  margin-right: 12px;
+  display: inline-block;
+  border-bottom: 3px solid var(--color-black);
+  padding-bottom: 2px;
+  vertical-align: middle;
+}
+
+/* ═══════════════ PAGE CONTAINER ═══════════════ */
+/* Only set horizontal padding here — never the `padding` shorthand.
+   The shorthand would zero padding-top/padding-bottom and, since this
+   file is emitted after Tailwind utilities, would override any vertical
+   padding utility applied to a .page-container element. */
+.page-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+@media (max-width: 639px) {
+  .fc-phrase {
+    font-size: clamp(16px, 6vw, 28px) !important;
+  }
+  .vocab-actions {
+    flex-shrink: 0 !important;
+    max-width: 50%;
+  }
+}
+
+@media (max-width: 639px) {
+  .page-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .prompt-block {
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+
+  .section-hdr {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    padding: 9px 18px;
+    font-size: 13px;
+  }
+}
+
+/* ═══════════════ EMPTY STATE ═══════════════ */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text);
+}
+
+.empty-state svg {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 16px;
+  opacity: 0.3;
+}

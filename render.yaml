@@ -1,0 +1,81 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# One Next.js web service, including the AI feedback worker.
+# Model, routing and commercial settings are owner-managed in Render.
+# sync: false does not populate an existing service: set missing values
+# in its Environment tab before deploying. See SETUP.md.
+
+services:
+  - type: web
+    name: aieo
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    # Only the owner deploys reviewed code with access to production secrets.
+    autoDeploy: false
+    buildCommand: npm install --legacy-peer-deps --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      # Keep build dependencies installed; Render sets NODE_ENV itself.
+      - key: AI_ROUND_BUDGET_MS
+        value: "600000"
+      - key: AI_JOB_BUDGET_MS
+        value: "1800000"
+      # Private credit configuration. No production defaults in the repo.
+      - key: AI_OPENROUTER_INPUT_RATE_USD_PER_M
+        sync: false
+      - key: AI_OPENROUTER_OUTPUT_RATE_USD_PER_M
+        sync: false
+      - key: AI_VENICE_INPUT_RATE_USD_PER_M
+        sync: false
+      - key: AI_VENICE_OUTPUT_RATE_USD_PER_M
+        sync: false
+      - key: AI_FEEDBACK_USD_PER_CREDIT
+        sync: false
+      - key: AI_FEEDBACK_MARKUP_PERCENT
+        sync: false
+      - key: AI_CHAT_INPUT_RATE_USD_PER_M
+        sync: false
+      - key: AI_CHAT_CACHED_INPUT_RATE_USD_PER_M
+        sync: false
+      - key: AI_CHAT_OUTPUT_RATE_USD_PER_M
+        sync: false
+      - key: AI_CHAT_MARKUP_PERCENT
+        sync: false
+      # Private model and routing configuration.
+      - key: VENICE_MODEL
+        sync: false
+      - key: OPENROUTER_MODEL
+        sync: false
+      - key: OPENROUTER_PROVIDER_ORDER
+        sync: false
+      - key: OPENROUTER_PROVIDER_ONLY
+        sync: false
+      - key: OPENROUTER_CHAT_MODEL
+        sync: false
+      - key: OPENROUTER_CHAT_PROVIDER_ORDER
+        sync: false
+      - key: OPENROUTER_CHAT_PROVIDER_ONLY
+        sync: false
+      - key: OPENROUTER_CHAT_MAX_OUTPUT_TOKENS
+        sync: false
+      # Credentials are set directly in Render, never committed.
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: VENICE_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_SITE_URL
+        sync: false
+      - key: OPENROUTER_APP_NAME
+        value: Aieo
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false

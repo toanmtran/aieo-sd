@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js": "/vendor/chart.js@2.9.4/Chart.min.js",
+    "https://cdn.jsdelivr.net/npm/roughjs@4.3.1/bundled/rough.js": "/vendor/roughjs@4.3.1/rough.js",
+    "https://cdn.jsdelivr.net/npm/chartjs-plugin-rough@0.2.0/dist/chartjs-plugin-rough.min.js": "/vendor/chartjs-plugin-rough@0.2.0/chartjs-plugin-rough.min.js"
+  },
+  "fonts": {
+    "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap": "/vendor/fonts/manrope.css",
+    "https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap": "/vendor/fonts/livvic.css",
+    "https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,600;0,800;0,900;1,400&display=swap": "/vendor/fonts/urbanist.css",
+    "https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;600;800;900&display=swap": "/vendor/fonts/urbanist-upright.css"
+  }
+}

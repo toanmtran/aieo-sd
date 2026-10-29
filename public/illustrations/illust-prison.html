@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Justice & Rehabilitation Illustration</title>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.3.1/bundled/rough.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT & BASICS ═══════════════ */
+:root{
+  --bg:        #080b10;
+  --glass:     linear-gradient(145deg, rgba(20, 26, 36, 0.4), rgba(10, 13, 19, 0.2));
+  --gb:        rgba(255, 255, 255, 0.04);
+  --gb-light:  rgba(255, 255, 255, 0.08);
+  --text:      #e6dfce;
+  --bezier:    cubic-bezier(0.25, 1, 0.5, 1);
+  
+  /* Modern Slick Neon Palette */
+  --c-exc:     #00d2ff; /* Neon Cyan */
+  --c-goo:     #3a7bd5; /* Royal Blue */
+  --c-sat:     #8e2de2; /* Electric Purple */
+  --c-poo:     #f000ff; /* Magenta */
+  --c-vpo:     #ff4b1f; /* Fiery Orange */
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
+}
+
+body{
+  font-family:'Livvic',sans-serif;
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* Ambient Background Glows & Noise */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background: radial-gradient(circle at 15% 50%, rgba(142, 45, 226, 0.05), transparent 40%),
+              radial-gradient(circle at 85% 30%, rgba(0, 210, 255, 0.04), transparent 45%);}
+
+/* ═══════════════ CHART WRAPPER ═══════════════ */
+.chart-wrap{
+  position:relative;
+  width:100%;
+  max-width: 800px;
+  aspect-ratio: 16/10;
+  max-height: 80vh;
+  min-height:300px;
+  background: rgba(10, 13, 19, 0.85);
+  border:1px solid var(--gb-light);
+  border-radius:20px; /* Modern curves */
+  padding:24px;
+  box-shadow:0 24px 48px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,0.06);
+  transition:all .5s var(--bezier);
+  overflow:hidden;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-wrap:hover{
+  transform:translateY(-4px);
+  box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,0.1);
+}
+
+/* Corner Accents */
+.chart-wrap::before,.chart-wrap::after{
+  content:'';position:absolute;width:16px;height:16px;
+  border-color:rgba(255,255,255,0.08);border-style:solid; z-index:10; pointer-events:none;
+}
+.chart-wrap::before{top:16px;left:16px;border-width:2px 0 0 2px;border-radius:6px 0 0 0}
+.chart-wrap::after{bottom:16px;right:16px;border-width:0 2px 2px 0;border-radius:0 0 6px 0}
+
+/* Header */
+.chart-title {
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #ffffff;
+  font-weight: 600;
+  z-index: 10;
+  position: relative;
+}
+
+.chart-subtitle {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: rgba(230, 223, 206, 0.5);
+  margin-top: 4px;
+  margin-bottom: 10px;
+  z-index: 10;
+  position: relative;
+}
+
+/* Canvas Container */
+.canvas-holder {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  /* High contrast glow emphasizing the tension */
+  filter: drop-shadow(0px 0px 5px rgba(0, 210, 255, 0.2)) drop-shadow(0px 0px 15px rgba(240, 0, 255, 0.15));
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Intro Animation & Floating */
+@keyframes fUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+.chart-wrap { animation:fUp .8s var(--bezier) both; }
+</style>
+  <style>
+    body {
+      padding: 0 !important;
+    }
+    .chart-wrap {
+      width: 100% !important;
+      height: 100% !important;
+      background: transparent !important;
+      max-width: none !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 24px !important; /* Retaining internal padding for the title/canvas, parent will clip corners */
+    }
+    .chart-wrap:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chart-wrap" id="cWrap">
+    <div class="chart-title">Prison vs Community Service</div>
+    
+    <div class="canvas-holder">
+      <canvas id="justiceCanvas"></canvas>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('justiceCanvas');
+const rc = rough.canvas(canvas);
+const cWrap = document.getElementById('cWrap');
+
+function renderIllustration() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+
+  // 1. BACKGROUND: Abstract concentric waves mapping "societal impact"
+  rc.circle(cx, cy + 50, 400, { stroke: 'rgba(58, 123, 213, 0.15)', strokeWidth: 1, roughness: 1.5 });
+  rc.circle(cx, cy + 50, 550, { stroke: 'rgba(142, 45, 226, 0.1)', strokeWidth: 1.5, strokeDasharray: [10, 10], roughness: 2 });
+
+  // 2. THE SCALES OF JUSTICE
+  // Base & Pillar (Solid, institutional foundation)
+  rc.polygon([
+    [cx - 70, cy + 150], [cx + 70, cy + 150], 
+    [cx + 40, cy + 110], [cx - 40, cy + 110]
+  ], {
+    stroke: '#3a7bd5', strokeWidth: 2,
+    fill: 'rgba(58, 123, 213, 0.15)', fillStyle: 'hachure', roughness: 1
+  });
+  
+  rc.rectangle(cx - 15, cy - 80, 30, 190, {
+    stroke: '#8e2de2', strokeWidth: 2,
+    fill: 'rgba(142, 45, 226, 0.2)', fillStyle: 'cross-hatch', roughness: 0.8
+  });
+  
+  // Center Fulcrum Node
+  rc.circle(cx, cy - 80, 24, { stroke: '#00d2ff', strokeWidth: 3, fill: '#0a0d13', fillStyle: 'solid', roughness: 0.5 });
+  rc.circle(cx, cy - 80, 8, { stroke: '#00d2ff', fill: '#00d2ff', fillStyle: 'solid', roughness: 0 });
+
+  // Tilted Beam (Left higher, Right lower)
+  rc.line(cx - 180, cy - 110, cx + 180, cy - 50, { stroke: '#00d2ff', strokeWidth: 4, roughness: 0.5 });
+
+  // 3. LEFT PAN (Incarceration / Prison)
+  // Strings
+  rc.line(cx - 180, cy - 110, cx - 220, cy - 20, { stroke: '#f000ff', strokeWidth: 1.5, roughness: 1 });
+  rc.line(cx - 180, cy - 110, cx - 140, cy - 20, { stroke: '#f000ff', strokeWidth: 1.5, roughness: 1 });
+  
+  // Pan Bowl
+  rc.path(`M ${cx-220} ${cy-20} Q ${cx-180} ${cy+20} ${cx-140} ${cy-20}`, {
+    stroke: '#f000ff', strokeWidth: 2, fill: 'rgba(240, 0, 255, 0.15)', fillStyle: 'solid', roughness: 1.2
+  });
+  rc.line(cx - 220, cy - 20, cx - 140, cy - 20, { stroke: '#f000ff', strokeWidth: 2, roughness: 1 });
+
+  // Prison Motif (Rigid Cage)
+  rc.rectangle(cx - 200, cy - 70, 40, 50, { 
+    stroke: '#ff4b1f', strokeWidth: 2, fill: 'rgba(255, 75, 31, 0.2)', fillStyle: 'zigzag', roughness: 1.5 
+  });
+  rc.line(cx - 190, cy - 70, cx - 190, cy - 20, { stroke: '#ff4b1f', strokeWidth: 2 });
+  rc.line(cx - 180, cy - 70, cx - 180, cy - 20, { stroke: '#ff4b1f', strokeWidth: 2 });
+  rc.line(cx - 170, cy - 70, cx - 170, cy - 20, { stroke: '#ff4b1f', strokeWidth: 2 });
+
+  // 4. RIGHT PAN (Community Service / Rehabilitation)
+  // Strings
+  rc.line(cx + 180, cy - 50, cx + 140, cy + 40, { stroke: '#00d2ff', strokeWidth: 1.5, roughness: 1 });
+  rc.line(cx + 180, cy - 50, cx + 220, cy + 40, { stroke: '#00d2ff', strokeWidth: 1.5, roughness: 1 });
+  
+  // Pan Bowl
+  rc.path(`M ${cx+140} ${cy+40} Q ${cx+180} ${cy+80} ${cx+220} ${cy+40}`, {
+    stroke: '#00d2ff', strokeWidth: 2, fill: 'rgba(0, 210, 255, 0.15)', fillStyle: 'solid', roughness: 1.2
+  });
+  rc.line(cx + 140, cy + 40, cx + 220, cy + 40, { stroke: '#00d2ff', strokeWidth: 2, roughness: 1 });
+
+  // Rehabilitation Motif (Organic Sprout / Growth)
+  rc.path(`M ${cx+180} ${cy+40} Q ${cx+150} ${cy} ${cx+180} ${cy-30} Q ${cx+210} ${cy} ${cx+180} ${cy+40}`, {
+    stroke: '#00d2ff', strokeWidth: 2, fill: 'rgba(142, 45, 226, 0.6)', fillStyle: 'hachure', hachureAngle: 60, roughness: 1.5
+  });
+  rc.path(`M ${cx+180} ${cy+40} Q ${cx+165} ${cy+15} ${cx+160} ${cy-5} Q ${cx+180} ${cy+10} ${cx+180} ${cy+40}`, {
+    stroke: '#00d2ff', strokeWidth: 1.5, fill: 'rgba(0, 210, 255, 0.4)', fillStyle: 'solid', roughness: 1
+  });
+
+  // 5. FLOATING NETWORK NODES (Representing society/community integration)
+  const drawNode = (x, y, color, size, connectX, connectY) => {
+    rc.line(x, y, connectX, connectY, { stroke: color, strokeWidth: 1, roughness: 1.5, strokeDasharray: [4, 4] });
+    rc.circle(x, y, size, { stroke: color, fill: color, fillStyle: 'solid', roughness: 0.5 });
+  };
+
+  drawNode(cx + 260, cy - 20, '#00d2ff', 12, cx + 200, cy + 10);
+  drawNode(cx + 220, cy + 110, '#8e2de2', 8, cx + 180, cy + 60);
+  drawNode(cx - 250, cy + 60, '#ff4b1f', 10, cx - 200, cy + 10);
+}
+
+// Initial Render
+renderIllustration();
+
+// Redraw on window resize
+window.addEventListener('resize', () => {
+  renderIllustration();
+});
+
+</script>
+</body>
+</html>

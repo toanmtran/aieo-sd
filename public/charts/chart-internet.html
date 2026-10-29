@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internet Users Chart</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT & COLOR PALETTE ═══════════════ */
+:root {
+  --color-white:         #FFFFFF;
+  --color-light-gray:    #DDDDDD;
+  --color-gray:          #D9D9D9;
+  --color-off-white:     #F9F5F2;
+  --color-dark-gray:     #242423;
+  --color-black:         #000000;
+  --color-pink:          #FE92EA;
+  --color-bright-yellow: #E7F192;
+  --color-golden-yellow: #FED238;
+  --color-red:           #DC341E;
+  --color-teal:          #29A68D;
+  --color-light-blue:    #8F9BFF;
+  --color-brick-red:     #9E322D;
+  --color-lavender:      #C6A2FF;
+
+  --bezier: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+  color: var(--color-black);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════ CHART WRAPPER ═══════════════ */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-black);
+  border-radius: 16px;
+  padding: 14px 16px 12px;
+  z-index: 1;
+}
+
+.chart-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative;
+  z-index: 5;
+}
+
+@media (max-width: 600px) {
+  .chart-wrap { min-height: 180px; }
+}
+
+/* Intro Animation */
+@keyframes fUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.chart-wrap { animation: fUp .8s var(--bezier) both; }
+</style>
+</head>
+<body>
+
+  <div class="chart-wrap" id="cWrap">
+    <canvas id="cChart"></canvas>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SF = "'Manrope', sans-serif";
+
+const YEARS = ['1999', '2001', '2003', '2005', '2007', '2009'];
+const DATA_USA = [25.1, 40.0, 50.0, 70.0, 73.8, 79.0];
+const DATA_CAN = [10.0, 27.0, 60.0, 70.0, 80.0, 100.0];
+const DATA_MEX = [5.0, 9.0, 18.0, 25.1, 28.0, 36.3];
+
+const rootStyle = getComputedStyle(document.documentElement);
+const cBlack      = rootStyle.getPropertyValue('--color-black').trim();
+const cTeal       = rootStyle.getPropertyValue('--color-teal').trim();
+const cPink       = rootStyle.getPropertyValue('--color-pink').trim();
+const cLavender   = rootStyle.getPropertyValue('--color-lavender').trim();
+const cLightBlue  = rootStyle.getPropertyValue('--color-light-blue').trim();
+
+function buildCharts() {
+  new Chart($('cChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: YEARS,
+      datasets: [
+        {
+          label: 'USA',
+          data: DATA_USA,
+          borderColor: cBlack,
+          backgroundColor: 'rgba(0,0,0,0)',
+          fill: false,
+          borderWidth: 4, 
+          pointRadius: 6, 
+          pointBackgroundColor: cTeal,
+          pointBorderColor: cBlack, 
+          pointBorderWidth: 3,
+          pointHoverRadius: 8,
+          pointHoverBackgroundColor: cLightBlue,
+          pointHoverBorderColor: cBlack,
+          pointHoverBorderWidth: 4,
+          lineTension: 0.4
+        },
+        {
+          label: 'Canada',
+          data: DATA_CAN,
+          borderColor: cBlack,
+          backgroundColor: 'rgba(0,0,0,0)',
+          fill: false,
+          borderWidth: 4,
+          pointRadius: 6, 
+          pointBackgroundColor: cPink,
+          pointBorderColor: cBlack, 
+          pointBorderWidth: 3,
+          pointHoverRadius: 8,
+          pointHoverBackgroundColor: cLightBlue,
+          pointHoverBorderColor: cBlack,
+          pointHoverBorderWidth: 4,
+          lineTension: 0.4
+        },
+        {
+          label: 'Mexico',
+          data: DATA_MEX,
+          borderColor: cBlack,
+          backgroundColor: 'rgba(0,0,0,0)',
+          fill: false,
+          borderWidth: 4,
+          pointRadius: 6, 
+          pointBackgroundColor: cLavender,
+          pointBorderColor: cBlack, 
+          pointBorderWidth: 3,
+          pointHoverRadius: 8,
+          pointHoverBackgroundColor: cLightBlue,
+          pointHoverBorderColor: cBlack,
+          pointHoverBorderWidth: 4,
+          lineTension: 0.4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 1200, easing: 'easeOutQuart' },
+      title: { 
+        display: true, 
+        text: 'INTERNET USERS AS PERCENTAGE OF POPULATION', 
+        fontSize: 16, 
+        fontFamily: SF, 
+        fontColor: cBlack, 
+        padding: 16, 
+        fontStyle: '800' 
+      },
+      legend: { display: false },
+      tooltips: { enabled: false }, 
+      hover: { mode: 'index', intersect: false, animationDuration: 150 },
+      scales: {
+        yAxes: [
+          {
+            position: 'left',
+            scaleLabel: { display: true, labelString: 'PERCENTAGE (%)', fontColor: cBlack, fontFamily: SF, fontSize: 14, fontStyle: '800' },
+            ticks: { min: 0, max: 100, stepSize: 20, fontFamily: SF, fontColor: cBlack, fontSize: 13, fontStyle: '800', padding: 8 },
+            gridLines: { display: true, color: 'rgba(0,0,0,0.1)', zeroLineColor: cBlack, zeroLineWidth: 3, drawBorder: true }
+          }
+        ],
+        xAxes: [
+          {
+            scaleLabel: { display: true, labelString: 'YEAR', fontColor: cBlack, fontFamily: SF, fontSize: 14, fontStyle: '800' },
+            gridLines: { display: true, color: 'rgba(0,0,0,0.1)', zeroLineColor: cBlack, zeroLineWidth: 3, drawBorder: true },
+            ticks: { fontFamily: SF, fontColor: cBlack, fontSize: 13, fontStyle: '800', padding: 6 }
+          }
+        ]
+      }
+    }
+  });
+}
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(function () { requestAnimationFrame(buildCharts); });
+} else {
+  setTimeout(buildCharts, 200);
+}
+</script>
+</body>
+</html>

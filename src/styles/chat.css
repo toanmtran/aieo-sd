@@ -1,0 +1,313 @@
+/* Chat with Aieo AI (the workspace's Chat tab). */
+
+/* ═══════════════ CHAT WITH AIEO AI ═══════════════ */
+.chat-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  animation: fadeUp 0.5s var(--bezier) both;
+}
+
+/* ── List view ── */
+.chat-list-head { padding: 18px 20px 4px; }
+.chat-kicker {
+  font-size: 13px; font-weight: 800; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--color-black);
+}
+.chat-subtle {
+  font-size: 15px; font-weight: 500; color: var(--dim);
+  margin-top: 5px; line-height: 1.55;
+}
+
+.chat-select-wrap { padding: 12px 20px 6px; }
+/* The box dropdown takes the row; New conversation sits at its end. */
+.chat-select-row { display: flex; align-items: stretch; gap: 8px; }
+.chat-select-row .chat-select-field { flex: 1; min-width: 0; }
+.chat-select-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-select-label {
+  display: block; font-size: 12px; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 6px;
+}
+.chat-select-field { position: relative; }
+.chat-select-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 10px 13px; border: var(--nb-border); border-radius: 9px;
+  background: var(--color-white); color: var(--color-black);
+  font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800;
+  cursor: pointer; box-shadow: var(--nb-shadow-sm);
+  transition: transform 0.12s var(--bezier), box-shadow 0.12s var(--bezier);
+}
+.chat-select-btn:hover { transform: translate(-1px, -1px); box-shadow: var(--nb-shadow); }
+.chat-drop-overlay { position: fixed; inset: 0; z-index: 60; }
+.chat-drop-panel {
+  position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 61;
+  background: var(--color-white); border: var(--nb-border); border-radius: 9px;
+  box-shadow: var(--nb-shadow); padding: 5px; max-height: 240px; overflow-y: auto;
+}
+.chat-drop-item {
+  width: 100%; text-align: left; padding: 9px 11px; border: none;
+  background: none; border-radius: 6px; cursor: pointer;
+  font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 700;
+  color: var(--color-black); transition: background 0.12s var(--bezier);
+}
+.chat-drop-item:hover { background: var(--color-bright-yellow); }
+.chat-drop-item.active { background: var(--color-golden-yellow); }
+
+.chat-new-btn {
+  flex-shrink: 0; white-space: nowrap; display: flex; align-items: center; justify-content: center;
+  gap: 7px; padding: 11px 14px; border: var(--nb-border); border-radius: 9px;
+  background: var(--color-teal); color: var(--color-white);
+  font-family: 'Manrope', sans-serif; font-size: 14.5px; font-weight: 800;
+  cursor: pointer; box-shadow: var(--nb-shadow-sm);
+  transition: transform 0.12s var(--bezier), box-shadow 0.12s var(--bezier);
+}
+.chat-new-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: var(--nb-shadow); }
+.chat-new-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.chat-convo-list { flex: 1; overflow-y: auto; padding: 8px 20px 60px; }
+.chat-convo-card {
+  display: flex; align-items: stretch; gap: 0; margin-bottom: 9px;
+  border: var(--nb-border); border-radius: 10px; background: var(--color-white);
+  box-shadow: var(--nb-shadow-sm); overflow: hidden;
+  transition: transform 0.12s var(--bezier), box-shadow 0.12s var(--bezier);
+}
+.chat-convo-card:hover { transform: translate(-2px, -2px); box-shadow: var(--nb-shadow); }
+.chat-convo-open {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;
+  padding: 12px 14px; border: none; background: none; cursor: pointer;
+  text-align: left; font-family: 'Manrope', sans-serif;
+}
+.chat-convo-title {
+  font-size: 16px; font-weight: 800; color: var(--color-black);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chat-convo-time { font-size: 13px; font-weight: 600; color: var(--dim); }
+.chat-convo-del {
+  flex-shrink: 0; width: 40px; border: none; border-left: var(--nb-border);
+  background: var(--color-white); color: var(--color-red); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s var(--bezier);
+}
+.chat-convo-del:hover { background: var(--color-red); color: var(--color-white); }
+
+/* ── Thread view ── */
+.chat-thread-head {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  padding: 12px 18px; border-bottom: var(--nb-border); background: var(--color-off-white);
+}
+.chat-back-btn {
+  flex-shrink: 0; width: 32px; height: 32px; display: flex;
+  align-items: center; justify-content: center; cursor: pointer;
+  border: var(--nb-border); border-radius: 7px; background: var(--color-white);
+  color: var(--color-black); box-shadow: var(--nb-shadow-sm);
+  transition: background 0.12s var(--bezier);
+}
+.chat-back-btn:hover { background: var(--color-bright-yellow); }
+.chat-thread-title {
+  flex: 1; min-width: 0; font-size: 16px; font-weight: 800;
+  color: var(--color-black); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-turn-pill {
+  flex-shrink: 0; font-size: 12.5px; font-weight: 800; letter-spacing: 0.5px;
+  padding: 4px 9px; border: var(--nb-border); border-radius: 6px;
+  background: var(--color-lavender); color: var(--color-black);
+}
+.chat-thread {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 13px;
+  scrollbar-width: thin; scrollbar-color: var(--color-black) var(--color-off-white);
+}
+.chat-thread-loading { font-size: 14.5px; font-weight: 600; color: var(--dim); text-align: center; padding: 20px; }
+
+/* Scrollbars — match the write tab (solid black thumb, off-white track,
+   no inset border, unlike the global gray-bordered default). */
+.chat-thread::-webkit-scrollbar,
+.chat-input::-webkit-scrollbar { width: 10px; }
+.chat-thread::-webkit-scrollbar-thumb,
+.chat-input::-webkit-scrollbar-thumb { background: var(--color-black); border: none; border-radius: 0; }
+.chat-thread::-webkit-scrollbar-track,
+.chat-input::-webkit-scrollbar-track { background: var(--color-off-white); }
+
+.chat-msg { display: flex; }
+.chat-msg-user { justify-content: flex-end; }
+.chat-msg-assistant { justify-content: flex-start; }
+.chat-bubble {
+  max-width: 88%; padding: 12px 15px; border: var(--nb-border);
+  border-radius: 12px; font-size: 16.5px; line-height: 1.62;
+  box-shadow: var(--nb-shadow-sm); word-break: break-word;
+}
+.chat-bubble-user {
+  background: var(--color-golden-yellow); color: var(--color-black);
+  font-weight: 500; border-bottom-right-radius: 3px;
+}
+.chat-bubble-asst {
+  background: var(--color-white); color: var(--text);
+  font-weight: 500; border-bottom-left-radius: 3px;
+}
+
+/* User message: the typed question, then the attached edits as a quote
+   block (black left bar, indented) below it.
+   CONSISTENCY RULE: every bit of text in the user bubble — the question
+   and all edit items — must render at the SAME font-size and font-weight
+   (inherited: 16.5px / 500). The rules below and the .ce-* rules may set
+   colour or strike-through ONLY — never font-size or font-weight. */
+.chat-user-q { white-space: pre-wrap; }
+.chat-user-edits {
+  margin-top: 8px;
+  border-left: 3px solid var(--color-black);
+  padding: 2px 0 2px 12px;
+}
+.chat-user-edit { margin: 3px 0; line-height: 1.5; }
+.ce-add { color: var(--color-teal); }
+.ce-del { color: var(--color-red); text-decoration: line-through; }
+.ce-comment { color: var(--color-black); }
+.ce-comment-body { color: var(--color-black); }
+.chat-md > :first-child { margin-top: 0; }
+.chat-md > :last-child { margin-bottom: 0; }
+.chat-md p { margin: 0 0 9px; }
+.chat-md ul, .chat-md ol { margin: 0 0 9px; padding-left: 22px; }
+.chat-md li { margin: 3px 0; }
+.chat-md strong { font-weight: 800; color: var(--color-black); }
+.chat-md code {
+  background: var(--color-off-white); border: 1px solid var(--color-light-gray);
+  border-radius: 4px; padding: 0 4px; font-size: 15px;
+}
+.chat-md h1, .chat-md h2, .chat-md h3 { font-size: 17.5px; font-weight: 800; margin: 12px 0 7px; }
+
+.chat-typing { display: flex; gap: 4px; padding: 3px 2px; }
+.chat-typing span {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--color-black);
+  animation: chatTyping 1s var(--bezier) infinite;
+}
+.chat-typing span:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chatTyping {
+  0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Event delimiter — a gray, centered message with a thin rule on each side
+   ( ~~~ message ~~~ ). The single style for every in-thread system event:
+   errors, connection loss, a cut-off reply, a context refresh, and the
+   Task 1 "no chart" notice. Never a box. */
+.chat-divider {
+  display: flex; align-items: center; gap: 10px; margin: 8px 2px;
+}
+.chat-divider::before, .chat-divider::after {
+  content: ''; flex: 1; min-width: 14px; height: 0;
+  border-top: 2px solid var(--color-light-gray);
+}
+.chat-divider-text {
+  flex-shrink: 1; text-align: center; font-size: 13px; font-weight: 700;
+  color: var(--dim); line-height: 1.5; max-width: 82%;
+}
+
+.chat-error {
+  margin: 0 18px; padding: 10px 13px; border: var(--nb-border);
+  border-radius: 9px; background: var(--color-red); color: var(--color-white);
+  font-size: 14px; font-weight: 700; line-height: 1.5;
+}
+
+/* ── Composer — Gemini-style: the textarea, word count and send button all
+   live inside one bordered box that grows with the text (to 5 lines). The
+   composer strip behind it is lime (#E7F192). ── */
+.chat-composer {
+  flex-shrink: 0; padding: 12px 16px 16px;
+  border-top: var(--nb-border); background: var(--color-bright-yellow);
+}
+.chat-composer-locked {
+  font-size: 14px; font-weight: 700; color: var(--color-black);
+  text-align: center; padding: 12px 8px; line-height: 1.55;
+  background: var(--color-white); border: var(--nb-border);
+  border-radius: 12px; box-shadow: var(--nb-shadow-sm);
+}
+.chat-input-box {
+  display: flex; flex-direction: column;
+  border: var(--nb-border); border-radius: 13px; background: var(--color-white);
+  box-shadow: var(--nb-shadow-sm); padding: 9px 11px 7px;
+  transition: box-shadow 0.12s var(--bezier);
+}
+.chat-input-box:focus-within { box-shadow: var(--nb-shadow); }
+.chat-input {
+  width: 100%; resize: none; border: none; outline: none; background: transparent;
+  color: var(--text); font-family: 'Manrope', sans-serif;
+  font-size: 16.5px; font-weight: 500; line-height: 1.6;
+  padding: 2px 2px 0; margin: 0;
+  max-height: 134px;          /* ≈ 5 lines, then it scrolls */
+  overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--color-black) var(--color-off-white);
+}
+.chat-input::placeholder { color: var(--dim); }
+.chat-input:disabled { opacity: 0.55; }
+.chat-input-foot {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 12px; margin-top: 5px;
+}
+.chat-wordcount {
+  font-size: 13px; font-weight: 700; color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.chat-wordcount.over { color: var(--color-red); }
+.chat-send-btn {
+  flex-shrink: 0; width: 36px; height: 36px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--nb-border); border-radius: 9px;
+  background: var(--color-teal); color: var(--color-white);
+  cursor: pointer; box-shadow: var(--nb-shadow-sm);
+  transition: transform 0.12s var(--bezier), box-shadow 0.12s var(--bezier);
+}
+.chat-send-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: var(--nb-shadow); }
+.chat-send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.chat-empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; gap: 14px;
+  padding: 44px 26px; margin: auto;
+}
+.chat-empty-icon {
+  width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
+  background: var(--color-bright-yellow); border: var(--nb-border);
+  display: flex; align-items: center; justify-content: center;
+}
+.chat-empty-text {
+  font-size: 15px; font-weight: 500; color: var(--text);
+  line-height: 1.7; max-width: 280px;
+}
+.chat-empty-text strong { color: var(--color-black); font-weight: 800; }
+
+/* ── Attached-edit tags (above the composer) ── */
+.chat-tags {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
+}
+.chat-tag {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  padding: 3px 4px 3px 9px; border: var(--nb-border); border-radius: 7px;
+  font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 800;
+  box-shadow: var(--nb-shadow-sm);
+}
+.chat-tag-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-tag-add     { background: var(--color-teal);          color: var(--color-white); }
+.chat-tag-del     { background: var(--color-red);           color: var(--color-white); }
+.chat-tag-comment { background: var(--color-golden-yellow); color: var(--color-black); }
+.chat-tag-x {
+  flex-shrink: 0; width: 18px; height: 18px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid currentColor; border-radius: 5px;
+  background: transparent; color: inherit; cursor: pointer;
+}
+.chat-tag-x:hover { background: rgba(0, 0, 0, 0.16); }
+
+/* "Add to chat" — green button on the workspace's clicked-edit card. */
+.ws-add-to-chat {
+  margin-top: 8px; width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 12px; border: var(--nb-border); border-radius: 7px;
+  background: var(--color-teal); color: var(--color-white);
+  font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 800;
+  cursor: pointer; box-shadow: var(--nb-shadow-sm);
+  transition: transform 0.12s var(--bezier), box-shadow 0.12s var(--bezier);
+}
+.ws-add-to-chat:hover { transform: translate(-1px, -1px); box-shadow: var(--nb-shadow); }

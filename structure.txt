@@ -1,0 +1,265 @@
+═══════════════════════════════════════════════════════════════
+  AIEO — IELTS Writing Practice Platform
+  Architecture & Project Structure
+═══════════════════════════════════════════════════════════════
+
+TECH STACK
+──────────
+  Frontend:     Next.js 14 (App Router) + React 18 + TypeScript
+  Styling:      Tailwind CSS + src/app/globals.css (shared light
+                neubrutalism theme) + src/styles/ (one file per feature);
+                Bricolage Grotesque + Manrope fonts
+  Database:     Supabase (PostgreSQL + Row Level Security + Realtime)
+  Auth:         Supabase Auth (Google OAuth only)
+  AI feedback:  Privately configured model via Venice, with OpenRouter
+                as fallback
+  AI chat:      Privately configured model via OpenRouter
+  Embeddings:   Supabase Edge Function `embed` (built-in gte-small model)
+  Hosting:      Render, one Node.js web service (see render.yaml)
+
+═══════════════════════════════════════════════════════════════
+
+RUNTIME ARCHITECTURE
+────────────────────
+
+  Browser ──► Next.js server on Render ──► Supabase (Postgres, Auth, Realtime)
+     │                 │
+     │                 ├──► Venice / OpenRouter      (AI feedback, chat)
+     │                 └──► Edge Function `embed`    (similar-task search)
+     │
+     └──────► Supabase directly (RLS-protected reads/writes, Realtime)
+
+  - Pages are client components. They read and write Supabase directly,
+    and Row Level Security decides what each user may touch. Anything
+    that needs the service-role key, rate limiting or credits goes
+    through a route handler under src/app/api/.
+
+  - AI feedback is asynchronous. POST /api/ai-feedback checks the user's
+    subscription and credits, inserts an ai_feedback_jobs row and starts
+    the worker (src/lib/ai-feedback/worker.ts) in the same Node process.
+    The worker streams the provider response and writes progress to the
+    job row; the browser follows the row over Supabase Realtime, with
+    polling as a fallback. /api/ai-feedback/check-stuck finalises jobs
+    whose worker died (server restart, out of memory).
+
+  - Every provider call is recorded in ai_feedback_calls. Credits are
+    charged from those rows when the job ends, and the /admin dashboard
+    reports on the same table.
+
+  - Chat (POST /api/chat) streams the reply from OpenRouter and charges
+    credits per turn.
+
+  - One member edits a workspace at a time: workspace_locks plus a
+    Realtime channel hand the lock between the owner and contributors,
+    and RLS rejects box writes from anyone else. Opening a workspace takes
+    the lock and reads its content under it in one call (open_workspace,
+    migration 066), sent alongside the project's own read. A lock that misses
+    heartbeats for 30s goes stale; leaving releases it straight away.
+    The editor autosaves to writing_boxes and saves immediately when the
+    user leaves. Closing the tab sends one beacon to
+    /api/workspace-lock/release carrying any unconfirmed edits, which the
+    server saves before releasing the lock. An admin observer follows the
+    saves through Realtime database changes. A Realtime presence channel shows which other
+    members have the workspace open.
+
+  - Signing in goes through /auth/callback, which also grants a new
+    account its starting subscription and credits
+    (ensure_profile_entitlements, migration 052).
+
+  - Notifications (migration 063) are rows in `notifications`, one per
+    recipient, written by database triggers in the same transaction as
+    the event: added to a workspace, an update request on your task,
+    your request accepted or declined. Admin announcements go out through
+    admin_send_announcement; the welcome message through
+    deliver_welcome_message, which /auth/callback calls at each sign-in
+    (migration 064). NotificationsProvider keeps the navbar
+    bell's unread count and latest five current over Realtime, re-reads
+    them when the tab regains focus, and shows a toast for each new one.
+
+═══════════════════════════════════════════════════════════════
+
+SECURITY
+────────
+  - Google OAuth only (no password storage)
+  - Row Level Security on every Supabase table
+  - profiles: anyone can read names and avatars; email, credits and the
+    admin flag only through functions that return the caller's own
+    (get_my_profile) or check the caller (migrations 060, 061). Users can
+    change only their own name and avatar.
+  - The Supabase service-role key and AI provider keys are server-side
+    only, set in Render's dashboard (render.yaml marks them sync: false)
+  - The AI system prompts are not in the repository: they live in the
+    ai_prompts table, readable by the service role only (migration 069),
+    and are loaded on the server (src/lib/ai-prompts.ts). The owner's
+    copy is in the git-ignored private/ folder (SETUP.md, "AI prompts")
+  - /admin pages read through database functions that check
+    profiles.is_admin themselves (migrations 058, 059, 063)
+  - notifications: users read only their own and write none; reads go
+    through mark_notifications_read. An announcement is readable by its
+    recipients and admins only, and recipients can't see which admin
+    wrote it (migrations 063, 064)
+  - Rate limiting on write endpoints (src/lib/rate-limit.ts)
+  - Content Security Policy and other security headers in next.config.js
+  - AI prompts treat the task prompt and student text as untrusted data
+    (prompt-injection guard)
+
+COSTS
+─────
+  - Supabase and Render run on their free plans. Render's free web
+    service sleeps after 15 minutes without traffic.
+  - Venice and OpenRouter are paid per token. Users pay with credits;
+    the owner configures token rates privately in Render's Environment tab.
+
+═══════════════════════════════════════════════════════════════
+
+PROJECT STRUCTURE
+─────────────────
+
+aieo/
+├── structure.txt                    # This file
+├── SETUP.md                         # Step-by-step setup guide
+├── render.yaml                      # Render deployment blueprint + env vars
+├── .env.local.example               # Environment variables for local dev
+├── next.config.js                   # Security headers, image domains
+├── tailwind.config.ts
+├── tsconfig.json
+├── package.json
+│
+├── private/                         # Git-ignored: the owner's AI prompts (never committed)
+├── archive/                         # Removed features, kept for reference
+│                                    # (not built or deployed; see archive/README.md)
+├── docs/
+│   └── diagram-instructions.md      # How to generate Task 1 chart code
+├── scripts/
+│   ├── fresh-db.mjs                 # npm run db:bundle / db:verify (see SETUP.md)
+│   ├── prompts-sql.mjs              # npm run prompts:sql: private prompts → SQL (owner only)
+│   ├── vendor-chart-assets.mjs      # npm run vendor:charts (see SETUP.md)
+│   └── topup-credits.mjs            # Manually add credits to a user
+│
+├── public/
+│   ├── charts/                      # Featured Task 1 chart previews (HTML)
+│   ├── illustrations/               # Featured Task 2 illustrations (HTML)
+│   ├── vendor/                      # Local copies of chart libraries + fonts
+│   └── prompts/task1-diagram.txt    # Prompt for generating chart HTML
+│
+├── supabase/
+│   ├── schema.sql                   # Base schema + RLS
+│   ├── seed.sql                     # Featured system tasks
+│   ├── migrations/                  # Apply in numeric order after schema.sql
+│   ├── fresh-setup.sql              # Generated by db:bundle (not committed)
+│   └── functions/embed/             # Edge Function: text → 384-dim embedding
+│
+└── src/
+    ├── middleware.ts                # Refreshes the Supabase session cookie
+    │
+    ├── app/                         # Routes: each page keeps its state and effects;
+    │   │                            #   sections live in components/, data in lib/
+    │   ├── layout.tsx               # Root layout (Navbar, providers, stylesheets in order)
+    │   ├── page.tsx                 # Home: featured + public tasks, by type or tag
+    │   ├── globals.css              # Tailwind + shared theme (buttons, cards, inputs, …)
+    │   ├── auth/callback/route.ts   # OAuth callback + new-account entitlements
+    │   ├── dashboard/page.tsx       # My writing, my questions, vocabulary
+    │   ├── task/create/page.tsx     # Create a task (with duplicate check)
+    │   ├── task/[id]/page.tsx       # View a task, versions, update requests
+    │   ├── write/[projectId]/page.tsx # Writing workspace (editor, AI, chat)
+    │   ├── usage/page.tsx           # A user's AI usage and credits (get_my_usage RPC)
+    │   ├── notifications/page.tsx   # All of a user's notifications, 20 a page
+    │   ├── announcements/[id]/      # One announcement
+    │   ├── admin/                   # Usage dashboard, per-user detail, announcements
+    │   ├── docs/diagram-instructions/ # In-app version of docs/diagram-instructions.md
+    │   ├── maintenance/page.tsx
+    │   └── api/                     # Route handlers
+    │       ├── tasks/               # Tasks, versions, contributions
+    │       ├── projects/            # Workspaces + contributors
+    │       ├── workspace-lock/      # Save last edits + release the lock as a page closes
+    │       ├── writing/             # Writing boxes
+    │       ├── ai-feedback/         # Start, abort, check-stuck
+    │       ├── chat/                # Chat replies (model call + credits)
+    │       ├── search/, tags/, similar-tasks/
+    │       └── health/              # Render health check
+    │
+    ├── styles/                      # Feature stylesheets, imported by layout.tsx
+    │   ├── toasts.css               #   after globals.css in this order
+    │   ├── workspace.css
+    │   ├── vocab.css
+    │   └── chat.css
+    │
+    ├── components/
+    │   ├── ui/                      # Shared pieces: Modal, Toast, CreditsToast, Loading,
+    │   │                            #   Avatar, Segmented (+ SortToggle), Pager, TagFilter,
+    │   │                            #   TagInput, VocabTagInput, UserSearchInput
+    │   ├── layout/                  # Navbar, Sidebar, ConditionalFooter
+    │   ├── auth/                    # AuthProvider, SignInButton
+    │   ├── home/                    # SearchBar, TypingTagline, TaskControls, TaskCards
+    │   ├── dashboard/               # WritingTab, QuestionsTab, VocabTab, ItemRow, sort
+    │   ├── task/                    # TaskPreview, TaskEditorDialog (edit / propose an
+    │   │                            #   update), TaskChanges (diffs), TaskRequests,
+    │   │                            #   PeopleStack, ContributorStack
+    │   ├── workspace/               # EditorBox, PlanBox, the right-pane panels (Task,
+    │   │   │                        #   Vocab, CommentTray, Chat), ContributorModal,
+    │   │   │                        #   WorkspaceTimer, VocabModal, AiNotice, AiProgressStrip
+    │   │   └── chat/                # ChatMessage, ChatComposer, ChatBoxSelect
+    │   ├── vocab/                   # Flashcards, shuffle view
+    │   ├── admin/                   # Jobs table, requests tab, chart, announcement
+    │   │                            #   editor, RecipientPicker, SpecialMessages
+    │   └── notifications/           # Provider (live count + toasts), bell, item, announcement body
+    │
+    ├── lib/                         # Data access and logic, no JSX
+    │   ├── supabase/                # Browser, server and middleware clients
+    │   ├── ai-feedback/             # AI review, server side:
+    │   │                            #   worker.ts (dispatch + rounds), review-input.ts
+    │   │                            #   (envelopes + refusal tokens),
+    │   │                            #   providers.ts (Venice / OpenRouter calls),
+    │   │                            #   job-store.ts (job row + charging), call-log.ts
+    │   │                            #   (per-call telemetry), credits.ts (pricing),
+    │   │                            #   db.ts (service-role client), parser.ts
+    │   │                            #   (review markup → HTML); and wait-for-job.ts,
+    │   │                            #   the browser side
+    │   ├── chat/                    # Chat prompt, context, credits, OpenRouter client
+    │   │                            #   (server); client.ts (browser: conversations,
+    │   │                            #   reply stream)
+    │   ├── workspace/               # Editor and workspace logic: tracked changes,
+    │   │                            #   editor text, lock, presence, save on leave,
+    │   │                            #   AI review replay, AI preferences, split pane
+    │   ├── ai-prompts.ts            # The private AI prompts, read from ai_prompts (server)
+    │   ├── tasks.ts                 # A task, its likes, requests and versions + task routes
+    │   ├── featured-tasks.ts        # The homepage's featured system tasks
+    │   ├── home-tasks.ts            # Homepage task pages (kept a minute, read ahead)
+    │   ├── project-members.ts       # Workspace members: read, add, remove
+    │   ├── vocab.ts                 # Vocabulary entries and their tags
+    │   ├── tag-search.ts            # Tag suggestions for the tag filters
+    │   ├── my-data.ts               # Dashboard + AI usage data, read ahead and kept for the session
+    │   ├── notifications.ts         # Notification types, wording and links
+    │   ├── markdown.ts              # Markdown → sanitised HTML (chat, remarks, announcements)
+    │   ├── time.ts                  # Dates and "3h ago" for lists and notifications
+    │   ├── word-count.ts            # Words in text and in editor HTML
+    │   ├── chart-frames.ts          # Chart preview frames: inline libraries, start order
+    │   ├── system-charts.ts         # Featured system tasks' chart files
+    │   ├── use-*.ts                 # Hooks: subscription, credit balance, mobile width
+    │   ├── embeddings.ts            # Calls the `embed` Edge Function
+    │   ├── rate-limit.ts
+    │   └── ...                      # Small helpers (tag kinds, colours, limits)
+    │
+    └── types/database.ts            # Shared row types
+
+═══════════════════════════════════════════════════════════════
+
+DATABASE TABLES
+───────────────
+  Accounts:     profiles, subscriptions, credit_transactions,
+                elevated_users
+  Tasks:        tasks, task_versions, task_contributions, tags,
+                task_tags, task_likes, featured_tasks
+  Workspaces:   projects, project_contributors, writing_boxes,
+                planning_boxes, writing_box_remarks, comments,
+                workspace_locks
+  Vocabulary:   vocab_items, vocab_tags, vocab_item_tags
+  AI:           ai_feedback_jobs, ai_feedback_calls, ai_feedback_usage,
+                chat_conversations, chat_messages, chat_usage
+  Notifications: notifications, announcements, special_messages
+
+  supabase/schema.sql is the starting point; supabase/migrations/ holds
+  every change since, applied in numeric order. `npm run db:verify`
+  rebuilds the whole thing in memory and checks the core flows.
+
+═══════════════════════════════════════════════════════════════

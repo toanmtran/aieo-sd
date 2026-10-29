@@ -1,0 +1,1255 @@
+/* The writing workspace: tracked changes and comments in the editor, the
+   AI review playback, writing and plan boxes, remarks, the comment tray,
+   presence and the admin observer view. */
+
+/* ═══════════════ SUGGEST MODE SPANS ═══════════════ */
+.sg-add {
+  color: var(--color-teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-teal);
+  text-decoration-thickness: 2px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s var(--bezier), box-shadow 0.4s ease;
+  border-radius: 2px;
+}
+.sg-add:hover { background: rgba(41,166,141,0.18); }
+
+.sg-del {
+  color: var(--color-red);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-red);
+  text-decoration-thickness: 2px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s var(--bezier), box-shadow 0.4s ease;
+  border-radius: 2px;
+}
+.sg-del:hover { background-color: rgba(220,52,30,0.15); }
+.sg-del + .sg-add { margin-left: 0.06em; }
+
+.cm-hl {
+  border-bottom: 2px solid var(--color-black);
+  border-radius: 2px;
+  padding-bottom: 2px;
+  cursor: pointer;
+  transition: all 0.2s var(--bezier);
+  position: relative;
+  background: rgba(231,241,146,0.45);
+}
+.cm-hl:hover {
+  background: var(--color-bright-yellow);
+  border-bottom-color: var(--color-black);
+}
+
+/* ═══════════════ AI REVIEW PLAYBACK ANIMATION ═══════════════
+   Applied while the AI feedback is being "typed in" character-by-character.
+   The editor is contentEditable=false during this entire period (frozen view).
+
+   Three pre-edit states are toggled by ai-review-animation.ts:
+     - .sg-add.ws-ai-anim-add-pending  : insertion not yet typed (zero width)
+     - .sg-del.ws-ai-anim-del-pending  : deletion not yet struck-through (plain text)
+     - .cm-hl.ws-ai-anim-cm-pending    : comment highlight not yet faded in
+   And one active marker:
+     - .sg-add.ws-ai-anim-add-active   : currently being typed (blinking caret) */
+
+.sg-add.ws-ai-anim-add-pending {
+  /* Empty span — kill the underline so a stray gap can't show. */
+  text-decoration: none !important;
+  background: transparent !important;
+}
+.sg-add.ws-ai-anim-add-active::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--color-teal);
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  animation: ws-ai-caret-blink 0.7s steps(2) infinite;
+}
+@keyframes ws-ai-caret-blink { to { opacity: 0; } }
+
+/* Pending sg-del: render as plain text. Color and text-decoration
+   are overridden on the parent — children inherit naturally. */
+.sg-del.ws-ai-anim-del-pending {
+  color: var(--text) !important;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+/* Per-character wrapper used during sg-del playback. Defaults to plain
+   inline text; flipping `ws-ai-anim-char-applied` reveals strikethrough+
+   red styling in place. We draw the strikethrough via a ::after pseudo-
+   element (not text-decoration) so that EACH character gets its own
+   independently-animatable line. text-decoration on inline spans is
+   sometimes drawn at the parent level by browsers (especially when the
+   parent ALSO has text-decoration), which collapses the per-char
+   animation into an all-at-once effect — making the end→start backspace
+   direction invisible. The pseudo-element line is bullet-proof. */
+.ws-ai-anim-char {
+  position: relative;
+  transition: color 0.18s ease;
+}
+.ws-ai-anim-char-applied {
+  color: var(--color-red);
+}
+.ws-ai-anim-char-applied::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 2px;
+  background: var(--color-red);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* Pending cm-hl: hide highlight. The base `.cm-hl` rule already has
+   `transition: all 0.2s var(--bezier)` so removing this class fades
+   the highlight in smoothly. */
+.cm-hl.ws-ai-anim-cm-pending {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+/* ═══════════════ PREVIEW MODE ═══════════════ */
+.view-accepted .sg-del { display: none; }
+.view-accepted .sg-add { color: var(--text); text-decoration: none; }
+.view-accepted .sg-del + .sg-add { margin-left: 0; }
+.view-accepted .cm-hl { border-bottom: none !important; background: transparent !important; pointer-events: none; }
+
+.view-rejected .sg-add { display: none; }
+.view-rejected .sg-del { color: var(--text); text-decoration: none; }
+.view-rejected .cm-hl { border-bottom: none !important; background: transparent !important; pointer-events: none; }
+
+/* ═══════════════ LEFT PANE ═══════════════ */
+.ws-left-pane { position: relative; background: var(--bg); }
+/* While the pane divider is dragged (see the workspace's divider drag). */
+body.ws-resizing iframe { pointer-events: none; }
+
+/* ═══════════════ WORKSPACE NOTEBOOK ═══════════════ */
+/* Group container */
+.ws-nb-group { position: relative; margin-bottom: 48px; transition: margin .3s var(--bezier); }
+
+/* Collapsed folder */
+.ws-nb-folder {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--color-white);
+  border: var(--nb-border); border-radius: 12px; padding: 12px 18px;
+  cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text);
+  transition: transform .12s var(--bezier), box-shadow .12s var(--bezier);
+  box-shadow: var(--nb-shadow-sm);
+}
+.ws-nb-folder:hover { background: var(--color-bright-yellow); transform: translate(-2px,-2px); box-shadow: var(--nb-shadow); }
+.ws-nb-fname { color: var(--color-black); font-weight: 800; }
+
+/* Slide body */
+.ws-nb-body { display: grid; transition: grid-template-rows .4s var(--bezier); }
+/* padding-right leaves room for the card's hard offset shadow so it isn't
+   clipped on the right by this overflow:hidden collapse container. */
+.ws-nb-body-inner { overflow: hidden; min-height: 0; padding-right: 8px; transition: opacity .3s var(--bezier); }
+
+/* Mode bar */
+.ws-mode-bar { display: flex; align-items: center; margin-bottom: -2px; position: relative; z-index: 4; margin-left: 16px; }
+.ws-mode-pill {
+  display: flex; align-items: center;
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: 10px 10px 0 0; overflow: hidden;
+}
+.ws-mode-btn {
+  position: relative; overflow: hidden;
+  font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: .5px;
+  padding: 8px 16px; cursor: pointer; background: transparent; border: none;
+  color: var(--dim); transition: color .25s var(--bezier);
+}
+/* Liquid pink fill — the pink level rises monotonically (like pouring water
+   into the button), never overshooting/bouncing. The oversized ::before has a
+   wobbly border-radius "surface" that sloshes side-to-side as the level rises. */
+.ws-mode-btn::before {
+  content: '';
+  position: absolute;
+  left: -15%; right: -15%; bottom: 0;
+  height: 200%;
+  background: var(--color-pink);
+  border-radius: 46% 54% 0 0 / 26px 22px 0 0;
+  transform: translateY(100%);
+  transition: transform .4s var(--bezier);
+  z-index: 0;
+}
+/* Active at rest / on page load — simply filled, NO animation, so a refresh
+   never replays the pour. */
+.ws-mode-btn.active::before {
+  transform: translateY(0);
+  border-radius: 0 0 0 0;
+}
+/* The pour animation runs only after the user has clicked a mode button this
+   session — the .anim class is added on first interaction. */
+.ws-mode-btn.anim.active::before {
+  animation: ws-liquid-fill 0.85s cubic-bezier(0.33, 0, 0.6, 1) forwards;
+}
+@keyframes ws-liquid-fill {
+  0%   { transform: translateY(100%); border-radius: 46% 54% 0 0 / 26px 22px 0 0; }
+  22%  { transform: translateY(74%);  border-radius: 40% 60% 0 0 / 30px 16px 0 0; }
+  44%  { transform: translateY(49%);  border-radius: 56% 44% 0 0 / 16px 28px 0 0; }
+  64%  { transform: translateY(28%);  border-radius: 42% 58% 0 0 / 26px 16px 0 0; }
+  82%  { transform: translateY(11%);  border-radius: 52% 48% 0 0 / 18px 22px 0 0; }
+  93%  { transform: translateY(3%);   border-radius: 48% 52% 0 0 / 10px 13px 0 0; }
+  100% { transform: translateY(0);    border-radius: 0 0 0 0; }
+}
+.ws-mode-btn > span { position: relative; z-index: 1; }
+.ws-mode-btn.active { color: var(--color-black); }
+.ws-mode-btn:not(.active):hover { background: var(--color-bright-yellow); color: var(--color-black); }
+.ws-mode-sep { width: 2px; height: 16px; background: var(--color-black); }
+
+/* Outer (hover-reveals toolbars) */
+.ws-nb-outer { position: relative; margin-bottom: 12px; }
+
+/* Left bar (view mode dots menu) */
+.ws-left-bar {
+  position: absolute; top: -1px; left: 14px; z-index: 20;
+  display: flex; align-items: center;
+  opacity: 0; transform: translateY(-6px);
+  transition: all .2s var(--bezier); pointer-events: none;
+}
+.ws-nb-outer:hover .ws-left-bar,
+.ws-nb-outer:focus-within .ws-left-bar,
+.ws-left-bar.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+.ws-opts-menu {
+  position: absolute; top: 100%; left: 0; margin-top: 6px;
+  background: var(--color-white);
+  border: var(--nb-border); border-radius: 10px;
+  padding: 6px; box-shadow: var(--nb-shadow);
+  display: none; flex-direction: column; width: max-content; max-width: calc(100vw - 32px); z-index: 200;
+}
+.ws-opts-menu.show { display: flex; }
+.ws-opt-btn {
+  background: transparent; border: none; color: var(--color-black); text-align: left;
+  padding: 10px 14px; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700;
+  border-radius: 6px; cursor: pointer; transition: background .12s var(--bezier); white-space: nowrap; width: 100%;
+}
+.ws-opt-btn:hover { background: var(--color-bright-yellow); color: var(--color-black); }
+
+/* Title bar */
+.ws-title-wrap {
+  position: absolute; top: -16px; left: 50%; transform: translateX(-50%); z-index: 20;
+  background: var(--color-white);
+  border: var(--nb-border); border-radius: 50px; padding: 4px 6px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--nb-shadow-sm);
+  opacity: 0; pointer-events: none; transition: all .2s var(--bezier);
+}
+.ws-nb-outer:hover .ws-title-wrap,
+.ws-nb-outer:focus-within .ws-title-wrap,
+.ws-title-wrap.force-show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(-2px); }
+/* Only the Exit-View pill (force-show) goes yellow — Add Title stays white. */
+.ws-title-wrap.force-show { background: var(--color-bright-yellow); }
+.ws-title-btn {
+  background: transparent; border: none; font-family: 'Manrope', sans-serif; font-weight: 700;
+  font-size: 13px; color: var(--text); cursor: pointer; padding: 3px 14px; border-radius: 50px; transition: background .12s;
+}
+.ws-title-btn:hover { color: var(--color-black); background: var(--color-bright-yellow); }
+/* Hovering the Add Title button fills the whole pill yellow — no white ring. */
+.ws-title-wrap:has(.ws-title-btn:hover) { background: var(--color-bright-yellow); }
+.ws-title-input {
+  background: transparent; border: none; color: var(--color-black); padding: 2px 10px;
+  font-size: 13px; font-weight: 700; outline: none; width: 150px; font-family: 'Manrope', sans-serif; text-align: center;
+}
+
+/* Right toolbar */
+.ws-box-bar {
+  position: absolute; top: -1px; right: 14px; z-index: 20;
+  display: flex; align-items: center; justify-content: flex-end;
+  opacity: 0; transition: opacity .2s var(--bezier); pointer-events: none;
+}
+.ws-nb-outer:hover .ws-box-bar,
+.ws-nb-outer:focus-within .ws-box-bar { opacity: 1; pointer-events: auto; }
+.ws-bb-group {
+  display: flex; align-items: center; gap: 3px;
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: 0 0 10px 10px; padding: 4px 7px;
+}
+.ws-bb-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 28px; background: transparent; border: none;
+  border-radius: 6px; color: var(--text); cursor: pointer; transition: background .12s var(--bezier);
+}
+.ws-bb-btn:hover { background: var(--color-bright-yellow); color: var(--color-black); }
+.ws-bb-btn:active { transform: translate(1px,1px); }
+.ws-bb-btn.disabled { opacity: .3; pointer-events: none; }
+.ws-bb-btn.danger:hover { background: var(--color-red); color: var(--color-white); }
+.ws-bb-btn-ai { color: var(--color-teal); }
+.ws-bb-btn-ai:hover { background: var(--color-teal); color: var(--color-white); }
+.ws-bb-btn-ai-active {
+  background: var(--color-red);
+  color: var(--color-white);
+  animation: ws-ai-btn-pulse 1.4s ease-in-out infinite;
+}
+.ws-bb-btn-ai-active:hover { background: var(--color-red); color: var(--color-white); }
+@keyframes ws-ai-btn-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220,52,30,.45); }
+  50%      { box-shadow: 0 0 0 5px rgba(220,52,30,0); }
+}
+.ws-bb-sep { width: 2px; height: 16px; background: var(--color-black); margin: 0 3px; }
+
+/* AI busy: the box is frozen (not editable, so it can't gain the green
+   focus shadow) — that absence is the indicator. No green border/tint. */
+.ws-notebook.ws-ai-busy .ws-ed { cursor: wait; }
+
+/* AI feedback progress — 4-dot rotating loader + typed-out phase descriptor.
+   Plain (no box), sits beside the Editing|Suggesting pill, above the box. */
+.ws-ai-progress-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: 12px;
+  min-width: 0;
+}
+.ws-ai-loader {
+  position: relative;
+  width: 22px; height: 22px; flex-shrink: 0;
+  animation: ws-ai-rotate 3s linear infinite;
+}
+.ws-ai-dot {
+  position: absolute;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--color-black);
+  top: 50%; left: 50%; margin: -2.5px;
+}
+.ws-ai-dot:nth-child(1) { animation: ws-ai-move1 1.5s ease-in-out infinite; }
+.ws-ai-dot:nth-child(2) { animation: ws-ai-move2 1.5s ease-in-out infinite; }
+.ws-ai-dot:nth-child(3) { animation: ws-ai-move3 1.5s ease-in-out infinite; }
+.ws-ai-dot:nth-child(4) { animation: ws-ai-move4 1.5s ease-in-out infinite; }
+@keyframes ws-ai-rotate { 100% { transform: rotate(360deg); } }
+@keyframes ws-ai-move1 { 0%,100% { transform: translateY(-7px) scale(1); } 50% { transform: translateY(0) scale(.55); } }
+@keyframes ws-ai-move2 { 0%,100% { transform: translateX(7px) scale(1); }  50% { transform: translateX(0) scale(.55); } }
+@keyframes ws-ai-move3 { 0%,100% { transform: translateY(7px) scale(1); }  50% { transform: translateY(0) scale(.55); } }
+@keyframes ws-ai-move4 { 0%,100% { transform: translateX(-7px) scale(1); } 50% { transform: translateX(0) scale(.55); } }
+.ws-ai-desc {
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--color-black);
+  white-space: nowrap;
+}
+
+/* AI feedback confirmation modal — toggles container.
+   Multiple ws-ai-toggle rows live inside a single ws-ai-toggles card so
+   they read as one grouped control. Rows are separated by a 1px divider
+   instead of stacking individual cards (which made adjacent borders kiss
+   and looked cramped). */
+.ws-ai-toggles {
+  border-radius: 12px;
+  background: var(--color-white);
+  border: var(--nb-border);
+  overflow: hidden;
+}
+.ws-ai-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 14px 16px;
+  cursor: pointer; user-select: none;
+  background: transparent; border: none; border-radius: 0;
+}
+.ws-ai-toggle + .ws-ai-toggle { border-top: 2px solid var(--color-black); }
+.ws-ai-toggle:hover { background: var(--color-bright-yellow); }
+/* Label stacks title above sub vertically. Horizontal flex-row with
+   baseline alignment was fragile when the title had to wrap (the sub
+   would float to the right of the wrapped title); column layout keeps
+   the two lines crisp regardless of title length. */
+.ws-ai-toggle-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.ws-ai-toggle-title { font-size: 15px; font-weight: 800; color: var(--color-black); line-height: 1.3; }
+.ws-ai-toggle-sub { font-size: 13px; font-weight: 500; color: var(--color-black); line-height: 1.4; }
+.ws-ai-toggle-switch {
+  position: relative; flex-shrink: 0;
+  width: 42px; height: 24px; border-radius: 12px;
+  background: var(--color-gray);
+  border: 2px solid var(--color-black);
+  transition: background .2s var(--bezier);
+  cursor: pointer;
+}
+.ws-ai-toggle-switch:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+.ws-ai-toggle-switch.on { background: var(--color-teal); }
+.ws-ai-toggle-knob {
+  position: absolute; top: 1px; left: 1px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--color-white); border: 2px solid var(--color-black);
+  transition: transform .2s var(--bezier);
+}
+.ws-ai-toggle-switch.on .ws-ai-toggle-knob { transform: translateX(18px); }
+.ws-ai-provider-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 14px 16px;
+  border-top: 2px solid var(--color-black);
+}
+.ws-ai-provider-segment {
+  display: inline-flex; flex-shrink: 0;
+  border-radius: 8px; overflow: hidden;
+  border: 2px solid var(--color-black);
+}
+.ws-ai-provider-segment button {
+  border: 0; background: var(--color-white); color: var(--color-black);
+  padding: 6px 11px;
+  font-size: 12px; font-weight: 800; line-height: 1;
+  cursor: pointer; transition: background .12s var(--bezier);
+}
+.ws-ai-provider-segment button + button { border-left: 2px solid var(--color-black); }
+.ws-ai-provider-segment button:not(.active):hover { background: var(--color-bright-yellow); }
+.ws-ai-provider-segment button.active {
+  color: var(--color-black);
+  background: var(--color-pink);
+}
+
+/* Notebook card */
+.ws-notebook {
+  position: relative;
+  background: var(--color-white);
+  border: var(--nb-border); border-radius: 14px; overflow: hidden;
+  box-shadow: var(--nb-shadow);
+  transition: box-shadow .2s var(--bezier), border-color .2s var(--bezier);
+}
+.ws-notebook::before, .ws-notebook::after { content: none; }
+.ws-notebook.focused { border-color: var(--color-black); box-shadow: 5px 5px 0 var(--color-black); }
+
+.ws-holes { position: absolute; left: 0; top: 0; bottom: 0; width: 32px; display: flex; flex-direction: column; align-items: center; padding-top: 20px; gap: 20px; z-index: 3; pointer-events: none; }
+.ws-hole { width: 11px; height: 11px; border-radius: 50%; background: var(--color-off-white); border: 2px solid var(--color-black); flex-shrink: 0; }
+.ws-margin-line { position: absolute; top: 0; bottom: 0; left: 55.25px; width: 1.5px; background: #C6A2FF; pointer-events: none; z-index: 0; }
+
+/* Editor area */
+.ws-ed-area { position: relative; padding: 0 24px 20px 64px; }
+/* Mobile: no margin line — pull text left, near the holes. */
+@media (max-width: 767px) {
+  .ws-ed-area { padding-left: 40px; }
+  .ws-margin-line { display: none; }
+}
+.ws-ed {
+  position: relative; z-index: 1; outline: none;
+  font-family: 'Manrope', sans-serif; font-size: 18px; line-height: 34px; font-weight: 500;
+  color: var(--color-black); word-break: break-word; white-space: pre-wrap;
+  min-height: 34px; caret-color: var(--color-black);
+  padding-top: calc(34px + 6px); transition: color .3s;
+}
+.ws-ed:empty::before { content: attr(data-ph); color: var(--dim); pointer-events: none; }
+
+/* Word count */
+.ws-wc-bar {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 8px 24px 8px 64px;
+  font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--dim);
+}
+.ws-wc-n { font-size: 15px; color: var(--color-black); font-weight: 800; }
+
+/* Action row — spans the last box's horizontal extent and flex-centres its
+   buttons on it. left/right match the writing-box (8px = body-inner's
+   shadow padding); .has-remark shifts left to match the 40px remark indent. */
+.ws-act-row {
+  position: absolute; bottom: -2px; left: 0; right: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  opacity: 0; pointer-events: none; transition: opacity .2s var(--bezier), transform .2s var(--bezier); z-index: 20;
+}
+.ws-nb-group.has-remark .ws-act-row { left: 40px; }
+.ws-nb-group:hover .ws-act-row,
+.ws-nb-group:focus-within .ws-act-row { opacity: 1; pointer-events: auto; transform: translateY(2px); }
+.ws-act-btn {
+  display: flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 14px 0 11px;
+  background: var(--color-white);
+  border: 2px solid var(--color-black); border-radius: 50px;
+  font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800; color: var(--color-black);
+  cursor: pointer; box-shadow: var(--nb-shadow-sm); transition: background .12s var(--bezier), transform .12s var(--bezier), box-shadow .12s var(--bezier);
+}
+.ws-act-btn:hover { color: var(--color-black); background: var(--color-bright-yellow); transform: translate(-1px,-1px); box-shadow: var(--nb-shadow); }
+.ws-act-btn:active { transform: translate(1px,1px); box-shadow: none; }
+
+/* ── Remark Box ──────────────────────────────────────────────────────────────── */
+/* margin-bottom matches .ws-nb-outer's 12px so the box below (notebook or
+   remark) always has the same gap → the absolute .ws-act-row sits identically
+   on either, and the 12px gives the hard shadow room to render un-clipped. */
+.ws-remark-container {
+  position: relative;
+  margin: 20px 0 12px 40px;
+}
+.ws-remark-connector {
+  position: absolute;
+  left: -24px;
+  top: -20px;
+  bottom: 50%;
+  width: 24px;
+  border-left: 2px solid var(--color-black);
+  border-bottom: 2px solid var(--color-black);
+  border-bottom-left-radius: 14px;
+  z-index: 0;
+  pointer-events: none;
+}
+.ws-remark-box {
+  background: var(--color-golden-yellow);
+  border: var(--nb-border);
+  border-radius: 12px;
+  position: relative;
+  z-index: 1;
+  padding: 14px 20px;
+  box-shadow: var(--nb-shadow);
+  transition: box-shadow 0.2s var(--bezier);
+}
+.ws-remark-draft { }
+.ws-remark-head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.ws-remark-badge {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--color-pink); border: 2px solid var(--color-black);
+  overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 800;
+  color: var(--color-black);
+}
+.ws-remark-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ws-remark-author {
+  font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800;
+  color: var(--color-black); letter-spacing: 0.3px;
+}
+.ws-remark-text {
+  display: block; margin: 0; padding: 0;
+  font-family: 'Manrope', sans-serif; font-size: 18px; line-height: 34px; font-weight: 500;
+  color: var(--color-black); word-break: break-word;
+}
+.ws-remark-ta {
+  display: block; box-sizing: border-box;
+  -webkit-appearance: none; appearance: none;
+  width: 100%; background: transparent; border: none;
+  margin: 0; padding: 0; font-family: 'Manrope', sans-serif; font-size: 18px; line-height: 34px; font-weight: 500;
+  color: var(--color-black); resize: none; outline: none; min-height: 34px;
+  overflow: hidden;
+}
+.ws-remark-ta::placeholder { color: rgba(0,0,0,0.45); }
+/* Top-right hover button bar for remark boxes */
+.ws-remark-box-bar {
+  position: absolute; top: -1px; right: 14px; z-index: 20;
+  display: flex; align-items: center; justify-content: flex-end;
+  opacity: 0; transition: opacity .2s var(--bezier); pointer-events: none;
+}
+.ws-remark-container:hover .ws-remark-box-bar,
+.ws-remark-box.ws-remark-editing .ws-remark-box-bar { opacity: 1; pointer-events: auto; }
+.ws-remark-mine { cursor: pointer; }
+.ws-act-remark { color: var(--color-black) !important; }
+.ws-act-remark:hover { color: var(--color-black) !important; background: var(--color-golden-yellow) !important; }
+
+/* Small neubrutalism button — hard shadow, offset lift on hover. */
+.ws-offset-btn {
+  box-shadow: var(--nb-shadow-sm);
+  transition: transform .12s var(--bezier), box-shadow .12s var(--bezier), background .12s var(--bezier);
+}
+.ws-offset-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--nb-shadow);
+  background: var(--color-bright-yellow);
+}
+.ws-offset-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ═════════════════ PLAN PANE — scroll container + eyebrow ═════════════════ */
+.ws-plan-pane { background: var(--color-bright-yellow); }
+.ws-plan-pane::-webkit-scrollbar { width: 10px; }
+.ws-plan-pane::-webkit-scrollbar-thumb { background: var(--color-black); border-radius: 0; }
+.ws-plan-pane::-webkit-scrollbar-track { background: var(--color-off-white); }
+
+.ws-plan-scroll {
+  padding: 32px 34px 80px;
+  display: flex; flex-direction: column; gap: 0;
+  position: relative;
+  min-height: 100%;
+}
+
+/* Inline header row: eyebrow + subtitle side-by-side */
+.ws-plan-header {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 0 8px 18px;
+}
+.ws-plan-eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px; font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-black);
+  flex-shrink: 0;
+  align-self: center;
+}
+.ws-plan-eyebrow-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--color-lavender);
+  border: 2px solid var(--color-black);
+  animation: ws-plan-pulse 3s ease-in-out infinite;
+}
+@keyframes ws-plan-pulse {
+  0%, 100% { opacity: .9; transform: scale(1); }
+  50% { opacity: .55; transform: scale(1.2); }
+}
+.ws-plan-subtitle {
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px; line-height: 1.55; font-weight: 600;
+  color: var(--text);
+  font-style: italic;
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+}
+/* ═════════════════ PLAN BOX — the marquee piece ═════════════════ */
+.ws-plan-group {
+  position: relative;
+  margin: 14px 8px 36px;
+  transition: margin .3s var(--bezier);
+}
+.ws-plan-group:first-of-type { margin-top: 0; }
+
+.ws-plan-box {
+  position: relative;
+  padding: 26px 32px;
+  border-radius: 16px;
+  background: var(--color-white);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow);
+  cursor: text;
+  overflow: hidden;
+  transition:
+    box-shadow .2s var(--bezier),
+    padding .3s var(--bezier);
+}
+.ws-plan-box:hover {
+  box-shadow: 5px 5px 0 var(--color-black);
+}
+.ws-plan-box.editing {
+  box-shadow: 5px 5px 0 var(--color-black);
+  cursor: auto;
+}
+
+/* Corner label — just the number */
+.ws-plan-label {
+  position: absolute;
+  top: 14px; right: 18px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+  pointer-events: none;
+  transition: opacity .25s var(--bezier);
+  z-index: 2;
+  font-variant-numeric: tabular-nums;
+}
+.ws-plan-group:hover .ws-plan-label { opacity: 0; }
+
+/* Top-right button bar (fades in on hover, same style as writing box bar) */
+.ws-plan-box-bar {
+  position: absolute; top: -1px; right: 14px; z-index: 20;
+  display: flex; align-items: center; justify-content: flex-end;
+  opacity: 0; transform: translateY(-6px); transition: all .2s var(--bezier); pointer-events: none;
+}
+.ws-plan-group:hover .ws-plan-box-bar,
+.ws-plan-group:focus-within .ws-plan-box-bar { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.ws-plan-fmt-btn { font-family: 'Manrope', sans-serif; }
+
+/* Text area & rendered view */
+.ws-plan-ta,
+.ws-plan-view {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 0;
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 34px;
+  color: var(--color-black);
+  word-break: break-word;
+  min-height: 34px;
+}
+.ws-plan-ta {
+  overflow: hidden;
+  caret-color: var(--color-black);
+}
+.ws-plan-ta::placeholder {
+  color: var(--dim);
+  font-style: italic;
+}
+.ws-plan-view.ws-plan-empty {
+  min-height: 34px;
+  position: relative;
+}
+.ws-plan-view.ws-plan-empty::before {
+  content: attr(data-ph);
+  color: var(--dim);
+  font-style: italic;
+  transition: color .25s var(--bezier);
+}
+
+/* Collapsed — single-line truncated strip */
+.ws-plan-group.collapsed .ws-plan-box {
+  padding: 14px 28px 14px 40px;
+  opacity: .85;
+}
+.ws-plan-group.collapsed .ws-plan-box::before {
+  top: 12px; bottom: 12px;
+}
+.ws-plan-collapsed-view {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* Action row — hover-visible pills (amber replaced by violet/teal) */
+.ws-plan-act-row {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  opacity: 0; pointer-events: none;
+  transition: all .25s var(--bezier);
+  z-index: 20;
+}
+.ws-plan-group:hover .ws-plan-act-row,
+.ws-plan-group:focus-within .ws-plan-act-row,
+.ws-plan-group.collapsed .ws-plan-act-row {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(2px);
+}
+.ws-plan-act-btn {
+  display: flex; align-items: center; gap: 6px;
+  height: 30px;
+  padding: 0 14px 0 11px;
+  background: var(--color-white);
+  border: 2px solid var(--color-black);
+  border-radius: 50px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px; font-weight: 800;
+  color: var(--color-black);
+  cursor: pointer;
+  box-shadow: var(--nb-shadow-sm);
+  transition: background .12s var(--bezier), transform .12s var(--bezier), box-shadow .12s var(--bezier);
+}
+.ws-plan-act-btn:hover {
+  color: var(--color-black);
+  background: var(--color-lavender);
+  transform: translate(-1px,-1px);
+  box-shadow: var(--nb-shadow);
+}
+.ws-plan-act-btn:active { transform: translate(1px,1px); box-shadow: none; }
+
+/* Plan-flavored markdown (inherits ws-remark-md base) */
+.ws-plan-md code {
+  background: var(--color-lavender);
+  color: var(--color-black);
+}
+.ws-plan-md a {
+  color: var(--color-black);
+}
+.ws-plan-md a:hover {
+  color: var(--color-black);
+}
+.ws-plan-md blockquote {
+  border-left: 3px solid var(--color-black);
+  color: var(--text);
+}
+.ws-plan-md strong {
+  color: var(--color-black);
+}
+.ws-plan-md pre {
+  background: var(--color-off-white);
+  border: 2px solid var(--color-black);
+}
+.ws-plan-md hr {
+  border-top: 2px solid var(--color-black);
+}
+.ws-plan-md h1, .ws-plan-md h2, .ws-plan-md h3,
+.ws-plan-md h4, .ws-plan-md h5, .ws-plan-md h6 {
+  color: var(--color-black);
+}
+
+/* ── Remark Markdown Rendering ──────────────────────────────────────────────── */
+.ws-remark-md { white-space: normal; }
+.ws-remark-md p { margin: 0; }
+.ws-remark-md p + p { margin-top: 0.4em; }
+.ws-remark-md strong { color: var(--color-black); font-weight: 800; }
+.ws-remark-md em { font-style: italic; color: var(--text); }
+.ws-remark-md h1, .ws-remark-md h2, .ws-remark-md h3,
+.ws-remark-md h4, .ws-remark-md h5, .ws-remark-md h6 {
+  color: var(--color-black); font-weight: 800; margin: 0.5em 0 0.3em; line-height: 1.3;
+}
+.ws-remark-md h1 { font-size: 1.3em; }
+.ws-remark-md h2 { font-size: 1.15em; }
+.ws-remark-md h3 { font-size: 1.05em; }
+.ws-remark-md ul, .ws-remark-md ol {
+  margin: 0.3em 0; padding-left: 1.5em;
+}
+.ws-remark-md li { margin-bottom: 0.15em; }
+.ws-remark-md blockquote {
+  border-left: 3px solid var(--color-black); margin: 0.4em 0; padding: 0.2em 0 0.2em 12px;
+  color: var(--text); font-style: italic;
+}
+.ws-remark-md code {
+  background: var(--color-off-white); padding: 1px 5px; border-radius: 4px;
+  border: 1.5px solid var(--color-black);
+  font-family: 'Fira Code', 'Cascadia Code', monospace; font-size: 0.88em;
+  color: var(--color-black);
+}
+.ws-remark-md pre {
+  background: var(--color-off-white); border: 2px solid var(--color-black);
+  border-radius: 8px; padding: 10px 14px; margin: 0.4em 0; overflow-x: auto;
+}
+.ws-remark-md pre code {
+  background: none; border: none; padding: 0; font-size: 0.85em; color: var(--color-black);
+}
+.ws-remark-md a {
+  color: var(--color-black); text-decoration: underline; text-underline-offset: 2px;
+  font-weight: 700; transition: color 0.2s;
+}
+.ws-remark-md a:hover { color: var(--color-black); }
+.ws-remark-md hr {
+  border: none; border-top: 2px solid var(--color-black); margin: 0.6em 0;
+}
+
+/* Preview mode overrides */
+.ws-nb-group.view-accepted .sg-del { display: none; }
+.ws-nb-group.view-accepted .sg-add { color: var(--text); text-decoration: none; }
+.ws-nb-group.view-accepted .sg-del + .sg-add { margin-left: 0; }
+.ws-nb-group.view-accepted .cm-hl { border-bottom: none !important; background: transparent !important; pointer-events: none; }
+.ws-nb-group.view-accepted .ws-ed { pointer-events: none; user-select: text; }
+.ws-nb-group.view-rejected .sg-add { display: none; }
+.ws-nb-group.view-rejected .sg-del { color: var(--text); text-decoration: none; }
+.ws-nb-group.view-rejected .cm-hl { border-bottom: none !important; background: transparent !important; pointer-events: none; }
+.ws-nb-group.view-rejected .ws-ed { pointer-events: none; user-select: text; }
+
+/* Selection popup */
+.ws-sel-pop {
+  position: fixed; z-index: 600;
+  background: var(--color-white);
+  border: var(--nb-border); border-radius: 10px;
+  padding: 4px 6px; box-shadow: var(--nb-shadow);
+  display: none;
+}
+.ws-sel-pop.show { display: flex; }
+.ws-sp-btn {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 800;
+  padding: 6px 12px; border-radius: 6px; background: transparent; border: none;
+  color: var(--color-black); cursor: pointer; transition: background .12s var(--bezier);
+}
+.ws-sp-btn:hover { background: var(--color-bright-yellow); color: var(--color-black); }
+
+/* Comment tray */
+/* Animating grid-template-rows between 0fr and 1fr slides the tray to its
+   real content height (max-height only animates towards a guess). The
+   clip has to be a separate element: the padding lives on .ws-ct-inner,
+   and padding can't shrink to zero. The page keeps the content rendered
+   until the slide ends — keep this duration in step with that (350ms). */
+.ws-ct {
+  flex-shrink: 0;
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .35s var(--bezier);
+  background: var(--color-bright-yellow);
+  border-bottom: 2px solid var(--color-black);
+  z-index: 105; position: relative;
+}
+.ws-ct.open { grid-template-rows: 1fr; }
+.ws-ct-clip { min-height: 0; overflow: hidden; }
+.ws-ct-inner { padding: 16px 24px 14px; overflow-y: auto; max-height: 350px; }
+.ws-cm-card {
+  background: var(--color-white);
+  border: var(--nb-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+  box-shadow: var(--nb-shadow-sm);
+}
+.ws-cm-quote { font-size: 14px; color: var(--text); font-weight: 600; font-style: italic; border-left: 3px solid var(--color-black); padding-left: 10px; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-cm-quote.c-add { color: var(--color-teal); border-left-color: var(--color-teal); }
+.ws-cm-quote.c-del { color: var(--color-red); border-left-color: var(--color-red); text-decoration: line-through; }
+.ws-cm-row { display: flex; align-items: flex-start; gap: 10px; }
+.ws-cm-text { font-size: 15px; color: var(--color-black); line-height: 1.6; flex: 1; }
+.ws-cm-btn { background: transparent; border: none; cursor: pointer; padding: 4px; border-radius: 6px; color: var(--text); transition: background .12s var(--bezier); flex-shrink: 0; }
+.ws-cm-btn:hover { color: var(--color-black); background: var(--color-bright-yellow); }
+.ws-cm-btn.del:hover { color: var(--color-white); background: var(--color-red); }
+.ws-cm-btn.acc:hover { color: var(--color-white); background: var(--color-teal); }
+.ws-ct-ta-wrap { border-top: 2px solid var(--color-black); padding-top: 12px; margin-top: 8px; }
+.ws-ct-ta {
+  width: 100%; background: var(--color-white); border: 2px solid var(--color-black); border-radius: 8px; outline: none; resize: none;
+  font-family: 'Manrope', sans-serif; font-size: 14px; color: var(--color-black); padding: 10px;
+  line-height: 1.55; min-height: 40px; max-height: 150px; overflow-y: auto; transition: box-shadow .15s;
+}
+.ws-ct-ta:focus { box-shadow: var(--nb-shadow-sm); }
+.ws-ct-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.ws-ct-btn { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 12px; padding: 7px 16px; border-radius: 6px; border: 2px solid var(--color-black); cursor: pointer; transition: background .12s var(--bezier); }
+.ws-ct-cancel { background: var(--color-white); color: var(--color-black); }
+.ws-ct-cancel:hover { background: var(--color-bright-yellow); color: var(--color-black); }
+.ws-ct-save { background: var(--color-teal); color: var(--color-white); }
+.ws-ct-save:hover { background: var(--color-bright-yellow); color: var(--color-black); }
+
+/* Workspace right-pane chart */
+.ws-chart-wrap {
+  position: relative; width: 100%;
+  transition: height .3s ease;
+}
+
+/* ═══════════════ COMMENT TRAY (right-pane tab) ═══════════════ */
+.ws-tray-pane { display: flex; flex-direction: column; }
+
+.ws-tray-select-wrap {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 18px;
+}
+.ws-tray-select-label {
+  font-size: 12px; font-weight: 800; letter-spacing: 1.6px;
+  text-transform: uppercase; color: var(--color-black);
+  padding-left: 2px;
+}
+.ws-tray-select-field {
+  position: relative;
+  display: block;
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: 10px;
+  box-shadow: var(--nb-shadow-sm);
+  transition: box-shadow .15s var(--bezier);
+}
+.ws-tray-select-field:hover {
+  box-shadow: var(--nb-shadow);
+}
+.ws-tray-select-field:focus-within {
+  box-shadow: var(--nb-shadow);
+}
+.ws-tray-select {
+  width: 100%;
+  background: transparent; border: none; outline: none;
+  color: var(--color-black); font-family: 'Manrope', sans-serif;
+  font-size: 14px; font-weight: 700;
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  cursor: pointer;
+  padding: 10px 36px 10px 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ws-tray-select::-ms-expand { display: none; }
+.ws-tray-select option { background: var(--color-white); color: var(--color-black); }
+
+/* Custom dropdown */
+.ws-tray-select-btn {
+  display: block; width: 100%; text-align: left;
+  background: transparent; border: none; outline: none; box-shadow: none;
+  color: var(--color-black); font-family: 'Manrope', sans-serif;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer;
+  padding: 10px 36px 10px 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ws-tray-drop-overlay {
+  position: fixed; inset: 0; z-index: 299;
+}
+.ws-tray-drop-panel {
+  z-index: 9999;
+  background: var(--color-white);
+  border: var(--nb-border);
+  border-radius: 12px;
+  box-shadow: var(--nb-shadow);
+  padding: 5px;
+  max-height: 240px;
+  overflow-y: auto;
+  animation: dropIn .18s var(--bezier) forwards;
+}
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+.ws-tray-drop-item {
+  display: block; width: 100%; text-align: left;
+  background: transparent; border: none; outline: none;
+  color: var(--color-black); font-family: 'Manrope', sans-serif;
+  font-size: 14px; font-weight: 600; line-height: 1.3;
+  padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  transition: background .12s var(--bezier);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ws-tray-drop-item:hover {
+  background: var(--color-bright-yellow);
+  color: var(--color-black);
+}
+.ws-tray-drop-item.active {
+  background: var(--color-pink);
+  color: var(--color-black);
+  font-weight: 800;
+}
+.ws-tray-select-caret {
+  position: absolute;
+  right: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-black);
+  pointer-events: none;
+  transition: transform .2s var(--bezier);
+}
+
+.ws-tray-list {
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.ws-tray-empty {
+  text-align: center; padding: 44px 16px 18px;
+  animation: fadeUp .45s var(--bezier) both;
+}
+.ws-tray-empty-icon {
+  width: 54px; height: 54px; border-radius: 14px;
+  background: var(--color-bright-yellow);
+  border: 2px solid var(--color-black);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+}
+.ws-tray-empty-text {
+  font-size: 14px; font-weight: 500; color: var(--text);
+  line-height: 1.75; max-width: 260px; margin: 0 auto;
+}
+
+/* ── Ordered item card ───────────────────────────────────────────────────
+   Reuses .ws-cm-card (same look as the inline comment card in the left
+   pane) and layers on position-badge, hover lift, active-ring. */
+.ws-tray-card.ws-cm-card {
+  display: block; width: 100%; text-align: left;
+  cursor: pointer;
+  font-family: 'Manrope', sans-serif;
+  color: var(--color-black);
+  margin-bottom: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-white);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+  transition:
+    transform .15s var(--bezier),
+    box-shadow .15s var(--bezier),
+    background .15s var(--bezier);
+}
+.ws-tray-card.ws-cm-card::before {
+  content: none;
+}
+.ws-tray-card.ws-cm-card:hover {
+  background: var(--color-bright-yellow);
+  transform: translate(-2px,-2px);
+  box-shadow: var(--nb-shadow);
+}
+.ws-tray-card.ws-cm-card.active {
+  background: var(--color-pink);
+  box-shadow: var(--nb-shadow);
+}
+.ws-tray-card.ws-cm-card.active::before { }
+
+@keyframes trayPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(254,146,234,0.6), var(--nb-shadow); }
+  70%  { box-shadow: 0 0 0 10px rgba(254,146,234,0), var(--nb-shadow); }
+  100% { box-shadow: 0 0 0 0 rgba(254,146,234,0), var(--nb-shadow); }
+}
+
+.ws-tray-card-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px; color: var(--text);
+}
+.ws-tray-ord {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 6px;
+  font-size: 13px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-white);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  flex-shrink: 0;
+}
+/* Numbering box tinted by item type — number stays white. */
+.ws-tray-ord.k-del     { background: var(--color-red);           color: var(--color-white); }
+.ws-tray-ord.k-add     { background: var(--color-teal);          color: var(--color-white); }
+.ws-tray-ord.k-comment { background: var(--color-golden-yellow); color: var(--color-white); }
+/* Selected card always reverts to black box + white number. */
+.ws-tray-card.active .ws-tray-ord {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+.ws-tray-meta {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0; flex: 1;
+}
+.ws-tray-meta strong { color: var(--color-black); font-weight: 800; }
+.ws-tray-time { opacity: 0.8; }
+
+/* When placed inside a tray card, the quote should wrap (unlike the
+   single-line ellipsis used in the inline card), up to 3 lines. */
+.ws-tray-card .ws-cm-quote {
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-line-clamp: 3; line-clamp: 3;
+  -webkit-box-orient: vertical;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ws-tray-card .ws-cm-text.ws-tray-body {
+  margin-top: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 4; line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+
+/* ── Tray-focus highlight — persistent glow on editor spans linked to the
+   active tray item.  Applied/removed by a React useEffect; the transition
+   ensures a smooth fade-out when the class is removed. ──────────────────── */
+.tray-focus-hl {
+  border-radius: 3px;
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+/* Comment highlights */
+.cm-hl.tray-focus-hl {
+  background: var(--color-bright-yellow) !important;
+  box-shadow: 0 0 0 2px var(--color-black);
+}
+/* Addition highlights */
+.sg-add.tray-focus-hl {
+  background: rgba(41,166,141,0.3) !important;
+  box-shadow: 0 0 0 2px var(--color-teal);
+}
+/* Deletion highlights */
+.sg-del.tray-focus-hl {
+  background-color: rgba(220,52,30,0.25) !important;
+  box-shadow: 0 0 0 2px var(--color-red);
+}
+
+/* ═══════════════ WORKSPACE PRESENCE ═══════════════ */
+
+/* Online presence pulse dot */
+.rt-presence-pulse {
+  animation: rtPulse 2.5s ease-in-out infinite;
+}
+@keyframes rtPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.65; transform: scale(0.85); }
+}
+
+/* ═══════════════ ADMIN OBSERVER MODE ═══════════════
+   Defence-in-depth UI gate. The mutation entry points (addBox, deleteBox,
+   updateRemark, etc.) already short-circuit on `isObserverRef.current` and
+   the underlying RLS write policies reject any write attempt — but admins
+   are also visually prevented from invoking write UI in the first place.
+
+   Strategy:
+     1. Make every editable surface read-only (no typing into writing/plan
+        boxes, no pasting, no spellcheck artifacts).
+     2. Hide every interactive control that could mutate workspace state
+        (add/delete/move/collapse buttons, AI feedback button, suggestion
+        review controls, manage-members button).
+     3. Leave passive UI alone — admins still see content, comments,
+        existing tracked-changes marks, and the lock-holder banner. */
+
+/* (1) Disable every editing surface — contenteditable, inputs, textareas.
+   pointer-events:none stops typing/clicking; user-select:text keeps the
+   admin able to select text for copying (e.g. to inspect what the user
+   wrote). caret-color:transparent hides the cursor flash. */
+.ws-observer [contenteditable="true"],
+.ws-observer [contenteditable=""],
+.ws-observer .ws-ed,
+.ws-observer .ws-plan-ta,
+.ws-observer .ws-title-input,
+.ws-observer input,
+.ws-observer textarea,
+.ws-observer select {
+  pointer-events: none !important;
+  -webkit-user-modify: read-only !important;
+  user-select: text;
+  caret-color: transparent !important;
+}
+.ws-observer [contenteditable="true"] *,
+.ws-observer .ws-ed * {
+  caret-color: transparent !important;
+}
+
+/* (2) Hide every interactive control that could mutate workspace state
+   or expose write affordances (add box, delete, move, collapse, format,
+   AI button, remark draft, title-edit, selection popup, etc.).
+   .ws-bb-btn covers the entire box-bar toolbar (add title, formatting,
+   move, copy, AI, delete, options) which is the biggest source of
+   admin-visible buttons. */
+.ws-observer .ws-bb-btn,                  /* every box-bar toolbar button (formatting/AI/delete/move/copy/options) */
+.ws-observer .ws-bb-sep,                  /* separators between hidden buttons */
+.ws-observer .ws-plan-act-row,            /* plan-box action row (add/expand/collapse) */
+.ws-observer .ws-plan-act-btn,
+.ws-observer .ws-plan-box-bar,            /* plan-box formatting toolbar */
+.ws-observer .ws-plan-fmt-btn,
+.ws-observer .ws-plan-expand,
+.ws-observer .ws-nb-folder,               /* writing-box collapsed-state folder chip */
+.ws-observer .ws-act-btn,                 /* in-box action buttons (incl. add-remark) */
+.ws-observer .ws-act-remark,
+.ws-observer .ws-title-btn,               /* the "add title" / "edit title" pencil */
+.ws-observer .ws-cm-btn,                  /* comment-tray action buttons */
+.ws-observer .ws-sel-pop,                 /* selection popup ("Comment | Add to vocab") */
+.ws-observer [data-observer-hide] {       /* explicit opt-in: timer, etc. */
+  display: none !important;
+}
+
+/* The Manage/Members button stays visible (admin can read the member
+   list) but anything inside that modal that would mutate state should
+   be disabled visually if the modal opens. */
+.ws-observer .ws-modal button,
+.ws-observer .ws-modal input,
+.ws-observer .ws-modal textarea {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* (3) Force-expand every box. Owners/contributors may have collapsed some
+   boxes for their own workflow; the admin observer should always see the
+   full content regardless. This is purely an admin-side rendering choice
+   and never propagates back to the workspace state. */
+.ws-observer .ws-nb-body {
+  grid-template-rows: 1fr !important;
+}
+.ws-observer .ws-nb-body-inner {
+  opacity: 1 !important;
+  pointer-events: none;       /* still no editing inside the body */
+}
+/* Plan boxes: hide the truncated single-line collapsed view, show the
+   full editor markup instead. Also remove the small-padding collapsed
+   styling so the box renders at full size. */
+.ws-observer .ws-plan-collapsed-view {
+  display: none !important;
+}
+.ws-observer .ws-plan-group.collapsed .ws-plan-box {
+  padding: revert !important;
+  opacity: 1 !important;
+}
+
+/* (4) Visual hint: a thin amber outline along editable boxes to remind the
+   admin that the box is real workspace content (not a mockup). */
+.ws-observer .ws-notebook,
+.ws-observer .ws-plan-box {
+  outline: 2px dashed rgba(0, 0, 0, 0.35);
+  outline-offset: -2px;
+}

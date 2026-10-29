@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/roughjs@4.3.1/bundled/rough.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-rough@0.2.0/dist/chartjs-plugin-rough.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root { --gb-light:rgba(255,255,255,0.08); --text:#e6dfce; --bezier:cubic-bezier(0.25,1,0.5,1); --c-teal:#45bca9; --c-azure:#3b82f6; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:auto;overflow:hidden;background:transparent;font-family:'Livvic',sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+    .chart-wrap{position:relative;width:100%;background:transparent;border:1px solid var(--gb-light);border-radius:20px;padding:24px 24px 20px;overflow:hidden;z-index:1;display:flex;flex-direction:column;animation:fUp .8s var(--bezier) both}
+    .chart-wrap::before,.chart-wrap::after{content:'';position:absolute;width:16px;height:16px;border-color:rgba(255,255,255,0.08);border-style:solid;z-index:10;pointer-events:none}
+    .chart-wrap::before{top:16px;left:16px;border-width:2px 0 0 2px;border-radius:6px 0 0 0}
+    .chart-wrap::after{bottom:16px;right:16px;border-width:0 2px 2px 0;border-radius:0 0 6px 0}
+    @keyframes fUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    .chart-title{text-align:center;font-size:16px;line-height:1.4;letter-spacing:1px;text-transform:uppercase;margin-bottom:24px;color:#fff;font-weight:600}
+    .line-holder{position:relative;width:100%;aspect-ratio:16/9;min-height:200px}
+    .custom-legend{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 24px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.03)}
+    .leg-item{display:flex;align-items:center;gap:8px;font-size:14px;color:rgba(230,223,206,0.8)}
+    .leg-color{width:14px;height:14px;border-radius:3px}
+  </style>
+</head>
+<body>
+  <div class="chart-wrap" id="cWrap">
+    <div class="chart-title">Percentage of people consuming five portions of fruits<br>and vegetables per day by age group (UK, 2006)</div>
+    <div class="line-holder"><canvas id="cChart"></canvas></div>
+    <div class="custom-legend">
+      <div class="leg-item"><div class="leg-color" style="background:var(--c-azure);box-shadow:0 0 8px rgba(59,130,246,0.6)"></div>Males</div>
+      <div class="leg-item"><div class="leg-color" style="background:var(--c-teal);box-shadow:0 0 8px rgba(69,188,169,0.6)"></div>Females</div>
+    </div>
+  </div>
+  <script>
+    setTimeout(()=>{
+      const ctx=document.getElementById('cChart').getContext('2d');
+      new Chart(ctx,{
+        type:'bar',
+        data:{
+          labels:['19-24','25-34','35-44','35-54','55-64','66-75','75'],
+          datasets:[
+            {label:'Males',data:[15,19.5,22,22,32,27,25],backgroundColor:'rgba(59,130,246,0.25)',borderColor:'#3b82f6',borderWidth:1.5,hoverBackgroundColor:'#3b82f6'},
+            {label:'Females',data:[16,22,25,27,34.5,29.5,25],backgroundColor:'rgba(69,188,169,0.25)',borderColor:'#45bca9',borderWidth:1.5,hoverBackgroundColor:'#45bca9'}
+          ]
+        },
+        options:{
+          responsive:true,maintainAspectRatio:false,
+          animation:{duration:1200,easing:'easeOutQuart'},
+          legend:{display:false},tooltips:{enabled:false},
+          hover:{mode:'nearest',intersect:true,animationDuration:0},
+          plugins:{rough:{roughness:0.8,bowing:0.5,step:0.5,fillStyle:'hachure',fillWeight:1,hachureAngle:-45,hachureGap:4}},
+          scales:{
+            yAxes:[{scaleLabel:{display:true,labelString:'% of age group',fontColor:'rgba(255,255,255,0.4)',fontFamily:"'Livvic',sans-serif",fontSize:14},ticks:{min:0,max:40,stepSize:5,fontFamily:"'Livvic',sans-serif",fontColor:'rgba(230,223,206,0.6)',fontSize:13,padding:10,callback:function(v){return v+'%'}},gridLines:{display:true,color:'rgba(255,255,255,0.03)',zeroLineColor:'rgba(255,255,255,0.1)',drawBorder:false}}],
+            xAxes:[{gridLines:{display:false,drawBorder:false},ticks:{fontColor:'transparent',fontFamily:"'Livvic',sans-serif",fontSize:13,padding:10}}]
+          }
+        },
+        plugins:[{
+          id:'smartXLabels',
+          afterDraw:function(chart){
+            var xAxis=chart.scales['x-axis-0'];if(!xAxis)return;var ctx=chart.ctx;ctx.save();ctx.font="13px 'Livvic',sans-serif";ctx.fillStyle="rgba(230,223,206,0.6)";ctx.textAlign='center';ctx.textBaseline='middle';var rd=xAxis.labelRotation||0,rr=rd*Math.PI/180;chart.data.labels.forEach(function(l,i){var x=xAxis.getPixelForTick(i),tw=ctx.measureText(l).width,y=xAxis.top+16+(tw/2)*Math.sin(rr);ctx.translate(x,y);ctx.rotate(-rr);ctx.fillText(l,0,0);ctx.rotate(rr);ctx.translate(-x,-y)});ctx.restore()
+          }
+        }]
+      });
+    },150);
+    function reportHeight(){var h=document.documentElement.scrollHeight||document.body.scrollHeight;try{parent.postMessage({type:'chart-resize',height:h},'*')}catch(e){}}
+    window.addEventListener('load',function(){setTimeout(reportHeight,50);setTimeout(reportHeight,1300);window.addEventListener('resize',reportHeight)});
+  </script>
+</body>
+</html>

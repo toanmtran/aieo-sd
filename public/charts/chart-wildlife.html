@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wildlife Survey Britain 2001–2009</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT & COLOR PALETTE ═══════════════ */
+:root {
+  /* System Palette (fixed) */
+  --color-white:         #FFFFFF;
+  --color-light-gray:    #DDDDDD;
+  --color-gray:          #D9D9D9;
+  --color-off-white:     #F9F5F2;
+  --color-dark-gray:     #242423;
+  --color-black:         #000000;
+  --color-pink:          #FE92EA;
+  --color-bright-yellow: #E7F192;
+  --color-golden-yellow: #FED238;
+  --color-red:           #DC341E;
+  --color-teal:          #29A68D;
+  --color-light-blue:    #8F9BFF;
+  --color-brick-red:     #9E322D;
+  --color-lavender:      #C6A2FF;
+
+  --bezier: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: auto;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+  color: var(--color-black);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════ CHART WRAPPER ═══════════════ */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: auto;
+  background: var(--color-white);          /* MANDATORY flat white card */
+  border: 1.5px solid var(--color-black);
+  border-radius: 16px;
+  padding: 14px 16px 16px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  animation: fUp 0.5s var(--bezier) both;
+}
+
+@keyframes fUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 16px;
+  color: var(--color-black);
+  line-height: 1.4;
+}
+
+/* ═══════════════ TABLE ═══════════════ */
+table {
+  /* MUST be `separate` — `border-collapse: collapse` makes the browser
+     ignore `border-radius`, so the rounded black outer frame vanishes. */
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 15px;
+  background: var(--color-white);          /* flat white — never translucent */
+  border: 2px solid var(--color-black);    /* thick black outer border */
+  border-radius: 12px;                     /* curved corners */
+  overflow: hidden;                        /* clips inner rows to the radius */
+}
+
+thead tr {
+  background: var(--color-golden-yellow);  /* solid flat header fill */
+}
+
+th {
+  padding: 14px 16px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-black);
+  border-bottom: 2px solid var(--color-black);
+}
+
+td {
+  padding: 12px 16px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-black);
+  border-bottom: 1.5px solid var(--color-black);
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--color-bright-yellow); }
+
+td:first-child {
+  font-weight: 800;
+  text-align: left;
+  padding-left: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="chart-wrap">
+  <div class="title">Number of People Who Participated in a Wildlife Survey in Britain,<br>2001 &ndash; 2009</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Year</th>
+        <th>Adults</th>
+        <th>Children</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>2001</td><td>36,000</td><td>12,000</td><td>48,000</td></tr>
+      <tr><td>2003</td><td>212,000</td><td>36,000</td><td>248,000</td></tr>
+      <tr><td>2005</td><td>332,000</td><td>32,000</td><td>364,000</td></tr>
+      <tr><td>2007</td><td>331,000</td><td>31,000</td><td>362,000</td></tr>
+      <tr><td>2009</td><td>270,000</td><td>270,000</td><td>540,000</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function reportHeight(){
+    var h = document.documentElement.scrollHeight || document.body.scrollHeight;
+    try { parent.postMessage({ type:'chart-resize', height:h }, '*'); } catch(e){}
+  }
+  window.addEventListener('load', function(){
+    reportHeight();
+    setTimeout(reportHeight, 300);
+    window.addEventListener('resize', reportHeight);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(reportHeight);
+  }
+</script>
+
+</body>
+</html>

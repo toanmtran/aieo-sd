@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chart Report Illustration - Fixed Size</title>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.3.1/bundled/rough.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT & BASICS ═══════════════ */
+:root{
+  --bg:        #080b10;
+  --glass:     linear-gradient(145deg, rgba(20, 26, 36, 0.4), rgba(10, 13, 19, 0.2));
+  --gb:        rgba(255, 255, 255, 0.04);
+  --gb-light:  rgba(255, 255, 255, 0.08);
+  --text:      #e6dfce;
+  --bezier:    cubic-bezier(0.25, 1, 0.5, 1);
+  
+  --c-exc:     #00d2ff; 
+  --c-goo:     #3a7bd5; 
+  --c-sat:     #8e2de2; 
+  --c-poo:     #f000ff; 
+  --c-vpo:     #ff4b1f; 
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
+}
+
+body{
+  font-family:'Livvic',sans-serif;
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background: radial-gradient(circle at 85% 50%, rgba(255, 75, 31, 0.06), transparent 45%),
+              radial-gradient(circle at 15% 30%, rgba(0, 210, 255, 0.08), transparent 50%);}
+
+/* ═══════════════ CHART WRAPPER ═══════════════ */
+.chart-wrap{
+  position:relative;
+  width:100%;
+  max-width: 800px;
+  aspect-ratio: 16/10;
+  max-height: 80vh;
+  min-height:300px;
+  background: rgba(10, 13, 19, 0.85);
+  border:1px solid var(--gb-light);
+  border-radius:20px; 
+  padding:24px;
+  box-shadow:0 24px 48px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,0.06);
+  transition:all .5s var(--bezier);
+  overflow:hidden;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-wrap:hover{
+  transform:translateY(-4px);
+  box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,0.1);
+}
+
+.chart-wrap::before,.chart-wrap::after{
+  content:'';position:absolute;width:16px;height:16px;
+  border-color:rgba(255,255,255,0.08);border-style:solid; z-index:10; pointer-events:none;
+}
+.chart-wrap::before{top:16px;left:16px;border-width:2px 0 0 2px;border-radius:6px 0 0 0}
+.chart-wrap::after{bottom:16px;right:16px;border-width:0 2px 2px 0;border-radius:0 0 6px 0}
+
+.canvas-holder {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0px 0px 8px rgba(0, 210, 255, 0.3)) drop-shadow(0px 0px 20px rgba(240, 0, 255, 0.2));
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes fUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+.chart-wrap { animation:fUp .8s var(--bezier) both; }
+</style>
+  <style>
+    body {
+      padding: 0 !important;
+    }
+    .chart-wrap {
+      width: 100% !important;
+      height: 100% !important;
+      background: transparent !important;
+      max-width: none !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 24px !important; /* Retaining internal padding for the title/canvas, parent will clip corners */
+    }
+    .chart-wrap:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chart-wrap" id="cWrap">
+    <div class="canvas-holder">
+      <canvas id="reportCanvas"></canvas>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('reportCanvas');
+const rc = rough.canvas(canvas);
+
+function renderIllustration() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  
+  const ctx = canvas.getContext('2d');
+  
+  // 1. Define the maximum natural bounds of the drawing
+  const drawingWidth = 800;
+  const drawingHeight = 550;
+  
+  // 2. Calculate responsive scale factor (Changed * 0.9 to * 1.0 to fit tightly)
+  const scale = Math.min(rect.width / drawingWidth, rect.height / drawingHeight) * 1.0;
+  
+  // 3. Scale the canvas context dynamically
+  ctx.scale(dpr * scale, dpr * scale);
+
+  // 4. Adjust center coordinates
+  const cx = (rect.width / scale) / 2;
+  const cy = (rect.height / scale) / 2;
+
+  // 1. BACKGROUND DATA CONSTELLATION
+  rc.path(`M ${cx - 280} ${cy + 140} L ${cx - 140} ${cy - 60} L ${cx + 100} ${cy - 180}`, { stroke: 'rgba(58, 123, 213, 0.15)', strokeWidth: 1, strokeDasharray: [5, 5] });
+  rc.path(`M ${cx - 140} ${cy - 60} L ${cx + 60} ${cy + 100} L ${cx + 240} ${cy - 60}`, { stroke: 'rgba(142, 45, 226, 0.15)', strokeWidth: 1, strokeDasharray: [5, 5] });
+  
+  // 2. THE GRAND ANALYTICAL CANVAS
+  rc.polygon([
+    [cx - 260, cy + 70],   // Bottom Left
+    [cx - 60, cy - 160],   // Top Left
+    [cx + 280, cy - 20],   // Top Right
+    [cx + 80, cy + 200]    // Bottom Right
+  ], {
+    stroke: '#3a7bd5', strokeWidth: 2,
+    fill: 'rgba(10, 13, 19, 0.85)', fillStyle: 'solid', roughness: 0.5
+  });
+
+  // Internal blueprint grid lines
+  for(let i=1; i<5; i++) {
+    let offset = i * 55;
+    rc.line(cx - 260 + offset, cy + 70 - offset*1.08, cx + 80 + offset, cy + 200 - offset*1.08, { stroke: 'rgba(0, 210, 255, 0.1)', strokeWidth: 1 });
+    rc.line(cx - 60 + offset, cy - 160 + offset*0.65, cx - 260 + offset, cy + 70 + offset*0.65, { stroke: 'rgba(0, 210, 255, 0.1)', strokeWidth: 1 });
+  }
+
+  // 3. EXPLODING PIE CHART
+  rc.arc(cx - 80, cy - 60, 150, 150, 0, Math.PI * 1.4, true, { 
+    stroke: '#8e2de2', strokeWidth: 2, fill: 'rgba(142, 45, 226, 0.3)', fillStyle: 'cross-hatch', roughness: 1.5 
+  });
+  rc.arc(cx - 95, cy - 80, 160, 160, Math.PI * 1.4, Math.PI * 2, true, { 
+    stroke: '#f000ff', strokeWidth: 2.5, fill: 'rgba(240, 0, 255, 0.4)', fillStyle: 'zigzag', hachureAngle: 45, roughness: 1 
+  });
+  rc.line(cx - 80, cy - 60, cx - 135, cy - 25, { stroke: '#f000ff', strokeWidth: 1.5, strokeDasharray: [4, 4] });
+
+  // 4. ARCHITECTURAL BAR CHARTS
+  const drawBar = (x, y, w, h, color, fill) => {
+    rc.rectangle(cx + x, cy + y-h, w, h, { stroke: color, strokeWidth: 2, fill: fill, fillStyle: 'hachure', hachureAngle: 60, roughness: 1 });
+    rc.polygon([
+      [cx + x, cy + y-h], 
+      [cx + x+15, cy + y-h-15], 
+      [cx + x+w+15, cy + y-h-15], 
+      [cx + x+w, cy + y-h]
+    ], { stroke: color, fill: color, fillStyle: 'solid', roughness: 0.5 });
+  };
+  
+  rc.line(cx + 20, cy + 150, cx + 200, cy + 40, { stroke: '#00d2ff', strokeWidth: 3, roughness: 0.5 }); 
+  
+  drawBar(40, 130, 35, 70, '#00d2ff', 'rgba(0, 210, 255, 0.2)');
+  drawBar(100, 95, 35, 120, '#3a7bd5', 'rgba(58, 123, 213, 0.3)');
+  drawBar(160, 60, 35, 180, '#ff4b1f', 'rgba(255, 75, 31, 0.4)');
+
+  // 5. THE SOARING TREND LINE
+  rc.path(`M ${cx - 220} ${cy + 60} Q ${cx - 90} ${cy + 80} ${cx + 10} ${cy - 20} T ${cx + 120} ${cy - 120} T ${cx + 240} ${cy - 210}`, {
+    stroke: '#f000ff', strokeWidth: 6, roughness: 1.2
+  });
+  rc.circle(cx - 120, cy + 65, 12, { stroke: '#f000ff', fill: '#0a0d13', fillStyle: 'solid', roughness: 0.5 });
+  rc.circle(cx + 50, cy - 50, 12, { stroke: '#f000ff', fill: '#0a0d13', fillStyle: 'solid', roughness: 0.5 });
+  
+  rc.polygon([
+    [cx + 230, cy - 200], 
+    [cx + 260, cy - 230], 
+    [cx + 210, cy - 220]
+  ], {
+    stroke: '#f000ff', strokeWidth: 3, fill: '#f000ff', fillStyle: 'solid', roughness: 0.5
+  });
+
+  // 6. THE HIGH-TECH STYLUS / PEN
+  rc.polygon([
+    [cx + 245, cy - 215],   // Nib
+    [cx + 290, cy - 120],   // Lower right
+    [cx + 340, cy - 50],    // Cap right
+    [cx + 310, cy - 30],    // Cap left
+    [cx + 260, cy - 100]    // Lower left
+  ], {
+    stroke: '#00d2ff', strokeWidth: 2, fill: 'rgba(20, 26, 36, 0.95)', fillStyle: 'solid', roughness: 0.5
+  });
+  
+  rc.line(cx + 275, cy - 110, cx + 315, cy - 50, { stroke: '#ff4b1f', strokeWidth: 3, roughness: 0.5 });
+  rc.line(cx + 260, cy - 100, cx + 290, cy - 120, { stroke: '#00d2ff', strokeWidth: 2, roughness: 0.5 }); 
+}
+
+renderIllustration();
+window.addEventListener('resize', renderIllustration);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Environmental Responsibility Illustration</title>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.3.1/bundled/rough.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ ROOT & BASICS ═══════════════ */
+:root{
+  --bg:        #080b10;
+  --glass:     linear-gradient(145deg, rgba(20, 26, 36, 0.4), rgba(10, 13, 19, 0.2));
+  --gb:        rgba(255, 255, 255, 0.04);
+  --gb-light:  rgba(255, 255, 255, 0.08);
+  --text:      #e6dfce;
+  --bezier:    cubic-bezier(0.25, 1, 0.5, 1);
+  
+  /* Modern Slick Neon Palette */
+  --c-exc:     #00d2ff; /* Neon Cyan */
+  --c-goo:     #3a7bd5; /* Royal Blue */
+  --c-sat:     #8e2de2; /* Electric Purple */
+  --c-poo:     #f000ff; /* Magenta */
+  --c-vpo:     #ff4b1f; /* Fiery Orange */
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
+}
+
+body{
+  font-family:'Livvic',sans-serif;
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* Ambient Background Glows & Noise */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background: radial-gradient(circle at 15% 50%, rgba(0, 210, 255, 0.05), transparent 40%),
+              radial-gradient(circle at 85% 30%, rgba(240, 0, 255, 0.04), transparent 45%);}
+
+/* ═══════════════ CHART WRAPPER ═══════════════ */
+.chart-wrap{
+  position:relative;
+  width:100%;
+  max-width: 800px;
+  aspect-ratio: 16/10;
+  max-height: 80vh;
+  min-height:300px;
+  background: rgba(10, 13, 19, 0.85);
+  border:1px solid var(--gb-light);
+  border-radius:20px; /* Modern curves */
+  padding:24px;
+  box-shadow:0 24px 48px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,0.06);
+  transition:all .5s var(--bezier);
+  overflow:hidden;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-wrap:hover{
+  transform:translateY(-4px);
+  box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,0.1);
+}
+
+/* Corner Accents */
+.chart-wrap::before,.chart-wrap::after{
+  content:'';position:absolute;width:16px;height:16px;
+  border-color:rgba(255,255,255,0.08);border-style:solid; z-index:10; pointer-events:none;
+}
+.chart-wrap::before{top:16px;left:16px;border-width:2px 0 0 2px;border-radius:6px 0 0 0}
+.chart-wrap::after{bottom:16px;right:16px;border-width:0 2px 2px 0;border-radius:0 0 6px 0}
+
+/* Header */
+.chart-title {
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #ffffff;
+  font-weight: 600;
+  z-index: 10;
+  position: relative;
+}
+
+.chart-subtitle {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: rgba(230, 223, 206, 0.5);
+  margin-top: 4px;
+  margin-bottom: 10px;
+  z-index: 10;
+  position: relative;
+}
+
+/* Canvas Container */
+.canvas-holder {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  /* High contrast neon glow */
+  filter: drop-shadow(0px 0px 5px rgba(0, 210, 255, 0.2)) drop-shadow(0px 0px 15px rgba(240, 0, 255, 0.15));
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Intro Animation & Floating */
+@keyframes fUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+.chart-wrap { animation:fUp .8s var(--bezier) both; }
+</style>
+  <style>
+    body {
+      padding: 0 !important;
+    }
+    .chart-wrap {
+      width: 100% !important;
+      height: 100% !important;
+      background: transparent !important;
+      max-width: none !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 24px !important; /* Retaining internal padding for the title/canvas, parent will clip corners */
+    }
+    .chart-wrap:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chart-wrap" id="cWrap">
+    <div class="chart-title">Responsibility for Environmental Protection</div>
+    
+    <div class="canvas-holder">
+      <canvas id="envCanvas"></canvas>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('envCanvas');
+const rc = rough.canvas(canvas);
+const cWrap = document.getElementById('cWrap');
+
+function renderIllustration() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const baseY = cy + 120;
+
+  // 1. THE FOUNDATION (Earth/Soil layer)
+  rc.path(`M ${cx-250} ${baseY} Q ${cx} ${baseY+30} ${cx+250} ${baseY}`, {
+    stroke: '#3a7bd5', strokeWidth: 2, fill: 'rgba(58, 123, 213, 0.1)', fillStyle: 'hachure', hachureAngle: -45, roughness: 1.5
+  });
+  rc.line(cx - 220, baseY + 15, cx + 220, baseY + 15, { stroke: '#3a7bd5', strokeWidth: 1, strokeDasharray: [5, 5] });
+
+  // 2. THE TOP-DOWN SHIELD (Politicians / Government Policy)
+  // Geodesic Dome structure
+  rc.arc(cx, baseY, 360, 360, Math.PI, 0, false, { 
+    stroke: '#f000ff', strokeWidth: 3, fill: 'rgba(240, 0, 255, 0.05)', fillStyle: 'solid', roughness: 0.8 
+  });
+  rc.arc(cx, baseY, 380, 380, Math.PI, 0, false, { stroke: '#8e2de2', strokeWidth: 1, roughness: 1.2 });
+  
+  // Dome internal geometric struts
+  rc.line(cx - 180, baseY, cx - 100, baseY - 140, { stroke: '#8e2de2', strokeWidth: 1.5, roughness: 0.5 });
+  rc.line(cx + 180, baseY, cx + 100, baseY - 140, { stroke: '#8e2de2', strokeWidth: 1.5, roughness: 0.5 });
+  rc.line(cx - 100, baseY - 140, cx + 100, baseY - 140, { stroke: '#8e2de2', strokeWidth: 1.5, roughness: 0.5 });
+  rc.line(cx - 100, baseY - 140, cx, baseY - 180, { stroke: '#8e2de2', strokeWidth: 1.5, roughness: 0.5 });
+  rc.line(cx + 100, baseY - 140, cx, baseY - 180, { stroke: '#8e2de2', strokeWidth: 1.5, roughness: 0.5 });
+
+  // 3. THE ENVIRONMENT (Organic Central Sprout)
+  // Stem
+  rc.path(`M ${cx} ${baseY} Q ${cx+15} ${cy+20} ${cx-10} ${cy-50}`, { stroke: '#00d2ff', strokeWidth: 4, roughness: 1 });
+  
+  // Left Leaf
+  rc.path(`M ${cx-5} ${cy-20} Q ${cx-60} ${cy-40} ${cx-80} ${cy-80} Q ${cx-30} ${cy-90} ${cx-10} ${cy-50}`, {
+    stroke: '#00d2ff', strokeWidth: 2, fill: 'rgba(0, 210, 255, 0.4)', fillStyle: 'hachure', hachureAngle: 30, roughness: 1.2
+  });
+  
+  // Right Leaf
+  rc.path(`M ${cx-10} ${cy-50} Q ${cx+40} ${cy-70} ${cx+60} ${cy-110} Q ${cx+10} ${cy-130} ${cx-15} ${cy-80}`, {
+    stroke: '#00d2ff', strokeWidth: 2, fill: 'rgba(0, 210, 255, 0.3)', fillStyle: 'hachure', hachureAngle: -30, roughness: 1.2
+  });
+
+  // 4. THE BOTTOM-UP NETWORK (Individuals / Grassroots Action)
+  const drawNode = (x, y, color, size, connectX, connectY, isRoot) => {
+    // Draw connections showing collective action
+    rc.line(x, y, connectX, connectY, { 
+      stroke: color, strokeWidth: 1, roughness: 1.5, 
+      strokeDasharray: isRoot ? [] : [4, 4] 
+    });
+    rc.circle(x, y, size, { stroke: color, fill: color, fillStyle: 'solid', roughness: 0.5 });
+  };
+
+  // Subterranean Roots (Individual foundational actions)
+  drawNode(cx - 80, baseY + 40, '#00d2ff', 8, cx - 20, baseY, true);
+  drawNode(cx + 90, baseY + 50, '#3a7bd5', 10, cx + 10, baseY, true);
+  drawNode(cx - 150, baseY + 30, '#00d2ff', 6, cx - 80, baseY + 40, true);
+  drawNode(cx + 160, baseY + 20, '#00d2ff', 7, cx + 90, baseY + 50, true);
+
+  // Floating Swarm outside and inside the dome (Individual interventions)
+  drawNode(cx - 120, cy - 30, '#ff4b1f', 12, cx - 60, cy - 60, false);
+  drawNode(cx + 130, cy + 10, '#00d2ff', 9, cx + 20, cy - 10, false);
+  drawNode(cx + 220, cy - 80, '#ff4b1f', 14, cx + 100, cy - 140, false); // Connecting to the dome
+  drawNode(cx - 200, cy - 100, '#00d2ff', 10, cx - 140, cy - 80, false);
+  drawNode(cx, cy - 140, '#ff4b1f', 8, cx, cy - 180, false); // Reinforcing the top of the shield
+}
+
+// Initial Render
+renderIllustration();
+
+// Redraw on window resize
+window.addEventListener('resize', () => {
+  renderIllustration();
+});
+
+</script>
+</body>
+</html>

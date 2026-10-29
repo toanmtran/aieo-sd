@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Essay Illustration - Fixed Size</title>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.3.1/bundled/rough.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:        #080b10;
+  --glass:     linear-gradient(145deg, rgba(20, 26, 36, 0.4), rgba(10, 13, 19, 0.2));
+  --gb:        rgba(255, 255, 255, 0.04);
+  --gb-light:  rgba(255, 255, 255, 0.08);
+  --text:      #e6dfce;
+  --bezier:    cubic-bezier(0.25, 1, 0.5, 1);
+  --c-exc:     #00d2ff; --c-goo:     #3a7bd5; --c-sat:     #8e2de2; --c-poo:     #f000ff; --c-vpo:     #ff4b1f; 
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Livvic',sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:24px;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 15% 50%, rgba(142, 45, 226, 0.08), transparent 45%),radial-gradient(circle at 85% 30%, rgba(0, 210, 255, 0.06), transparent 50%);}
+.chart-wrap{position:relative;width:100%;max-width:800px;aspect-ratio:16/10;max-height:80vh;min-height:300px;background:rgba(10, 13, 19, 0.85);border:1px solid var(--gb-light);border-radius:20px;padding:24px;box-shadow:0 24px 48px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,0.06);transition:all .5s var(--bezier);overflow:hidden;z-index:1;display:flex;flex-direction:column;}
+.chart-wrap:hover{transform:translateY(-4px);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,0.1);}
+.chart-wrap::before,.chart-wrap::after{content:'';position:absolute;width:16px;height:16px;border-color:rgba(255,255,255,0.08);border-style:solid;z-index:10;pointer-events:none;}
+.chart-wrap::before{top:16px;left:16px;border-width:2px 0 0 2px;border-radius:6px 0 0 0}
+.chart-wrap::after{bottom:16px;right:16px;border-width:0 2px 2px 0;border-radius:0 0 6px 0}
+.canvas-holder{flex:1;position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+canvas{width:100%;height:100%;filter:drop-shadow(0px 0px 6px rgba(142, 45, 226, 0.3)) drop-shadow(0px 0px 18px rgba(0, 210, 255, 0.2));animation:float 6s ease-in-out infinite;}
+@keyframes fUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%{transform:translateY(0px);}50%{transform:translateY(-8px);}100%{transform:translateY(0px);}}
+.chart-wrap{animation:fUp .8s var(--bezier) both;}
+</style>
+  <style>
+    body {
+      padding: 0 !important;
+    }
+    .chart-wrap {
+      width: 100% !important;
+      height: 100% !important;
+      background: transparent !important;
+      max-width: none !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 24px !important; /* Retaining internal padding for the title/canvas, parent will clip corners */
+    }
+    .chart-wrap:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="chart-wrap" id="cWrap">
+    <div class="canvas-holder">
+      <canvas id="essayCanvas"></canvas>
+    </div>
+  </div>
+<script>
+const canvas = document.getElementById('essayCanvas');
+const rc = rough.canvas(canvas);
+
+function renderIllustration() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  
+  // 1. Define the maximum natural bounds of the drawing
+  const drawingWidth = 750;
+  const drawingHeight = 550;
+  
+  // 2. Calculate responsive scale factor (Changed * 0.9 to * 1.0 to fit tightly)
+  const scale = Math.min(rect.width / drawingWidth, rect.height / drawingHeight) * 1.0;
+  
+  // 3. Scale the canvas context directly
+  ctx.scale(dpr * scale, dpr * scale);
+
+  // 4. Adjust the center coordinates based on the new scale
+  const cx = (rect.width / scale) / 2;
+  const cy = (rect.height / scale) / 2;
+
+  // 1. Swirling 1700s Calligraphy Flourishes (Background)
+  rc.path(`M ${cx-350} ${cy-100} C ${cx-200} ${cy-250}, ${cx-100} ${cy+50}, ${cx+100} ${cy-150} S ${cx+300} ${cy+50}, ${cx+350} ${cy-50}`, { stroke: 'rgba(58, 123, 213, 0.15)', strokeWidth: 2, roughness: 1.5 });
+  rc.path(`M ${cx-300} ${cy+150} C ${cx-150} ${cy+250}, ${cx-50} ${cy}, ${cx+150} ${cy+200} S ${cx+250} ${cy-100}, ${cx+350} ${cy+100}`, { stroke: 'rgba(142, 45, 226, 0.15)', strokeWidth: 2, roughness: 1.5 });
+
+  // 2. Large Parchment Paper (Layered)
+  rc.polygon([[cx-180, cy-160], [cx+140, cy-180], [cx+200, cy+140], [cx-140, cy+180]], {
+    stroke: '#3a7bd5', strokeWidth: 1.5, fill: 'rgba(10, 13, 19, 0.8)', fillStyle: 'solid', roughness: 2
+  });
+  rc.polygon([[cx-160, cy-140], [cx+160, cy-150], [cx+180, cy+160], [cx-120, cy+160]], {
+    stroke: '#8e2de2', strokeWidth: 2.5, fill: 'rgba(20, 26, 36, 0.95)', fillStyle: 'solid', roughness: 1.5
+  });
+
+  // 3. Flowing Handwriting (Cursive representation)
+  const drawScript = (yOffset, width, color) => {
+    rc.path(`M ${cx-100} ${cy+yOffset} Q ${cx-50} ${cy+yOffset-15} ${cx} ${cy+yOffset} T ${cx+width} ${cy+yOffset-10}`, { stroke: color, strokeWidth: 2, roughness: 2.5 });
+  };
+  // Title
+  rc.path(`M ${cx-60} ${cy-90} C ${cx} ${cy-120}, ${cx+40} ${cy-70}, ${cx+100} ${cy-100}`, { stroke: '#f000ff', strokeWidth: 4, roughness: 1 });
+  rc.line(cx-70, cy-75, cx+110, cy-85, { stroke: '#f000ff', strokeWidth: 1.5, roughness: 2 });
+  
+  // Body Text
+  drawScript(-40, 120, '#00d2ff');
+  drawScript(-10, 140, '#00d2ff');
+  drawScript(20, 110, '#00d2ff');
+  drawScript(60, 130, '#8e2de2');
+  drawScript(90, 90, '#8e2de2');
+
+  // 4. Elegant Inkwell (Bottom Left)
+  rc.ellipse(cx-200, cy+120, 60, 20, { stroke: '#ff4b1f', strokeWidth: 2, fill: 'rgba(255, 75, 31, 0.2)', fillStyle: 'hachure', roughness: 1 });
+  rc.path(`M ${cx-230} ${cy+120} L ${cx-220} ${cy+80} Q ${cx-200} ${cy+70} ${cx-180} ${cy+80} L ${cx-170} ${cy+120}`, { stroke: '#ff4b1f', strokeWidth: 2, fill: 'rgba(10, 13, 19, 0.9)', fillStyle: 'solid', roughness: 1 });
+  rc.ellipse(cx-200, cy+80, 40, 12, { stroke: '#ff4b1f', strokeWidth: 2, fill: '#0a0d13', fillStyle: 'solid', roughness: 1 });
+
+  // 5. The Grand Quill Pen
+  // Central Spine
+  rc.path(`M ${cx-190} ${cy+75} C ${cx-100} ${cy-50}, ${cx+150} ${cy-200}, ${cx+280} ${cy-220}`, { stroke: '#00d2ff', strokeWidth: 4, roughness: 1 });
+  // Feather Plume (Left & Right barbs)
+  rc.path(`M ${cx-150} ${cy+10} C ${cx-120} ${cy-100}, ${cx+80} ${cy-220}, ${cx+280} ${cy-220} C ${cx+200} ${cy-120}, ${cx+50} ${cy-50}, ${cx-170} ${cy+40}`, {
+    stroke: '#00d2ff', strokeWidth: 2, fill: 'rgba(0, 210, 255, 0.25)', fillStyle: 'zigzag', hachureAngle: -60, hachureGap: 6, roughness: 2.5
+  });
+  rc.path(`M ${cx-150} ${cy+10} C ${cx-120} ${cy-100}, ${cx+80} ${cy-220}, ${cx+280} ${cy-220} C ${cx+200} ${cy-120}, ${cx+50} ${cy-50}, ${cx-170} ${cy+40}`, {
+    stroke: '#f000ff', strokeWidth: 1, fill: 'rgba(240, 0, 255, 0.1)', fillStyle: 'hachure', hachureAngle: 30, hachureGap: 4, roughness: 3
+  });
+
+  // Ink splatters
+  rc.circle(cx-140, cy+100, 8, { stroke: '#f000ff', fill: '#f000ff', fillStyle: 'solid', roughness: 1 });
+  rc.circle(cx-120, cy+130, 4, { stroke: '#00d2ff', fill: '#00d2ff', fillStyle: 'solid', roughness: 0.5 });
+  rc.circle(cx-160, cy+60, 6, { stroke: '#ff4b1f', fill: '#ff4b1f', fillStyle: 'solid', roughness: 1 });
+}
+renderIllustration();
+window.addEventListener('resize', renderIllustration);
+</script>
+</body>
+</html>

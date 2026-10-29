@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IELTS Table Chart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Livvic:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #080b10;
+      --glass:     linear-gradient(145deg, rgba(20, 26, 36, 0.4), rgba(10, 13, 19, 0.2));
+      --gb:        rgba(255, 255, 255, 0.04);
+      --gb-light:  rgba(255, 255, 255, 0.08);
+      --text:      #e6dfce;
+      --bezier:    cubic-bezier(0.25, 1, 0.5, 1);
+
+      --c-teal:    #45bca9;
+      --c-azure:   #3b82f6;
+      --c-violet:  #8b5cf6;
+      --c-amber:   #ef9d6a;
+      --c-crimson: #ef4444;
+      --c-mauve:   #b48ead;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: auto;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Livvic', sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--gb-light);
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      box-shadow: none;
+      transition: all .5s var(--bezier);
+      overflow: hidden;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      animation: fUp .8s var(--bezier) both;
+    }
+
+    .chart-wrap::before, .chart-wrap::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: rgba(255,255,255,0.08);
+      border-style: solid;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .chart-wrap::before {
+      top: 16px; left: 16px;
+      border-width: 2px 0 0 2px;
+      border-radius: 6px 0 0 0;
+    }
+
+    .chart-wrap::after {
+      bottom: 16px; right: 16px;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 6px 0;
+    }
+
+    @keyframes fUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 15px;
+      background: var(--glass);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    thead tr {
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    th {
+      padding: 16px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--c-teal);
+    }
+
+    td {
+      padding: 14px 16px;
+      text-align: center;
+      color: var(--text);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    td:first-child {
+      font-weight: 600;
+      color: rgba(230, 223, 206, 0.9);
+      text-align: left;
+      padding-left: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chart-wrap" id="cWrap">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>2001</th>
+            <th>2011</th>
+            <th>Percentage Change (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Inner London</td>
+            <td>43,494</td>
+            <td>106,219</td>
+            <td>144</td>
+          </tr>
+          <tr>
+            <td>Brighton and Hove</td>
+            <td>3,168</td>
+            <td>6,635</td>
+            <td>109</td>
+          </tr>
+          <tr>
+            <td>Bristol, City of</td>
+            <td>8,108</td>
+            <td>15,768</td>
+            <td>94</td>
+          </tr>
+          <tr>
+            <td>Manchester</td>
+            <td>4,610</td>
+            <td>8,426</td>
+            <td>83</td>
+          </tr>
+          <tr>
+            <td>Newcastle upon Tyne</td>
+            <td>1,781</td>
+            <td>3,223</td>
+            <td>81</td>
+          </tr>
+          <tr>
+            <td>Sheffield</td>
+            <td>2,365</td>
+            <td>4,267</td>
+            <td>80</td>
+          </tr>
+          <tr>
+            <td>Cardiff</td>
+            <td>3,514</td>
+            <td>5,791</td>
+            <td>65</td>
+          </tr>
+          <tr>
+            <td>Gateshead</td>
+            <td>816</td>
+            <td>1,314</td>
+            <td>61</td>
+          </tr>
+          <tr>
+            <td>Exeter</td>
+            <td>2,304</td>
+            <td>3,542</td>
+            <td>54</td>
+          </tr>
+          <tr>
+            <td>Leeds</td>
+            <td>4,189</td>
+            <td>6,237</td>
+            <td>49</td>
+          </tr>
+          <tr>
+            <td>Liverpool</td>
+            <td>2,686</td>
+            <td>3,970</td>
+            <td>48</td>
+          </tr>
+          <tr>
+            <td>Outer London</td>
+            <td>33,836</td>
+            <td>49,070</td>
+            <td>45</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function reportHeight() {
+      var h = document.documentElement.scrollHeight || document.body.scrollHeight;
+      try {
+        parent.postMessage({ type: 'chart-resize', height: h }, '*');
+      } catch(e) {}
+    }
+
+    window.addEventListener('load', function() {
+      setTimeout(reportHeight, 50);
+      setTimeout(reportHeight, 1300);
+      window.addEventListener('resize', reportHeight);
+    });
+  </script>
+</body>
+</html>
