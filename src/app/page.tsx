@@ -14,11 +14,10 @@ import Pager from '@/components/ui/Pager'
 import type { Task } from '@/types/database'
 import { HARDCODED_FEATURED, featuredHasTags, fetchFeatured, readKeptFeatured, type FeaturedEntry } from '@/lib/featured-tasks'
 import {
-  PAGE_SIZE_OPTIONS, cachedUserTasks, fetchTaggedTasks, fetchTaskStacks, freshUserTaskPage, userTaskQuery,
+  cachedUserTasks, fetchTaggedTasks, fetchTaskStacks, freshUserTaskPage, userTaskQuery,
   type PageSize, type StackData, type TypeFilter, type UserTaskPage, type ViewMode,
 } from '@/lib/home-tasks'
-import { readAhead, whenIdle } from '@/lib/my-data'
-import { knownSubscribed } from '@/lib/use-subscription'
+import { dashboardWriting, readAheadInOrder } from '@/lib/my-data'
 
 // The homepage: the featured system tasks and the public user tasks, by
 // type, as cards or a list. With tags chosen it shows every public task
@@ -28,6 +27,7 @@ export default function HomePage() {
 
   // Featured tasks (shown initially / when no filters active)
   const [featuredEntries, setFeaturedEntries] = useState<FeaturedEntry[]>(HARDCODED_FEATURED)
+  const [featuredReady, setFeaturedReady] = useState(false)
 
   // Filter / view state
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
@@ -54,14 +54,6 @@ export default function HomePage() {
   // System tasks matching the active tag filters (client-side, no DB needed)
   const filteredFeaturedEntries = isFiltered ? featuredEntries.filter(f => featuredHasTags(f, tagFilters)) : []
 
-  // Nothing done here changes the dashboard or AI usage, so once the page is
-  // idle, read them ahead: opening either from here shows it at once.
-  const userId = user?.id
-  useEffect(() => {
-    if (!userId) return
-    return whenIdle(() => readAhead(userId, knownSubscribed(userId) ? ['dashboard', 'usage'] : ['dashboard']))
-  }, [userId])
-
   // ── Featured tasks ─────────────────────────────────────
   // The cards render straight away from the kept list (or the built-in
   // one on a first visit) and refresh in the background, so a slow request
@@ -69,7 +61,11 @@ export default function HomePage() {
   useEffect(() => {
     const kept = readKeptFeatured()
     if (kept) setFeaturedEntries(kept)
-    fetchFeatured().then(entries => { if (entries) setFeaturedEntries(entries) })
+    let current = true
+    fetchFeatured().then(entries => {
+      if (current && entries) { setFeaturedEntries(entries); setFeaturedReady(true) }
+    })
+    return () => { current = false }
   }, [])
 
   // ── Fetch filtered tasks ───────────────────────────────
@@ -134,6 +130,21 @@ export default function HomePage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userQueryKey])
 
+  // Give the home page's requests priority, then warm the dashboard while
+  // the user reads. This also helps touch devices, which have no hover.
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId || authLoading || !featuredReady || isFiltered) return
+    let current = true
+    let cancelReadAhead = () => {}
+    const warmDashboard = async () => {
+      if (userQueryKey && !await cachedUserTasks(JSON.parse(userQueryKey))) return
+      if (current) cancelReadAhead = readAheadInOrder(userId, [dashboardWriting])
+    }
+    void warmDashboard()
+    return () => { current = false; cancelReadAhead() }
+  }, [userId, authLoading, featuredReady, isFiltered, userQueryKey])
+
   // Start loading the page a filter or pager button leads to while the
   // pointer rests on it (or it has keyboard focus), so the click usually
   // finds it already here.
@@ -142,18 +153,6 @@ export default function HomePage() {
     const q = userTaskQuery(type, size, page, pinnedFor(type))
     if (q) cachedUserTasks(q)
   }
-
-  // Once the page is idle, also fetch every view one filter click away (a
-  // few KB to a few tens of KB each), so the occasional slow database answer
-  // is usually paid before the click rather than after it.
-  useEffect(() => {
-    if (isFiltered) return
-    return whenIdle(() => {
-      for (const t of ['all', 'task1', 'task2'] as TypeFilter[]) prefetchUserTasks(t, pageSize, 0)
-      for (const n of PAGE_SIZE_OPTIONS) prefetchUserTasks(typeFilter, n, 0)
-    })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typeFilter, pageSize, isFiltered, featuredEntries])
 
   const totalPages = Math.ceil(totalCount / pageSize)
 

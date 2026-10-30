@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/components/auth/AuthProvider'
 import Sidebar from '@/components/layout/Sidebar'
@@ -14,13 +14,15 @@ import VocabTab, { INITIAL_VOCAB_VIEW, type VocabView } from '@/components/dashb
 import { useSortBy } from '@/components/dashboard/sort'
 import type { Task, Project, TaskContribution, MiniProfile } from '@/types/database'
 import {
-  dashboardWriting, dashboardQuestions, dashboardVocab, REREAD_AFTER_MS,
+  dashboardWriting, dashboardQuestions, dashboardVocab, REREAD_AFTER_MS, readAheadInOrder,
   type DashboardVocab, type KeptPerUser,
 } from '@/lib/my-data'
 import { countWorkspaceVocab, deleteVocabItem, deleteWorkspaceVocab, setVocabEnabled } from '@/lib/vocab'
 import { deleteTask } from '@/lib/tasks'
 
 type MainTab = 'writing' | 'questions' | 'vocabulary'
+
+const DASHBOARD_LISTS = { writing: dashboardWriting, questions: dashboardQuestions, vocabulary: dashboardVocab }
 
 const MAIN_TABS: { key: MainTab; label: string }[] = [
   { key: 'writing', label: 'My Writing' },
@@ -58,6 +60,9 @@ export default function DashboardPage() {
   const [loaded, setLoaded] = useState<Record<MainTab, boolean>>(() => ({
     writing: !!keptWriting, questions: !!keptQuestions, vocabulary: !!keptVocab,
   }))
+  const [loadErrors, setLoadErrors] = useState<Partial<Record<MainTab, boolean>>>({})
+  const [retryVersion, setRetryVersion] = useState(0)
+  const retryTab = useRef<MainTab | null>(null)
   const [manageContribProject, setManageContribProject] = useState<Project | null>(null)
   const [deleteConfirmTask, setDeleteConfirmTask] = useState<Task | null>(null)
   const [deleteConfirmProject, setDeleteConfirmProject] = useState<Project | null>(null)
@@ -113,42 +118,57 @@ export default function DashboardPage() {
     if (userId && loaded.vocabulary) dashboardVocab.keep(userId, allVocab)
   }, [userId, loaded.vocabulary, allVocab])
 
-  // Each list shows what's kept at once, and is re-read unless it was read
-  // moments ago. Keyed on the user's id: auth announces the same user again
-  // on load and whenever the tab regains focus.
+  // Load the visible tab first, then warm the other tabs one at a time.
+  // A failed read is never an empty answer.
   useEffect(() => {
     if (!userId) return
     let current = true
+    let cancelReadAhead = () => {}
+    const warmOtherTabs = () => {
+      cancelReadAhead = readAheadInOrder(userId, MAIN_TABS
+        .filter(tab => tab.key !== mainTab).map(tab => DASHBOARD_LISTS[tab.key]))
+    }
+    const force = retryTab.current === mainTab
+    retryTab.current = null
+    setLoadErrors(prev => ({ ...prev, [mainTab]: false }))
     const markLoaded = (tab: MainTab) => setLoaded(prev => (prev[tab] ? prev : { ...prev, [tab]: true }))
-    const showWriting = (v: typeof keptWriting) => {
-      if (v) { setMyWriting(v.mine); setContributingWriting(v.contributing) }
+    const showWriting = (v: NonNullable<typeof keptWriting>) => {
+      setMyWriting(v.mine)
+      setContributingWriting(v.contributing)
       markLoaded('writing')
     }
-    const showQuestions = (v: typeof keptQuestions) => {
-      if (v) {
-        setMyTasks(v.tasks)
-        setMyContributions(v.requests)
-        setTasksWithPending(v.withPending)
-        setTaskContributorsMap(v.contributors)
-      }
+    const showQuestions = (v: NonNullable<typeof keptQuestions>) => {
+      setMyTasks(v.tasks)
+      setMyContributions(v.requests)
+      setTasksWithPending(v.withPending)
+      setTaskContributorsMap(v.contributors)
       markLoaded('questions')
     }
-    const showVocab = (v: typeof keptVocab) => {
-      if (v) setAllVocab(v)
+    const showVocab = (v: NonNullable<typeof keptVocab>) => {
+      setAllVocab(v)
       markLoaded('vocabulary')
     }
-    const sync = <T,>(list: KeptPerUser<T>, show: (v: T | undefined) => void) => {
+    const sync = <T,>(list: KeptPerUser<T>, show: (v: T) => void) => {
       const kept = list.peek(userId)
-      if (kept) show(kept)
-      if (list.age(userId) <= REREAD_AFTER_MS) return
-      // A failed read leaves what's kept on screen (or an empty list).
-      list.load(userId).then(v => { if (current) show(v ?? kept) })
+      if (kept !== undefined) show(kept)
+      if (!force && list.age(userId) <= REREAD_AFTER_MS) { warmOtherTabs(); return }
+      list.load(userId).then(v => {
+        if (!current) return
+        if (v !== null) { show(v); warmOtherTabs() }
+        else setLoadErrors(prev => ({ ...prev, [mainTab]: true }))
+      })
     }
-    sync(dashboardWriting, showWriting)
-    sync(dashboardQuestions, showQuestions)
-    sync(dashboardVocab, showVocab)
-    return () => { current = false }
-  }, [userId])
+    if (mainTab === 'writing') sync(dashboardWriting, showWriting)
+    else if (mainTab === 'questions') sync(dashboardQuestions, showQuestions)
+    else sync(dashboardVocab, showVocab)
+    return () => { current = false; cancelReadAhead() }
+  }, [userId, mainTab, retryVersion])
+
+  function prefetchTab(tab: MainTab) {
+    if (!userId || tab === mainTab) return
+    const list = tab === 'writing' ? dashboardWriting : tab === 'questions' ? dashboardQuestions : dashboardVocab
+    if (list.age(userId) > REREAD_AFTER_MS) void list.load(userId)
+  }
 
   async function toggleVocabItem(item: DashboardVocab) {
     const enabled = item.enabled === false
@@ -226,6 +246,8 @@ export default function DashboardPage() {
                   <button
                     key={t.key}
                     onClick={() => setMainTab(t.key)}
+                    onPointerEnter={() => prefetchTab(t.key)}
+                    onFocus={() => prefetchTab(t.key)}
                     className={`px-4 py-2 text-sm font-extrabold rounded-lg border-2 border-black transition-all ${
                       mainTab === t.key
                         ? 'bg-pink text-black shadow-nb-sm'
@@ -237,7 +259,20 @@ export default function DashboardPage() {
                 ))}
               </div>
 
-              {!loaded[mainTab] ? <Loading /> : (
+              {loadErrors[mainTab] && (
+                <div role="alert" className="mb-6 rounded-lg border-2 border-black bg-bright-yellow p-4">
+                  <p className="text-sm font-semibold mb-3">
+                    {loaded[mainTab]
+                      ? 'We couldn’t refresh this list. Showing the last successfully loaded version.'
+                      : 'We couldn’t load this list. Please try again.'}
+                  </p>
+                  <button className="btn-primary text-sm" onClick={() => {
+                    retryTab.current = mainTab
+                    setRetryVersion(v => v + 1)
+                  }}>Try again</button>
+                </div>
+              )}
+              {!loaded[mainTab] ? (loadErrors[mainTab] ? null : <Loading />) : (
                 <>
                   {mainTab === 'writing' && (
                     <WritingTab

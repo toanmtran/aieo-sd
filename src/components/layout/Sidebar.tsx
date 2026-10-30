@@ -3,9 +3,9 @@
 import { useAuth } from '@/components/auth/AuthProvider'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useIsSubscribed } from '@/lib/use-subscription'
-import { readAhead, whenIdle, type MyPage } from '@/lib/my-data'
+import { readAhead, type MyPage } from '@/lib/my-data'
 
 export default function Sidebar() {
   const { user, profile } = useAuth()
@@ -14,12 +14,8 @@ export default function Sidebar() {
   const isSubscribed = useIsSubscribed(user?.id)
   const userId = user?.id
 
-  // The pages linked here open at once: their data is read once this page
-  // is idle, and again (if it's getting old) when the pointer rests on a link.
-  useEffect(() => {
-    if (!userId) return
-    return whenIdle(() => readAhead(userId, isSubscribed ? ['dashboard', 'usage'] : ['dashboard']))
-  }, [userId, isSubscribed])
+  // Warm the destination on intent, rather than starting database work
+  // for every sidebar page while the visible page is still loading.
   const readAheadOn = (page: MyPage) => ({
     onPointerEnter: () => userId && readAhead(userId, [page]),
     onFocus: () => userId && readAhead(userId, [page]),

@@ -1,9 +1,8 @@
 // The signed-in user's own pages, the dashboard's lists and AI usage, read
 // ahead and kept for the session, so opening either shows it at once.
 //
-// The homepage reads both once the browser is idle (nothing done there
-// changes them), and the sidebar and profile menu read the pages they link
-// to (while showing, and when the pointer rests on a link). A page shows
+// Read ahead on hover/focus, and in stages after the visible page loads.
+// Dashboard links warm the first tab; the dashboard warms the rest. A page shows
 // what's kept at once and re-reads it quietly unless it was read moments
 // ago; its own edits (a deleted workspace, say) are kept too. Memory only:
 // a reload starts afresh, and signing out reloads.
@@ -83,16 +82,19 @@ export type DashboardVocab = VocabItem & { projectTitle?: string; projectId?: st
 
 // The session must be attached before the first read, or row-level security
 // answers as if signed out.
-const session = () => createClient().auth.getSession()
+async function hasSession(uid?: string): Promise<boolean> {
+  const { data: { session }, error } = await createClient().auth.getSession()
+  return !error && !!session && (!uid || session.user.id === uid)
+}
 
 export const dashboardWriting = keptPerUser<DashboardWriting>(async (uid) => {
-  await session()
+  if (!await hasSession(uid)) return null
   const supabase = createClient()
-  const [{ data: writing, error }, { data: contribs }] = await Promise.all([
+  const [{ data: writing, error }, { data: contribs, error: contribError }] = await Promise.all([
     supabase.from('projects').select(PROJECT_COLUMNS).eq('creator_id', uid).eq('type', 'writing').order('created_at', { ascending: false }),
     supabase.from('project_contributors').select(`project_id, projects(${PROJECT_COLUMNS})`).eq('user_id', uid).eq('role', 'contributor'),
   ])
-  if (error) return null
+  if (error || contribError) return null
   return {
     mine: (writing || []) as unknown as Project[],
     contributing: (contribs || []).map((c: any) => c.projects).filter(Boolean),
@@ -100,15 +102,15 @@ export const dashboardWriting = keptPerUser<DashboardWriting>(async (uid) => {
 })
 
 export const dashboardQuestions = keptPerUser<DashboardQuestions>(async (uid) => {
-  await session()
+  if (!await hasSession(uid)) return null
   const supabase = createClient()
-  const [{ data: tasks, error }, { data: requests }, { data: pendingRows }, { data: acceptedRows }] = await Promise.all([
+  const [{ data: tasks, error }, { data: requests, error: requestError }, { data: pendingRows, error: pendingError }, { data: acceptedRows, error: acceptedError }] = await Promise.all([
     supabase.from('tasks').select('id, short_id, type, prompt, visibility, created_at, updated_at').eq('creator_id', uid).order('created_at', { ascending: false }),
     supabase.from('task_contributions').select('id, task_id, status, type, prompt, created_at, updated_at, task:tasks(id, short_id, type, prompt)').eq('contributor_id', uid).order('created_at', { ascending: false }),
     supabase.from('task_contributions').select('task_id, task:tasks!inner(creator_id)').eq('status', 'pending').eq('task.creator_id', uid),
     supabase.from('task_contributions').select('task_id, contributor:profiles!contributor_id(id, display_name, avatar_url), task:tasks!inner(creator_id)').eq('status', 'accepted').eq('task.creator_id', uid),
   ])
-  if (error) return null
+  if (error || requestError || pendingError || acceptedError) return null
   const contributors: Record<string, MiniProfile[]> = {}
   for (const r of (acceptedRows || []) as any[]) {
     if (!contributors[r.task_id]) contributors[r.task_id] = []
@@ -123,7 +125,7 @@ export const dashboardQuestions = keptPerUser<DashboardQuestions>(async (uid) =>
 })
 
 export const dashboardVocab = keptPerUser<DashboardVocab[]>(async (uid) => {
-  await session()
+  if (!await hasSession(uid)) return null
   const { data, error } = await createClient()
     .from('vocab_items')
     .select('*, project:projects(id, title, source_task:tasks(type, prompt)), vocab_item_tags(vocab_tag:vocab_tags(id, name))')
@@ -196,7 +198,7 @@ export interface UsageResponse {
 
 // One page of the usage history; only the first is kept.
 export async function readUsage(offset: number): Promise<UsageResponse | null> {
-  await session()
+  if (!await hasSession()) return null
   // One database call, straight from the browser (migration 057).
   const { data, error } = await createClient()
     .rpc('get_my_usage', { p_limit: USAGE_PAGE_SIZE, p_offset: offset })
@@ -210,7 +212,7 @@ export const myUsage = keptPerUser<UsageResponse>(() => readUsage(0))
 export type MyPage = 'dashboard' | 'usage'
 
 const kept = {
-  dashboard: [dashboardWriting, dashboardQuestions, dashboardVocab],
+  dashboard: [dashboardWriting],
   usage: [myUsage],
 } as const
 
@@ -222,6 +224,27 @@ export function readAhead(uid: string, pages: MyPage[]): void {
       if (k.age(uid) > READ_AHEAD_AFTER_MS) k.load(uid)
     }
   }
+}
+
+// Call only after the visible page's reads succeed. Warm one list at a
+// time, yield between lists, and stop on failure or navigation. An already
+// running read can still finish and be reused by a click on its destination.
+export function readAheadInOrder(
+  uid: string,
+  lists: readonly Pick<KeptPerUser<unknown>, 'age' | 'load'>[],
+): () => void {
+  let cancelled = false
+  let cancelIdle = () => {}
+  const next = async (index: number) => {
+    if (cancelled || index >= lists.length) return
+    const list = lists[index]
+    if (list.age(uid) > READ_AHEAD_AFTER_MS && await list.load(uid) === null) return
+    if (!cancelled && index + 1 < lists.length) {
+      cancelIdle = whenIdle(() => { void next(index + 1) })
+    }
+  }
+  cancelIdle = whenIdle(() => { void next(0) })
+  return () => { cancelled = true; cancelIdle() }
 }
 
 // Once the browser has nothing better to do.
