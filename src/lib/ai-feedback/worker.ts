@@ -42,7 +42,7 @@ import {
   extractTokens, isAbortLike, pickAiProviderAttempt, type AiProvider, type AiProviderAttempt,
 } from '@/lib/ai-feedback/providers'
 import {
-  chargeCreditsForJob, isAborted, markAbortedComplete, markError, writeProgress,
+  completeFeedback, isAborted, markAbortedComplete, markError, writeProgress,
 } from '@/lib/ai-feedback/job-store'
 import {
   recordCallStart, updateCallEnd, type CallStatus, type FailureReason,
@@ -842,74 +842,8 @@ async function processJob(jobId: string): Promise<void> {
       authorName: 'AI reviewer',
     })
 
-    // Persist: replace comments + box content. Wrap in a sequence with
-    // best-effort cleanup — if any single step fails, we still mark the
-    // job as error so the client doesn't hang.
-    const wbId = job.writing_box_id
+    await completeFeedback(jobId, { html, comments, review: reviewText, remark: overallRemark })
 
-    const { error: delCmtErr } = await supabase
-      .from('comments').delete().eq('writing_box_id', wbId)
-    if (delCmtErr) throw new Error(`delete comments: ${delCmtErr.message}`)
-
-    const { error: delRmErr } = await supabase
-      .from('writing_box_remarks').delete().eq('writing_box_id', wbId)
-    if (delRmErr) throw new Error(`delete remarks: ${delRmErr.message}`)
-
-    if (comments.length > 0) {
-      const rows = comments.map(c => ({
-        id: c.id,
-        writing_box_id: wbId,
-        author_id: job.user_id,
-        text: c.text,
-        quoted_text: c.quoted_text,
-        comment_type: 'comment' as const,
-        span_data: { ai: true, ai_name: 'AI reviewer' },
-      }))
-      const { error: cmtErr } = await supabase.from('comments').insert(rows)
-      if (cmtErr) throw new Error(`insert comments: ${cmtErr.message}`)
-    }
-
-    const { error: wbErr } = await supabase
-      .from('writing_boxes')
-      .update({ content_html: html, ai_review_dirty: false, had_ai_review: true })
-      .eq('id', wbId)
-    if (wbErr) throw new Error(`update writing_box: ${wbErr.message}`)
-
-    // Persist the overall remark (if any) into the box's remark slot. The
-    // delete-all above already cleared any prior remark, so the unique
-    // (writing_box_id, author_id) constraint is satisfied. Best-effort: a
-    // remark insert failure should not fail the whole job — the marked-up
-    // review is the primary payload.
-    if (overallRemark) {
-      const { error: rmInsErr } = await supabase
-        .from('writing_box_remarks')
-        .insert({
-          writing_box_id: wbId,
-          author_id: job.user_id,
-          text: overallRemark.slice(0, 4000),
-        })
-      if (rmInsErr) {
-        console.warn('[ai-feedback] insert overall remark failed', jobId, rmInsErr.message)
-      }
-    }
-
-    // 2. Mark done. Include result_html so the client can pick it up
-    //    via a single SELECT once the realtime UPDATE fires.
-    await supabase
-      .from('ai_feedback_jobs')
-      .update({
-        status: 'done',
-        review_text: reviewText.slice(0, 60_000),
-        result_html: html,
-        completed_at: new Date().toISOString(),
-      })
-      .eq('id', jobId)
-
-    // 3. Charge the user for this job. Must run AFTER the status flip so
-    //    the chargeable-token rules (which look at job.status) see the
-    //    final 'done' state. Best-effort: a charge failure logs but
-    //    doesn't undo the AI work — the row is still 'done' for the user.
-    await chargeCreditsForJob(jobId, job.user_id, 'done')
   } catch (err) {
     if (isAbortLike(err)) {
       if (await isAborted(jobId)) {

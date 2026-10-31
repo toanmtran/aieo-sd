@@ -79,6 +79,8 @@ The app runs as a single Render web service, described in `render.yaml`. The AI 
    For AI features, also configure the model and pricing variables described in Step 5. Production values belong in the owner's Render dashboard; the repository contains only variable names.
 5. Click **Apply** and wait for the first deploy to finish. Your app is at `https://<service-name>.onrender.com`.
 
+For an existing installation upgrading from migrations 001-069, run **070_workspace_creation.sql**, **071_ai_completion.sql**, and **072_workspace_mutations.sql** in the Supabase **SQL Editor**, in that order, before deploying this code. These migrations add the transactional commands used by workspace creation, AI completion, vocabulary saves and box ordering. Do not run `fresh-setup.sql` on an existing database. After the migrations succeed, open the Render **aieo** service and choose **Manual Deploy → Deploy latest commit**; pushing to GitHub alone does not deploy.
+
 Deployments are manual (`autoDeploy: false`). The owner reviews the chosen commit before deploying it from Render. Code running in production can access server secrets, so collaborators must not have uncontrolled deployment access. Keep production Render/Supabase access with the owner and do not enable production-secret-bearing previews for unreviewed branches.
 
 If you manage the service with a Blueprint, also set the Blueprint's **Settings → Auto Sync → No**. Service auto-deploy and Blueprint auto-sync are separate controls; a Blueprint change can otherwise trigger a deployment. See [Render's manual sync instructions](https://render.com/docs/infrastructure-as-code#disabling-automatic-sync).

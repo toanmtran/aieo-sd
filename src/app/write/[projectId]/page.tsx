@@ -31,6 +31,8 @@ import { useWorkspaceProject } from '@/lib/workspace/use-workspace-project'
 import { useWorkspaceSync } from '@/lib/workspace/use-workspace-sync'
 import { buildTrayItems, readTraySpanOrder, selectTrayBoxId } from '@/lib/workspace/comment-tray'
 import { groupRemarks, readBoxExtras, readBoxes, toLocalComments, withPlanBox } from '@/lib/workspace/content'
+import { acknowledged } from '@/lib/mutations'
+import { changeBoxes, mergeBoxOrder } from '@/lib/workspace/box-mutations'
 import { useSaveOnLeave } from '@/lib/workspace/save-on-leave'
 import { dateFormat } from '@/lib/time'
 import type { LocalComment, TrayOrderedItem, TrayState, BoxRemark, OpenedContent } from '@/lib/workspace/types'
@@ -576,96 +578,95 @@ export default function WritingWorkspacePage() {
   }, [user, supabase])
 
   // ── Box CRUD ──────────────────────────────────────────────────────────────
-  const addBox = useCallback(async (afterId?: string) => {
-    if (isObserverRef.current) return        // admin observer: no writes
-    if (!project || boxes.length >= MAX_BOXES) return
-    const idx = afterId ? boxes.findIndex(b => b.id === afterId) : boxes.length - 1
-    const ord = idx + 1
-    const { data } = await supabase.from('writing_boxes').insert({ project_id: project.id, box_order: ord, title: '', content_html: '', mode: 'editing' }).select().single()
-    if (data) {
-      const u = [...boxes]; u.splice(ord, 0, data); u.forEach((b, i) => { b.box_order = i }); setBoxes(u)
-      setBoxModes(prev => ({ ...prev, [data.id]: 'editing' }))
-    }
-  }, [project, boxes, supabase])
+  const changingBoxOrder = useRef(false)
+  const boxSaveFailed = useCallback(() => toast('Could not save this change. Check your connection and editing lock, then try again.', 'error'), [toast])
 
-  const moveBox = useCallback((id: string, dir: 'up' | 'down') => {
-    if (isObserverRef.current) return        // admin observer: no reorder
-    const i = boxes.findIndex(b => b.id === id); const ni = dir === 'up' ? i - 1 : i + 1
-    if (ni < 0 || ni >= boxes.length) return
-    const u = [...boxes]; const [m] = u.splice(i, 1); u.splice(ni, 0, m); u.forEach((b, j) => { b.box_order = j }); setBoxes(u)
-    u.forEach(b => supabase.from('writing_boxes').update({ box_order: b.box_order }).eq('id', b.id))
-  }, [boxes, supabase])
+  const addBox = useCallback(async (afterId?: string) => {
+    if (isObserverRef.current || !project || boxes.length >= MAX_BOXES || changingBoxOrder.current) return
+    changingBoxOrder.current = true
+    try {
+      const saved = await changeBoxes<WritingBox>(project.id, 'writing', 'add', { afterId })
+      if (!saved) { boxSaveFailed(); return }
+      setBoxes(current => mergeBoxOrder(current, saved))
+      setBoxModes(current => Object.fromEntries(saved.map(box => [box.id, current[box.id] ?? box.mode ?? 'editing'])))
+    } finally { changingBoxOrder.current = false }
+  }, [project, boxes.length, boxSaveFailed])
+
+  const moveBox = useCallback(async (id: string, dir: 'up' | 'down') => {
+    if (isObserverRef.current || !project || changingBoxOrder.current) return
+    changingBoxOrder.current = true
+    try {
+      const saved = await changeBoxes<WritingBox>(project.id, 'writing', 'move', { boxId: id, direction: dir })
+      if (!saved) { boxSaveFailed(); return }
+      setBoxes(current => mergeBoxOrder(current, saved))
+    } finally { changingBoxOrder.current = false }
+  }, [project, boxSaveFailed])
 
   const deleteBox = useCallback(async (id: string) => {
     if (isObserverRef.current) return        // admin observer: no writes
     if (boxes.length <= 1) {
       // Only box — clear content instead of deleting
-      const { error } = await supabase.from('writing_boxes').update({ content_html: '', title: '' }).eq('id', id)
-      if (!error) {
-        setBoxes(p => p.map(b => b.id === id ? { ...b, content_html: '', title: '' } : b))
-        // Also clear the live editor DOM
-        const edEl = document.querySelector(`[data-gid="${id}"] .ws-ed`) as HTMLElement | null
-        if (edEl) edEl.innerHTML = ''
-      }
+      const saved = await acknowledged(supabase.from('writing_boxes').update({ content_html: '', title: '' }).eq('id', id).select('id').single())
+      if (!saved) { boxSaveFailed(); return }
+      setBoxes(p => p.map(b => b.id === id ? { ...b, content_html: '', title: '' } : b))
+      // Also clear the live editor DOM
+      const edEl = document.querySelector(`[data-gid="${id}"] .ws-ed`) as HTMLElement | null
+      if (edEl) edEl.innerHTML = ''
       return
     }
-    const { error } = await supabase.from('writing_boxes').delete().eq('id', id)
-    if (!error) setBoxes(p => p.filter(b => b.id !== id))
-  }, [boxes, supabase])
+    const saved = await acknowledged(supabase.from('writing_boxes').delete().eq('id', id).select('id').single())
+    if (!saved) { boxSaveFailed(); return }
+    setBoxes(p => p.filter(b => b.id !== id))
+  }, [boxes, supabase, boxSaveFailed])
 
   // ── Planning Box CRUD ─────────────────────────────────────────────────────
   const addPlanBox = useCallback(async (afterId?: string) => {
-    if (isObserverRef.current) return        // admin observer: no writes
-    if (!project) return
-    if (planBoxes.length >= MAX_PLAN_BOXES) return
-    const idx = afterId ? planBoxes.findIndex(b => b.id === afterId) : planBoxes.length - 1
-    const ord = idx + 1
-    const { data } = await supabase
-      .from('planning_boxes')
-      .insert({ project_id: project.id, box_order: ord, content_md: '' })
-      .select()
-      .single()
-    if (data) {
-      const u = [...planBoxes]
-      u.splice(ord, 0, data)
-      u.forEach((b, i) => { b.box_order = i })
-      setPlanBoxes(u)
-      // Persist reordering for boxes whose order changed
-      u.forEach(b => {
-        if (b.id !== data.id) supabase.from('planning_boxes').update({ box_order: b.box_order }).eq('id', b.id)
-      })
-    }
-  }, [project, planBoxes, supabase])
+    if (isObserverRef.current || !project || planBoxes.length >= MAX_PLAN_BOXES || changingBoxOrder.current) return
+    changingBoxOrder.current = true
+    try {
+      const saved = await changeBoxes<PlanningBox>(project.id, 'planning', 'add', { afterId })
+      if (!saved) { boxSaveFailed(); return }
+      setPlanBoxes(current => mergeBoxOrder(current, saved))
+    } finally { changingBoxOrder.current = false }
+  }, [project, planBoxes.length, boxSaveFailed])
 
   const deletePlanBox = useCallback(async (id: string) => {
     if (isObserverRef.current) return        // admin observer: no writes
     if (planBoxes.length <= 1) {
       // Clear content on the only remaining box
-      const { error } = await supabase.from('planning_boxes').update({ content_md: '' }).eq('id', id)
-      if (!error) setPlanBoxes(prev => prev.map(b => b.id === id ? { ...b, content_md: '' } : b))
+      const saved = await acknowledged(supabase.from('planning_boxes').update({ content_md: '' }).eq('id', id).select('id').single())
+      if (!saved) { boxSaveFailed(); return }
+      setPlanBoxes(prev => prev.map(b => b.id === id ? { ...b, content_md: '' } : b))
       return
     }
-    const { error } = await supabase.from('planning_boxes').delete().eq('id', id)
-    if (!error) setPlanBoxes(prev => prev.filter(b => b.id !== id))
-  }, [planBoxes, supabase])
+    const saved = await acknowledged(supabase.from('planning_boxes').delete().eq('id', id).select('id').single())
+    if (!saved) { boxSaveFailed(); return }
+    setPlanBoxes(prev => prev.filter(b => b.id !== id))
+  }, [planBoxes, supabase, boxSaveFailed])
 
   const savePlanBox = useCallback(async (id: string, md: string) => {
     if (isObserverRef.current) return        // admin observer: no writes
     setPlanBoxes(prev => prev.map(b => b.id === id ? { ...b, content_md: md } : b))
-    const write = supabase.from('planning_boxes').update({ content_md: md }).eq('id', id).then(({ error }) => !error)
+    const write = acknowledged(supabase.from('planning_boxes').update({ content_md: md }).eq('id', id).select('id').single()).then(saved => {
+      if (!saved) boxSaveFailed()
+      return !!saved
+    })
     await saves.trackSave({ kind: 'plan', id, content: md }, Promise.resolve(write))
-  }, [supabase, saves])
+  }, [supabase, saves, boxSaveFailed])
 
-  const updateMode = useCallback((id: string, m: 'editing' | 'suggesting') => {
+  const updateMode = useCallback(async (id: string, m: 'editing' | 'suggesting') => {
+    if (isObserverRef.current) return
+    const saved = await acknowledged(supabase.from('writing_boxes').update({ mode: m }).eq('id', id).select('id').single())
+    if (!saved) { boxSaveFailed(); return }
     setBoxModes(prev => ({ ...prev, [id]: m }))
     boxModesRef.current = { ...boxModesRef.current, [id]: m }
-    supabase.from('writing_boxes').update({ mode: m }).eq('id', id)
-  }, [supabase])
+  }, [supabase, boxSaveFailed])
 
   // Commit a writing-box title. Rejects duplicates (case-insensitive, after
   // trim) so the Comment Tray's title dropdown is unambiguous. Blank titles
   // are always allowed — multiple untitled boxes can coexist.
   const commitBoxTitle = useCallback(async (id: string, nextTitle: string): Promise<boolean> => {
+    if (isObserverRef.current) return false
     const trimmed = nextTitle.trim()
     if (trimmed) {
       const key = trimmed.toLowerCase()
@@ -675,10 +676,11 @@ export default function WritingWorkspacePage() {
         return false
       }
     }
-    await supabase.from('writing_boxes').update({ title: trimmed }).eq('id', id)
+    const saved = await acknowledged(supabase.from('writing_boxes').update({ title: trimmed }).eq('id', id).select('id').single())
+    if (!saved) { boxSaveFailed(); return false }
     setBoxes(prev => prev.map(b => b.id === id ? { ...b, title: trimmed } : b))
     return true
-  }, [boxes, supabase])
+  }, [boxes, supabase, boxSaveFailed])
 
   // ── Comment tray ──────────────────────────────────────────────────────────
   function openSpan(cid: string, type: 'comment' | 'tracked', candidates?: Array<{ id: string; type: 'comment' | 'tracked' }>) {
@@ -972,28 +974,27 @@ export default function WritingWorkspacePage() {
     if (!project || !user) return
     const editing = editingVocabItem
     const saved = await saveVocabItem(
-      { id: editing?.id, projectId: project.id, userId: user.id },
+      { id: editing?.id, projectId: project.id },
       { phrase, example, note, enabled, tags },
     )
-    if (saved) {
-      if (editing) {
-        setVocabItems(prev => prev.map(v => v.id === saved.id ? saved : v))
-      } else {
-        setVocabItems(prev => [...prev, saved])
-        setRightTab('vocab')
-      }
+    if (!saved) { toast('Could not save vocabulary. Your draft is still open.', 'error'); return }
+    if (editing) {
+      setVocabItems(prev => prev.map(v => v.id === saved.id ? saved : v))
+    } else {
+      setVocabItems(prev => [...prev, saved])
+      setRightTab('vocab')
     }
     setVocabModal(null)
     setEditingVocabItem(null)
   }
 
   async function handleToggleVocabEnabled(id: string, enabled: boolean) {
-    await setVocabEnabled(id, enabled)
+    if (!await setVocabEnabled(id, enabled)) { toast('Could not update vocabulary. Please try again.', 'error'); return }
     setVocabItems(prev => prev.map(v => v.id === id ? { ...v, enabled } : v))
   }
 
   async function handleDeleteVocab(id: string) {
-    await deleteVocabItem(id)
+    if (!await deleteVocabItem(id)) { toast('Could not remove vocabulary. Please try again.', 'error'); return }
     setVocabItems(prev => prev.filter(v => v.id !== id))
   }
 

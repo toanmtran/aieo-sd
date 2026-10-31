@@ -17,7 +17,7 @@ export const REREAD_AFTER_MS = 5_000
 // Reading ahead skips anything read this recently.
 const READ_AHEAD_AFTER_MS = 30_000
 
-type Entry<T> = { value?: T; at: number; pending?: Promise<T | null> }
+type Entry<T> = { value?: T; at: number; revision: number; pending?: Promise<T | null> }
 
 export interface KeptPerUser<T> {
   peek(uid: string): T | undefined
@@ -38,11 +38,15 @@ function keptPerUser<T>(read: (uid: string) => Promise<T | null>): KeptPerUser<T
     },
     // Reads it, or joins the read already under way. Null if it failed.
     load(uid: string): Promise<T | null> {
-      const entry = entries.get(uid) ?? { at: 0 }
+      const entry = entries.get(uid) ?? { at: 0, revision: 0 }
       entries.set(uid, entry)
       if (entry.pending) return entry.pending
+      const revision = entry.revision
       entry.pending = read(uid).catch(() => null).then((value) => {
         entry.pending = undefined
+        // An acknowledged edit made during this read wins, including for
+        // the caller awaiting load(), not just for the next peek().
+        if (entry.revision !== revision) return entry.value ?? null
         if (value !== null) { entry.value = value; entry.at = Date.now() }
         return value
       })
@@ -50,8 +54,10 @@ function keptPerUser<T>(read: (uid: string) => Promise<T | null>): KeptPerUser<T
     },
     // A page's own change, kept so coming back shows it.
     keep(uid: string, value: T) {
-      const entry = entries.get(uid) ?? { at: Date.now() }
+      const entry = entries.get(uid) ?? { at: Date.now(), revision: 0 }
       entry.value = value
+      entry.revision += 1
+      // Keeping rendered state must not make an old server read fresh.
       entries.set(uid, entry)
     },
   }

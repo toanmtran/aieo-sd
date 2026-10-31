@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/components/auth/AuthProvider'
 import Sidebar from '@/components/layout/Sidebar'
 import Loading from '@/components/ui/Loading'
@@ -17,7 +17,8 @@ import {
   dashboardWriting, dashboardQuestions, dashboardVocab, REREAD_AFTER_MS, readAheadInOrder,
   type DashboardVocab, type KeptPerUser,
 } from '@/lib/my-data'
-import { countWorkspaceVocab, deleteVocabItem, deleteWorkspaceVocab, setVocabEnabled } from '@/lib/vocab'
+import { countWorkspaceVocab, deleteVocabItem, setVocabEnabled } from '@/lib/vocab'
+import { deleteWorkspace } from '@/lib/workspace/project-mutations'
 import { deleteTask } from '@/lib/tasks'
 
 type MainTab = 'writing' | 'questions' | 'vocabulary'
@@ -34,7 +35,8 @@ const MAIN_TABS: { key: MainTab; label: string }[] = [
 // and saved vocabulary, each tab shown as soon as its own data is here.
 export default function DashboardPage() {
   const { user, profile, loading: authLoading } = useAuth()
-  const supabase = createClient()
+  const { toast } = useToast()
+  const saveFailed = () => toast('Could not save this change. Please try again.', 'error')
 
   const [mainTab, setMainTab] = useState<MainTab>('writing')
   const [writingSubTab, setWritingSubTab] = useState<SubTab>('owner')
@@ -76,20 +78,37 @@ export default function DashboardPage() {
   const showConfirm = (opts: Omit<typeof confirmModal, 'open'>) => setConfirmModal({ open: true, ...opts })
   const closeConfirm = () => setConfirmModal(p => ({ ...p, open: false }))
 
+  // Record acknowledged edits immediately, before a pending refresh can
+  // publish an older answer. Effects also keep ordinary loaded state in sync.
+  function changeVocab(update: (items: DashboardVocab[]) => DashboardVocab[]) {
+    if (userId) {
+      const current = dashboardVocab.peek(userId)
+      if (current) dashboardVocab.keep(userId, update(current))
+    }
+    setAllVocab(update)
+  }
+
   async function removeTask(id: string) {
-    await deleteTask(id)
+    if (!await deleteTask(id)) { saveFailed(); return }
+    if (userId) {
+      const current = dashboardQuestions.peek(userId)
+      if (current) dashboardQuestions.keep(userId, { ...current, tasks: current.tasks.filter(t => t.id !== id) })
+    }
     setMyTasks(p => p.filter(t => t.id !== id))
     setDeleteConfirmTask(null)
   }
 
   async function deleteProject(id: string, alsoDeleteVocab: boolean) {
+    if (!await deleteWorkspace(id, alsoDeleteVocab)) { saveFailed(); return }
     if (alsoDeleteVocab) {
-      await deleteWorkspaceVocab(id, user!.id)
-      setAllVocab(prev => prev.filter(v => v.projectId !== id))
+      changeVocab(prev => prev.filter(v => v.projectId !== id))
     } else {
-      setAllVocab(prev => prev.map(v => v.projectId === id ? { ...v, projectId: undefined, projectTitle: 'Workspace' } : v))
+      changeVocab(prev => prev.map(v => v.projectId === id ? { ...v, projectId: undefined, projectTitle: 'Workspace' } : v))
     }
-    await supabase.from('projects').delete().eq('id', id)
+    if (userId) {
+      const current = dashboardWriting.peek(userId)
+      if (current) dashboardWriting.keep(userId, { ...current, mine: current.mine.filter(p => p.id !== id) })
+    }
     setMyWriting(p => p.filter(p => p.id !== id))
     setDeleteConfirmProject(null)
     setDeleteProjectWithVocab(null)
@@ -97,6 +116,7 @@ export default function DashboardPage() {
 
   async function startDeleteProject(p: Project) {
     const count = await countWorkspaceVocab(p.id, user!.id)
+    if (count === null) { saveFailed(); return }
     if (count > 0) {
       setDeleteProjectWithVocab({ project: p, vocabCount: count })
     } else {
@@ -172,16 +192,16 @@ export default function DashboardPage() {
 
   async function toggleVocabItem(item: DashboardVocab) {
     const enabled = item.enabled === false
-    await setVocabEnabled(item.id, enabled)
-    setAllVocab(prev => prev.map(v => v.id === item.id ? { ...v, enabled } : v))
+    if (!await setVocabEnabled(item.id, enabled)) { saveFailed(); return }
+    changeVocab(prev => prev.map(v => v.id === item.id ? { ...v, enabled } : v))
   }
 
   function removeVocabItem(item: DashboardVocab) {
     showConfirm({
       title: `Remove "${item.phrase}"?`, message: 'This will permanently delete this vocab entry.', confirmText: 'Remove', danger: true,
       onConfirm: async () => {
-        await deleteVocabItem(item.id)
-        setAllVocab(prev => prev.filter(v => v.id !== item.id))
+        if (!await deleteVocabItem(item.id)) { saveFailed(); return }
+        changeVocab(prev => prev.filter(v => v.id !== item.id))
       },
     })
   }

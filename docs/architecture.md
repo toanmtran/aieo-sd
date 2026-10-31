@@ -100,27 +100,26 @@ sequenceDiagram
     end
     Turn->>Provider: Stream reply
     Turn-->>Browser: Server-sent events
-    Turn->>DB: Persist assistant reply and usage
-    opt Summary changed after a usable reply
-        Turn->>DB: Save summary and marker
-    end
-    Turn->>DB: Apply credit charge
+    Turn->>DB: complete_chat_turn (reply, summary and charge in one transaction)
     Turn-->>Browser: Completion event if still connected
 ```
 
 The route owns the HTTP and access boundary. `PreparedChatTurn` describes the data that passed that boundary. `createChatTurnStream` owns the subsequent lifecycle and receives the existing database client, so tests can substitute storage and provider behavior without production calls.
 
-The stream keeps the existing behavior: unusable replies do not charge credits; partial replies retain their status; failed summaries do not advance the summary marker; browser disconnection stops delivery while server-side completion/accounting continues. Database writes and billing retain their existing best-effort semantics. This refactor does not introduce an atomic transaction across the external provider and database.
+The stream keeps the existing behavior: unusable replies do not charge credits; partial replies retain their status; failed summaries do not advance the summary marker; browser disconnection stops delivery while server-side completion/accounting continues. The database commits the reply, summary marker and charge together. A stable reply ID prevents a retry from charging twice; completion is sent only after confirmation. If confirmation remains unavailable, the UI asks the user to reload instead of claiming success or promising a zero charge. The external provider call remains outside the database transaction.
 
 ## Loading and caching
 
 [`my-data.ts`](../src/lib/my-data.ts) keeps successful dashboard/usage reads per user in memory and joins duplicate in-flight reads. The visible tab loads first. Once it succeeds, background preloading warms other tabs sequentially. The home page warms the dashboard after its visible data loads; hover/focus can start destination reads earlier.
 
-A failed first read produces an error and retry action; a failed refresh retains the last successful data. These are different from a successful empty result. The cache resets on reload, and sign-out reloads the application. This design reduces unnecessary simultaneous reads but does not promise a measured latency or eliminate a hosting cold start.
+A failed first read produces an error and retry action; a failed refresh retains the last successful data. These are different from a successful empty result. An acknowledged edit increments the cache revision immediately, so an older in-flight read cannot restore deleted or changed rows. The cache resets on reload, and sign-out reloads the application. This design reduces unnecessary simultaneous reads but does not promise a measured latency or eliminate a hosting cold start.
 
 ## Data, authorization and private configuration
 
 - A task is a reusable question. A project is a writing workspace, with a source-task reference and question snapshot. Writing/planning boxes, comments and collaborators belong to the workspace.
+- Workspace creation checks source-task visibility before granting membership, then creates the snapshot, owner and initial box atomically. A database trigger also blocks direct inserts or source changes around a private task.
+- Feedback completion locks the job row, checks its status, and commits the replacement content, comments, remark and charge together. Cancellation and completion cannot overwrite one another; the settlement marker prevents duplicate charges. Failed transactions preserve the prior review.
+- Vocabulary saves include tag creation and associations in one transaction. Box additions/reordering and optional vocabulary deletion with a workspace are also transactional. UI mutation helpers require an acknowledged result before showing success.
 - Membership and active editing locks are database invariants. UI controls reflect permission; they do not grant it.
 - Ordinary browser queries use the signed-in user's permissions. Service-role operations bypass RLS, so server routes must authorize the caller before invoking them.
 - Private AI prompts are loaded on the server from `ai_prompts`. Provider credentials, model choices and commercial settings are supplied privately at runtime. Shared documentation and tests describe contracts using synthetic values.
@@ -138,7 +137,7 @@ A failed first read produces an error and retry action; a failed refresh retains
 
 ## Validation and presentation evidence
 
-Run `npm run check`, `npm run db:verify`, and `npm run build`. The offline suites cover AI configuration/accounting, dashboard failure/preload behavior, chat lifecycle failure/disconnection paths, and tray ordering. Database verification exercises permissions and locks against an in-memory PostgreSQL instance with a Supabase-style bootstrap.
+Run `npm run check`, `npm run db:verify`, and `npm run build`. The offline suites cover AI configuration/accounting, dashboard failure/preload behavior, chat lifecycle failure/disconnection paths, mutation acknowledgements, stale cache reads, and tray ordering. Database verification exercises permissions and locks against an in-memory PostgreSQL instance with a Supabase-style bootstrap, including deliberately failed transactions to verify rollback and retry behavior.
 
 For a development-browser smoke test, open a workspace, switch Write/Plan, select and edit a comment, accept/reject a tracked edit, change active boxes, check header controls, then send a chat turn with a configured development provider. Reopen the workspace to confirm saved content. Do not use production credentials in a teammate's development checkout.
 

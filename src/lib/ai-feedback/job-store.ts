@@ -6,20 +6,10 @@ import { truncate } from '@/lib/utils'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function isAborted(jobId: string): Promise<boolean> {
-  // Bump heartbeat_at while we're polling for abort anyway. This is the
-  // signal /api/ai-feedback/check-stuck uses to decide "is the worker
-  // alive?" — if heartbeat hasn't moved in 30s the platform has killed
-  // us mid-stream and the client can stop waiting. Folding the bump into
-  // isAborted keeps the DB load identical to before (one read becomes
-  // one read+update, both small) without adding a separate timer.
-  const { data } = await supabase
-    .from('ai_feedback_jobs')
-    .update({ heartbeat_at: new Date().toISOString() })
-    .eq('id', jobId)
-    .in('status', ['pending', 'running'])
-    .select('status')
-    .maybeSingle()
-  return data?.status === 'aborted'
+  const { data, error } = await supabase.rpc('heartbeat_feedback_job', { p_job_id: jobId })
+  if (error) throw new Error(`Could not check job status: ${error.message}`)
+  // Missing and terminal jobs must stop work too; only active jobs can continue.
+  return data !== 'pending' && data !== 'running'
 }
 
 export async function markError(jobId: string, message: string): Promise<void> {
@@ -36,107 +26,43 @@ export async function markError(jobId: string, message: string): Promise<void> {
 }
 
 export async function markAbortedComplete(jobId: string): Promise<void> {
-  // Only stamp completed_at — status is already 'aborted'.
-  await supabase
-    .from('ai_feedback_jobs')
-    .update({ completed_at: new Date().toISOString() })
-    .eq('id', jobId)
-    .eq('status', 'aborted')
-    .is('completed_at', null)
-  // Re-load the row to get user_id (we don't always have `job` in scope
-  // at the call site) and charge for tokens spent up to the abort.
-  try {
-    const { data } = await supabase
-      .from('ai_feedback_jobs')
-      .select('user_id')
-      .eq('id', jobId)
-      .maybeSingle()
-    if (data?.user_id) {
-      await chargeCreditsForJob(jobId, data.user_id, 'aborted')
-    }
-  } catch (err: any) {
-    console.warn('[ai-feedback] post-abort charge failed', jobId, err?.message ?? err)
-  }
+  try { await settleJob(jobId, 'aborted') }
+  catch (error) { console.error('[ai-feedback] abort settlement failed', jobId, error) }
 }
 
-/**
- * Compute and apply the credit deduction for a finished job. Idempotent
- * at the SQL level: writes one credit_transactions row per call. The
- * worker only invokes this once per job (after status reaches its final
- * value), but the late-write semantics matter if a future retry path
- * ever calls it twice — the user would be double-charged. Callers must
- * therefore guard the call site, not rely on this function to dedupe.
- *
- * Best-effort: errors are logged but never thrown. A miss here is bad
- * (lost revenue / inconsistent UI) but not as bad as failing the whole
- * job over a billing hiccup.
- */
-export async function chargeCreditsForJob(
-  jobId: string,
-  userId: string,
-  jobStatus: 'done' | 'aborted',
-): Promise<void> {
-  try {
-    const { data: calls, error: cErr } = await supabase
-      .from('ai_feedback_calls')
-      .select('status, ai_provider, input_tokens, output_text_tokens, output_thoughts_tokens')
-      .eq('job_id', jobId)
-    if (cErr) {
-      console.warn('[ai-feedback] charge: load calls failed', jobId, cErr.message)
-      return
-    }
+export interface FeedbackResult {
+  html: string
+  review: string
+  remark: string | null
+  comments: Array<{ id: string; text: string; quoted_text: string }>
+}
 
-    const bucket = bucketCallsForCharging(jobStatus, (calls ?? []) as any[])
-    const credits = tokensToCredits(bucket)
+/** Content, terminal status and billing commit together. Retrying is safe. */
+export async function completeFeedback(jobId: string, result: FeedbackResult): Promise<void> {
+  const status = await settleJob(jobId, 'done', result)
+  if (status === 'aborted') await markAbortedComplete(jobId)
+}
 
-    if (credits === 0) {
-      // Nothing chargeable (e.g., aborted before any tokens flowed). Still
-      // stamp credits_used = 0 on the job row so the client can show "0
-      // credits used" instead of "—".
-      const { data: prof } = await supabase
-        .from('profiles')
-        .select('credits')
-        .eq('id', userId)
-        .maybeSingle()
-      await supabase
-        .from('ai_feedback_jobs')
-        .update({
-          credits_used: 0,
-          credits_remaining: prof?.credits ?? null,
-        })
-        .eq('id', jobId)
-      return
-    }
-
-    // adjust_credits is service-role only and writes both profiles.credits
-    // and a credit_transactions row in one statement.
-    const { data: newBalance, error: rpcErr } = await supabase.rpc('adjust_credits', {
-      p_user_id:  userId,
-      p_amount:   -credits,
-      p_type:     'usage',
-      p_job_id:   jobId,
-      p_user_in:  bucket.userInput,
-      p_user_out: bucket.userOutput,
-      p_app_in:   bucket.appInput,
-      p_app_out:  bucket.appOutput,
-      p_status:   'success',
-      p_notes:    null,
-    })
-    if (rpcErr) {
-      console.warn('[ai-feedback] adjust_credits failed', jobId, rpcErr.message)
-      return
-    }
-
-    await supabase
-      .from('ai_feedback_jobs')
-      .update({
-        credits_used: credits,
-        credits_remaining: typeof newBalance === 'number' ? newBalance : null,
-      })
-      .eq('id', jobId)
-  } catch (err: any) {
-    console.warn('[ai-feedback] charge unexpected error', jobId, err?.message ?? err)
+async function settleJob(jobId: string, status: 'done' | 'aborted', result?: FeedbackResult): Promise<string> {
+  const { data: calls, error } = await supabase.from('ai_feedback_calls')
+    .select('status, ai_provider, input_tokens, output_text_tokens, output_thoughts_tokens').eq('job_id', jobId)
+  if (error) throw new Error(`Could not load job usage: ${error.message}`)
+  const bucket = bucketCallsForCharging(status, calls ?? [])
+  const args = {
+    p_job_id: jobId, p_status: status, p_credits: tokensToCredits(bucket),
+    p_tokens: bucket, p_result: result ?? null,
   }
+  // The SQL settlement marker makes a retry safe after a lost response.
+  let failure: unknown
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const { data, error: settleError } = await supabase.rpc('settle_feedback_job', args)
+      if (!settleError && typeof data === 'string') return data
+      failure = settleError
+    } catch (error) { failure = error }
+  }
+  console.error('[ai-feedback] settlement failed', jobId, failure)
+  throw new Error('Could not save feedback. Please try again.')
 }
 
 // User-facing progress phase, written to ai_feedback_jobs.progress_phase

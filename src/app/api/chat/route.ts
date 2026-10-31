@@ -54,7 +54,7 @@ function cannedStream(reply: string, conversationId: string) {
       }
       send({ type: 'delta', text: reply })
       // Persist the canned assistant reply so it survives a reload.
-      const { data: row } = await service
+      const { data: row, error } = await service
         .from('chat_messages')
         .insert({
           conversation_id: conversationId,
@@ -65,6 +65,11 @@ function cannedStream(reply: string, conversationId: string) {
         })
         .select('id')
         .single()
+      if (error || !row) {
+        send({ type: 'error', message: 'Could not save this reply. Please try again.', message_id: null })
+        try { controller.close() } catch { /* disconnected */ }
+        return
+      }
       send({
         type: 'done',
         message_id: row?.id ?? null,
@@ -240,19 +245,22 @@ export async function POST(request: Request) {
 
   // 8) Record usage BEFORE the provider call so a failed/aborted send still
   //    counts against the quota.
-  await service.from('chat_usage').insert({ user_id: user.id })
+  const { error: quotaError } = await service.from('chat_usage').insert({ user_id: user.id })
+  if (quotaError) return NextResponse.json({ error: 'Could not record chat usage' }, { status: 500 })
 
   // 9) Persist the user message — the TYPED question as `content` and the
   //    attached edits as structured `tags`. The UI shows the question in
   //    the bubble with the tags as chips above; the model payload (and
   //    history) reconstruct the composed text from the two.
-  await service.from('chat_messages').insert({
+  const { error: messageError } = await service.from('chat_messages').insert({
     conversation_id: conversationId,
     role: 'user',
     content: message,
     tags,
     status: 'complete',
   })
+
+  if (messageError) return NextResponse.json({ error: 'Could not save your message' }, { status: 500 })
 
   // 10) Detect a base-context change (e.g. the writing box was edited or
   //     the task question was updated to a new version).
@@ -261,7 +269,7 @@ export async function POST(request: Request) {
     !!baseContextHash &&
     conversation.base_context_hash !== baseContextHash
   // Persist the latest snapshot on the conversation.
-  await service
+  const { error: contextError } = await service
     .from('chat_conversations')
     .update({
       base_context: baseContext,
@@ -271,7 +279,9 @@ export async function POST(request: Request) {
         ? { title: message.slice(0, 60) + (message.length > 60 ? '…' : '') }
         : {}),
     })
-    .eq('id', conversationId)
+    .eq('id', conversationId).select('id').single()
+
+  if (contextError) return NextResponse.json({ error: 'Could not save conversation context' }, { status: 500 })
 
   // 11) Injection pre-filter — short-circuit obvious hostile input with a
   //     canned reply and zero token spend.
@@ -339,7 +349,7 @@ export async function POST(request: Request) {
 
   // 13) Execute the prepared turn independently of browser disconnection.
   const stream = createChatTurnStream(service, {
-    conversationId, userId: user.id, balance, contextRefreshed, baseContext,
+    conversationId, userId: user.id, contextRefreshed, baseContext,
     composedMessage, prompts, initialSummary: conversation.summary as string | null,
     summarizedCount, window, toSummarise,
   })

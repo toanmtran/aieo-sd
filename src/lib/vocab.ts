@@ -2,6 +2,7 @@
 // turning entries on or off or removing them. Tags belong to the user
 // (vocab_tags), linked to entries through vocab_item_tags.
 import { createClient } from '@/lib/supabase/client'
+import { acknowledged } from '@/lib/mutations'
 import type { VocabItem } from '@/types/database'
 import type { VocabTagValue } from '@/types/tags'
 
@@ -27,25 +28,6 @@ export async function fetchWorkspaceVocab(projectId: string): Promise<VocabItem[
   return (data || []).map(withTags) as VocabItem[]
 }
 
-/** The tags as rows: picked ones as they are, new ones created (or found,
- *  if the user already has one by that name). */
-async function resolveTags(userId: string, tags: VocabTagValue[]): Promise<Tag[]> {
-  const supabase = createClient()
-  const resolved: Tag[] = []
-  for (const tag of tags) {
-    if (tag.id) {
-      resolved.push({ id: tag.id, name: tag.name })
-    } else {
-      const { data } = await supabase
-        .from('vocab_tags')
-        .upsert({ user_id: userId, name: tag.name }, { onConflict: 'user_id,name' })
-        .select('id, name').single()
-      if (data) resolved.push(data as Tag)
-    }
-  }
-  return resolved
-}
-
 export interface VocabDraft {
   phrase: string
   example: string
@@ -57,50 +39,27 @@ export interface VocabDraft {
 /** Saves an entry, new (no `id`) or edited, with exactly these tags. The
  *  saved entry, or null if it couldn't be saved. */
 export async function saveVocabItem(
-  { id, projectId, userId }: { id?: string; projectId: string; userId: string },
+  { id, projectId }: { id?: string; projectId: string },
   draft: VocabDraft,
 ): Promise<VocabItem | null> {
-  const supabase = createClient()
-  const tags = await resolveTags(userId, draft.tags)
-  const { phrase, example, note, enabled } = draft
-  const { data, error } = id
-    ? await supabase
-        .from('vocab_items')
-        .update({ phrase, example, note, enabled, updated_at: new Date().toISOString() })
-        .eq('id', id)
-        .select().single()
-    : await supabase
-        .from('vocab_items')
-        .insert({ project_id: projectId, user_id: userId, phrase, example, note, enabled })
-        .select().single()
-  if (error || !data) return null
-  const itemId = (data as VocabItem).id
-  if (id) await supabase.from('vocab_item_tags').delete().eq('vocab_item_id', itemId)
-  if (tags.length > 0) {
-    await supabase.from('vocab_item_tags').insert(tags.map(t => ({ vocab_item_id: itemId, vocab_tag_id: t.id })))
-  }
-  return { ...(data as VocabItem), enabled, tags }
+  return acknowledged<VocabItem>(createClient().rpc('save_vocab_item', {
+    p_id: id ?? null, p_project_id: projectId, p_draft: draft,
+  }))
 }
 
-export async function setVocabEnabled(id: string, enabled: boolean): Promise<void> {
-  await createClient().from('vocab_items').update({ enabled }).eq('id', id)
+export async function setVocabEnabled(id: string, enabled: boolean): Promise<boolean> {
+  return !!await acknowledged(createClient().from('vocab_items').update({ enabled }).eq('id', id).select('id').single())
 }
 
-export async function deleteVocabItem(id: string): Promise<void> {
-  await createClient().from('vocab_items').delete().eq('id', id)
+export async function deleteVocabItem(id: string): Promise<boolean> {
+  return !!await acknowledged(createClient().from('vocab_items').delete().eq('id', id).select('id').single())
 }
 
 /** How many entries this user saved from a workspace. */
-export async function countWorkspaceVocab(projectId: string, userId: string): Promise<number> {
-  const { count } = await createClient()
-    .from('vocab_items')
-    .select('id', { count: 'exact', head: true })
-    .eq('project_id', projectId)
-    .eq('user_id', userId)
-  return count || 0
-}
-
-/** Removes every entry this user saved from a workspace. */
-export async function deleteWorkspaceVocab(projectId: string, userId: string): Promise<void> {
-  await createClient().from('vocab_items').delete().eq('project_id', projectId).eq('user_id', userId)
+export async function countWorkspaceVocab(projectId: string, userId: string): Promise<number | null> {
+  try {
+    const { count, error } = await createClient().from('vocab_items')
+      .select('id', { count: 'exact', head: true }).eq('project_id', projectId).eq('user_id', userId)
+    return error ? null : count
+  } catch { return null }
 }

@@ -2,6 +2,7 @@
 // requests and versions (read from Supabase), and the app's task routes
 // for changes (src/app/api/tasks). Each route call resolves to the reply or
 // to an error message to show.
+import { acknowledged } from '@/lib/mutations'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, Task, TaskContribution, TaskVersion } from '@/types/database'
 
@@ -125,8 +126,8 @@ export function requestBase(versions: TaskVersion[], request: TaskContribution):
   return base
 }
 
-export async function deleteTask(taskId: string): Promise<void> {
-  await createClient().from('tasks').delete().eq('id', taskId)
+export async function deleteTask(taskId: string): Promise<boolean> {
+  return !!await acknowledged(createClient().from('tasks').delete().eq('id', taskId).select('id').single())
 }
 
 // ── Routes ──────────────────────────────────────────────────────────────────

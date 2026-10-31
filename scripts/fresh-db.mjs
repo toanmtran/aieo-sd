@@ -19,6 +19,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import { checkMutationFlows } from './check-mutation-flows.mjs'
 
 const SUPABASE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase')
 const BUNDLE_PATH = join(SUPABASE_DIR, 'fresh-setup.sql')
@@ -592,6 +593,7 @@ async function checkFlows(db) {
     await assert.rejects(as('service_role', null, () => q(`insert into ai_prompts (key, body) values ('empty', '  ')`)), /check/)
   })
 
+  await checkMutationFlows(db, check)
   return failed
 }
 

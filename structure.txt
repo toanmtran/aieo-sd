@@ -232,6 +232,7 @@ aieo/
     │   │                            #   editor text, lock, presence, save on leave,
     │   │                            #   AI review replay, AI preferences, split pane,
     │   │                            #   comment-tray.ts (ordered projection), types.ts
+    |   |                            #   box-mutations.ts, project-mutations.ts (acknowledged commands)
     │   ├── ai-prompts.ts            # The private AI prompts, read from ai_prompts (server)
     │   ├── tasks.ts                 # A task, its likes, requests and versions + task routes
     │   ├── featured-tasks.ts        # The homepage's featured system tasks

@@ -240,7 +240,7 @@ export default function TaskPage() {
   }
 
   const handleDeleteTask = async () => {
-    await deleteTask(task!.id)
+    if (!await deleteTask(task!.id)) { toast('Could not delete this task. Please try again.', 'error'); return }
     router.push('/dashboard')
   }
 

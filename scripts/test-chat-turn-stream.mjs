@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setImmediate as settle } from 'node:timers/promises'
 import vm from 'node:vm'
+import { webcrypto } from 'node:crypto'
 import ts from 'typescript'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -43,7 +44,8 @@ function fixture(options = {}) {
       charges.push({ name, args: plain(args) })
       order.push(`rpc:${name}`)
       charged.resolve()
-      return { data: 91 }
+      if (options.persistFailure || (options.retryFailure && charges.length === 1)) return { data: null, error: { message: 'Synthetic save failure' } }
+      return { data: { id: args.p_message_id, credits_remaining: options.zeroUsage ? 100 : 91 }, error: null }
     },
   }
   class ChatProviderError extends Error {
@@ -84,7 +86,7 @@ function fixture(options = {}) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
     }).outputText
     vm.runInNewContext(code, {
-      module, exports: module.exports, ReadableStream, TextEncoder, AbortController,
+      module, exports: module.exports, ReadableStream, TextEncoder, AbortController, crypto: webcrypto,
       setTimeout(callback, delay) { const id = ++timerId; timers.set(id, { callback, delay }); return id },
       clearTimeout(id) { timers.delete(id) },
       console: { warn() {}, error() {} },
@@ -121,23 +123,24 @@ assert.deepEqual(normalEvents.map(e => e.type), ['context_refreshed', 'delta', '
 assert.equal(normalEvents.at(-1).content, 'Hello again')
 assert.equal(normalEvents.at(-1).credits_used, 1)
 assert.equal(normalEvents.at(-1).credits_remaining, 91)
-assert.deepEqual(normal.order, ['provider', 'insert:chat_messages:complete', 'rpc:adjust_credits'])
-assert.equal(normal.writes[0].row.client_disconnected, false)
-assert.equal(normal.writes[0].row.input_tokens, 80)
-assert.equal(normal.writes[0].row.cached_input_tokens, 20)
+assert.deepEqual(normal.order, ['provider', 'rpc:complete_chat_turn'])
+assert.equal(normal.charges[0].args.p_reply.client_disconnected, false)
+assert.equal(normal.charges[0].args.p_reply.input_tokens, 80)
+assert.equal(normal.charges[0].args.p_reply.cached_input_tokens, 20)
 assert.equal(normal.charges[0].args.p_user_id, 'user-id')
-assert.equal(normal.charges[0].args.p_user_in, 100)
-assert.equal(normal.charges[0].args.p_notes, 'chat:conversation-id')
+assert.equal(normal.charges[0].args.p_reply.input_tokens + normal.charges[0].args.p_reply.cached_input_tokens, 100)
+assert.equal(normal.charges[0].args.p_conversation_id, 'conversation-id')
 assert.equal(normal.providerCalls[0].messages.at(-1).content, 'Explain this edit.')
 assert.equal(normal.timers.size, 0)
 
 // Summary tokens are included, and a successful summary advances the marker.
 const summarized = fixture({ summarize: true, initialSummary: 'Old summary', summarizedCount: 2 })
 await events(summarized.stream)
-assert.deepEqual(summarized.order, ['summary', 'provider', 'insert:chat_messages:complete', 'update:chat_conversations', 'rpc:adjust_credits'])
-assert.deepEqual(summarized.writes[1].row, { summary: 'Earlier discussion.', summarized_message_count: 3 })
-assert.equal(summarized.writes[0].row.input_tokens, 130)
-assert.equal(summarized.writes[0].row.output_tokens, 50)
+assert.deepEqual(summarized.order, ['summary', 'provider', 'rpc:complete_chat_turn'])
+assert.equal(summarized.charges[0].args.p_summary, 'Earlier discussion.')
+assert.equal(summarized.charges[0].args.p_summary_count, 3)
+assert.equal(summarized.charges[0].args.p_reply.input_tokens, 130)
+assert.equal(summarized.charges[0].args.p_reply.output_tokens, 50)
 assert.equal(summarized.summaryCalls[0].maxTokens, 400)
 assert.equal(summarized.providerCalls[0].messages.some(m => m.content.includes('Earlier discussion.')), true)
 
@@ -145,7 +148,8 @@ for (const failure of [{ summaryFailure: true }, { blankSummary: true }]) {
   const f = fixture({ summarize: true, initialSummary: 'Old summary', ...failure })
   await events(f.stream)
   assert.equal(f.writes.some(w => w.table === 'chat_conversations'), false)
-  assert.equal(f.writes[0].row.input_tokens, 80)
+  assert.equal(f.charges[0].args.p_reply.input_tokens, 80)
+  assert.equal(f.charges[0].args.p_summary_count, 0)
   assert.equal(f.providerCalls[0].messages.some(m => m.content.includes('Old summary')), true)
   assert.equal(f.charges.length, 1)
 }
@@ -169,14 +173,14 @@ for (const options of [
 
 const partial = fixture({ partial: true })
 assert.equal((await events(partial.stream)).at(-1).status, 'partial')
-assert.equal(partial.writes[0].row.status, 'partial')
+assert.equal(partial.charges[0].args.p_reply.status, 'partial')
 assert.equal(partial.charges.length, 1)
 
 const free = fixture({ zeroUsage: true })
 const freeDone = (await events(free.stream)).at(-1)
 assert.equal(freeDone.credits_used, 0)
 assert.equal(freeDone.credits_remaining, 100)
-assert.equal(free.charges.length, 0)
+assert.equal(free.charges.length, 1)
 
 // Browser cancellation must not abort paid upstream work or lose the final accounting.
 const disconnected = fixture({ pauseReply: true })
@@ -187,8 +191,8 @@ assert.equal(disconnected.providerCalls[0].signal.aborted, false)
 disconnected.replyGate.resolve()
 await disconnected.charged.promise
 await settle()
-assert.equal(disconnected.writes[0].row.client_disconnected, true)
-assert.equal(disconnected.writes[0].row.content, 'Hello again')
+assert.equal(disconnected.charges[0].args.p_reply.client_disconnected, true)
+assert.equal(disconnected.charges[0].args.p_reply.content, 'Hello again')
 assert.equal(disconnected.charges.length, 1)
 assert.equal(disconnected.timers.size, 0)
 
@@ -204,3 +208,17 @@ assert.equal(timeout.charges.length, 0)
 assert.equal(timeout.timers.size, 0)
 
 console.log('Chat streaming, summary, failure, timeout, cancellation and accounting checks passed (offline).')
+
+// A failed transaction cannot emit a successful message or a misleading zero-charge promise.
+const failedSave = fixture({ persistFailure: true })
+const failedEvents = await events(failedSave.stream)
+assert.equal(failedEvents.at(-1).type, 'error')
+assert.equal(failedEvents.some(event => event.type === 'done'), false)
+assert.doesNotMatch(failedEvents.at(-1).message, /No credits were charged/)
+assert.equal(failedSave.charges.length, 2)
+assert.equal(failedSave.charges[0].args.p_message_id, failedSave.charges[1].args.p_message_id)
+assert.equal(failedSave.writes.length, 0, 'Do not add a misleading error row after an uncertain commit')
+const retried = fixture({ retryFailure: true })
+assert.equal((await events(retried.stream)).at(-1).type, 'done')
+assert.equal(retried.charges.length, 2)
+assert.equal(retried.charges[0].args.p_message_id, retried.charges[1].args.p_message_id)

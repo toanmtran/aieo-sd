@@ -56,67 +56,34 @@ export async function POST(request: Request) {
   const rl = rateLimit(`project-create-${user.id}`, 20, 3600_000)
   if (!rl.success) return NextResponse.json({ error: 'Rate limited' }, { status: 429 })
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
+  if (!body) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   const { type, source_task_id } = body
 
   if (!type || !['task_edit', 'writing'].includes(type)) {
     return NextResponse.json({ error: 'Invalid project type' }, { status: 400 })
   }
-  if (!source_task_id) {
+  if (typeof source_task_id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(source_task_id)) {
     return NextResponse.json({ error: 'source_task_id required' }, { status: 400 })
   }
 
   const admin = adminClient()
 
-  // In parallel: make sure the profile row exists (satisfies the FK on
-  // projects.creator_id), and snapshot the question at workspace creation
-  // time so the workspace has a stable copy even if the question is later
-  // edited or deleted.
-  const [{ error: profileErr }, { data: taskData }, { data: latestVer }] = await Promise.all([
-    ensureProfile(
-      user.id,
-      user.email!,
-      user.user_metadata?.full_name || user.user_metadata?.name || user.email!.split('@')[0],
-      user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
-    ),
-    admin.from('tasks').select('short_id').eq('id', source_task_id).single(),
-    admin.from('task_versions')
-      .select('id, version_number, type, prompt, diagram_code, diagram_image_url, tags_snapshot')
-      .eq('task_id', source_task_id)
-      .order('version_number', { ascending: false })
-      .limit(1)
-      .single(),
-  ])
-  if (profileErr) return NextResponse.json({ error: 'Profile error: ' + profileErr }, { status: 500 })
+  const { error: profileErr } = await ensureProfile(
+    user.id, user.email || '',
+    user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+    user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
+  )
+  if (profileErr) return NextResponse.json({ error: 'Could not initialize profile' }, { status: 500 })
 
-  const questionSnapshot = (latestVer && taskData) ? {
-    type: latestVer.type,
-    prompt: latestVer.prompt,
-    diagram_code: latestVer.diagram_code ?? null,
-    diagram_image_url: latestVer.diagram_image_url ?? null,
-    tags_snapshot: latestVer.tags_snapshot ?? [],
-    version_number: latestVer.version_number,
-    task_short_id: taskData.short_id,
-  } : null
-
-  const { data, error } = await admin
-    .from('projects')
-    .insert({
-      type,
-      source_task_id,
-      creator_id: user.id,
-      question_version_id: latestVer?.id ?? null,
-      question_snapshot: questionSnapshot,
-    })
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-
-  await Promise.all([
-    admin.from('project_contributors').insert({ project_id: data.id, user_id: user.id, role: 'owner' }),
-    admin.from('writing_boxes').insert({ project_id: data.id, box_order: 0 }),
-  ])
-
+  // The database checks source visibility before granting membership and
+  // commits the snapshot, owner and initial box in the same transaction.
+  const { data, error } = await admin.rpc('create_workspace', {
+    p_user_id: user.id, p_type: type, p_task_id: source_task_id,
+  })
+  if (error) {
+    const denied = error.code === '42501'
+    return NextResponse.json({ error: denied ? 'Task unavailable' : 'Could not create workspace' }, { status: denied ? 404 : 500 })
+  }
   return NextResponse.json(data, { status: 201 })
 }

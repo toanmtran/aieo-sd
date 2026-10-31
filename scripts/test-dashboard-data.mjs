@@ -6,6 +6,8 @@ import { setImmediate as settle } from 'node:timers/promises'
 import ts from 'typescript'
 
 function fixture({ sessionId = 'test-user', sessionError = null, failingQuery = -1 } = {}) {
+  const clock = { now: 10_000 }
+  class Clock extends Date { static now() { return clock.now } }
   const queries = []
   const idleTasks = new Map()
   let idleId = 0
@@ -30,7 +32,7 @@ function fixture({ sessionId = 'test-user', sessionError = null, failingQuery = 
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText
   vm.runInNewContext(source, {
-    module, exports: module.exports, Date, Set, Map, Promise, setTimeout, clearTimeout,
+    module, exports: module.exports, Date: Clock, Set, Map, Promise, setTimeout, clearTimeout,
     window: {
       requestIdleCallback(run) { idleTasks.set(++idleId, run); return idleId },
       cancelIdleCallback(id) { idleTasks.delete(id) },
@@ -42,7 +44,7 @@ function fixture({ sessionId = 'test-user', sessionError = null, failingQuery = 
     },
   })
   return {
-    data: module.exports, queries, settings,
+    data: module.exports, queries, settings, clock,
     runIdle() {
       const first = idleTasks.entries().next().value
       if (!first) return false
@@ -147,3 +149,24 @@ for (const alreadyStarted of [false, true]) {
 }
 
 console.log('Dashboard failure, session, retry, cache and staged preloading checks passed (offline).')
+
+// A background read begun before a confirmed edit must not resurrect old rows
+// either in the cache or in the value returned to a mounted dashboard.
+for (const options of [{}, { failingQuery: 0 }]) {
+  const f = fixture(options)
+  const list = f.data.dashboardWriting
+  const read = list.load('test-user')
+  const edited = { mine: [{ id: 'locally-updated' }], contributing: [] }
+  list.keep('test-user', edited)
+  assert.equal(await read, edited)
+  assert.equal(list.peek('test-user'), edited)
+}
+
+// Mounting a page keeps its displayed cache again. That must not postpone
+// revalidation indefinitely by resetting the age of the last server read.
+const aging = fixture()
+const list = aging.data.dashboardWriting
+await list.load('test-user')
+aging.clock.now += 60_000
+list.keep('test-user', list.peek('test-user'))
+assert.equal(list.age('test-user'), 60_000)

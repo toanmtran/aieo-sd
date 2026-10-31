@@ -12,7 +12,6 @@ type ChatTurnStore = Pick<ReturnType<typeof createServiceRoleClient>, 'from' | '
 export interface PreparedChatTurn {
   conversationId: string
   userId: string
-  balance: number
   contextRefreshed: boolean
   baseContext: string
   composedMessage: string
@@ -50,11 +49,12 @@ function humanProviderError(e: unknown): string {
 
 export function createChatTurnStream(service: ChatTurnStore, turn: PreparedChatTurn): ReadableStream<Uint8Array> {
   const {
-    conversationId, userId, balance, contextRefreshed, baseContext,
+    conversationId, userId, contextRefreshed, baseContext,
     composedMessage, prompts, initialSummary, summarizedCount, window, toSummarise,
   } = turn
   const encoder = new TextEncoder()
   let clientGone = false
+  const replyId = crypto.randomUUID()
 
   return new ReadableStream<Uint8Array>({
     start(controller) {
@@ -160,62 +160,37 @@ export function createChatTurnStream(service: ChatTurnStore, turn: PreparedChatT
 
         const msgStatus = result.truncated ? 'partial' : 'complete'
 
-        // ── Persist the assistant message ──────────────────────────────
-        const { data: asstRow } = await service
-          .from('chat_messages')
-          .insert({
-            conversation_id: conversationId,
-            role: 'assistant',
-            content: finalText,
-            status: msgStatus,
-            client_disconnected: clientGone,
-            input_tokens: uncached,
-            cached_input_tokens: cached,
-            output_tokens: output,
-            credits_charged: credits,
-            upstream_provider: result.upstreamProvider ?? null,
-          })
-          .select('id')
-          .single()
-
-        // ── Advance the summary marker ─────────────────────────────────
-        if (newSummarizedCount !== summarizedCount || summary !== initialSummary) {
-          await service
-            .from('chat_conversations')
-            .update({
-              summary,
-              summarized_message_count: newSummarizedCount,
-            })
-            .eq('id', conversationId)
+        // Reply, summary and charge are one transaction. The same UUID is
+        // safe to retry even if the first response was lost after commit.
+        const args = {
+          p_message_id: replyId, p_conversation_id: conversationId, p_user_id: userId,
+          p_reply: {
+            content: finalText, status: msgStatus, client_disconnected: clientGone,
+            input_tokens: uncached, cached_input_tokens: cached, output_tokens: output,
+            credits_charged: credits, upstream_provider: result.upstreamProvider ?? null,
+          },
+          p_summary: summary, p_summary_count: newSummarizedCount,
         }
-
-        // ── Charge credits ─────────────────────────────────────────────
-        let remaining: number | null = null
-        if (credits > 0) {
-          const { data: newBalance } = await service.rpc('adjust_credits', {
-            p_user_id: userId,
-            p_amount: -credits,
-            p_type: 'chat_usage',
-            p_job_id: null,
-            p_user_in: uncached + cached,
-            p_user_out: output,
-            p_app_in: 0,
-            p_app_out: 0,
-            p_status: 'success',
-            p_notes: `chat:${conversationId}`,
-          })
-          if (typeof newBalance === 'number') remaining = newBalance
-        } else {
-          remaining = balance
+        let saved: { id: string; credits_remaining: number } | null = null
+        for (let attempt = 0; attempt < 2 && !saved; attempt++) {
+          try {
+            const { data, error } = await service.rpc('complete_chat_turn', args)
+            if (!error && data?.id) saved = data
+          } catch { /* retry the same transaction identity */ }
+        }
+        if (!saved) {
+          send({ type: 'error', message: 'Could not confirm that this reply was saved. Reload this conversation to check before sending again.', message_id: null })
+          try { controller.close() } catch { /* disconnected */ }
+          return
         }
 
         send({
           type: 'done',
-          message_id: asstRow?.id ?? null,
+          message_id: saved.id,
           content: finalText,
           status: msgStatus,
           credits_used: credits,
-          credits_remaining: remaining,
+          credits_remaining: saved.credits_remaining,
         })
         try { controller.close() } catch { /* ignore */ }
       }
@@ -223,7 +198,7 @@ export function createChatTurnStream(service: ChatTurnStore, turn: PreparedChatT
       run().catch(async (e) => {
         console.error('[chat] turn crashed', e)
         await finishWithError(
-          'Something went wrong while Aieo was replying. No credits were charged — please try again.',
+          'Something went wrong while Aieo was replying. Reload to check whether the reply was saved — please try again.',
         )
       })
     },
