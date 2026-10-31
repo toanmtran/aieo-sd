@@ -13,7 +13,7 @@ import { animateAiReview, finalizeAll as finalizeAiReviewAnimation, preparePreEd
 import { waitForAiJob } from '@/lib/ai-feedback/wait-for-job'
 import { getAiFeedbackWordLimit } from '@/lib/utils'
 import { renderMarkdown } from '@/lib/markdown'
-import type { BoxRemark } from '@/components/workspace/types'
+import type { BoxRemark } from '@/lib/workspace/types'
 import { extractAcceptedText, extractPreviewText, selectedPreviewText, acceptedWordCount } from '@/lib/workspace/editor-text'
 import { countWords } from '@/lib/word-count'
 import AiProgressStrip from '@/components/workspace/AiProgressStrip'

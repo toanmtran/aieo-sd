@@ -5,7 +5,7 @@
 import { createClient } from '@/lib/supabase/client'
 import { dateFormat } from '@/lib/time'
 import type { PlanningBox, WritingBox } from '@/types/database'
-import type { BoxRemark, LocalComment } from '@/components/workspace/types'
+import type { BoxRemark, LocalComment } from '@/lib/workspace/types'
 
 /** Comment rows as the editor keeps them (their highlights link up when
  *  each box mounts). */

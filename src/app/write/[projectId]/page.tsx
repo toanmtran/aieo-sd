@@ -4,9 +4,8 @@ import type { WritingBox, PlanningBox, VocabItem } from '@/types/database'
 import VocabModal from '@/components/workspace/VocabModal'
 import ChatPanel, { type ChatPanelHandle, type ChatPanelState } from '@/components/workspace/ChatPanel'
 import { buildChatBaseContext } from '@/lib/chat/base-context'
-import type { VocabTagValue } from '@/components/ui/VocabTagInput'
+import type { VocabTagValue } from '@/types/tags'
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
-import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/components/auth/AuthProvider'
@@ -30,15 +29,17 @@ import CommentTrayPanel from '@/components/workspace/CommentTrayPanel'
 import { useWorkspacePresence } from '@/lib/workspace/presence'
 import { useWorkspaceProject } from '@/lib/workspace/use-workspace-project'
 import { useWorkspaceSync } from '@/lib/workspace/use-workspace-sync'
+import { buildTrayItems, readTraySpanOrder, selectTrayBoxId } from '@/lib/workspace/comment-tray'
 import { groupRemarks, readBoxExtras, readBoxes, toLocalComments, withPlanBox } from '@/lib/workspace/content'
 import { useSaveOnLeave } from '@/lib/workspace/save-on-leave'
 import { dateFormat } from '@/lib/time'
-import type { LocalComment, TrayOrderedItem, TrayState, BoxRemark, OpenedContent } from '@/components/workspace/types'
+import type { LocalComment, TrayOrderedItem, TrayState, BoxRemark, OpenedContent } from '@/lib/workspace/types'
 import { clockStamp } from '@/lib/time'
 import PlanBox, { MAX_PLAN_BOXES } from '@/components/workspace/PlanBox'
 import ContributorModal from '@/components/workspace/ContributorModal'
 import { deleteVocabItem, fetchWorkspaceVocab, saveVocabItem, setVocabEnabled } from '@/lib/vocab'
 import EditorBox from '@/components/workspace/EditorBox'
+import WorkspaceHeader from '@/components/workspace/WorkspaceHeader'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const MAX_BOXES = 30
@@ -1041,11 +1042,10 @@ export default function WritingWorkspacePage() {
   // ── Comment Tray: selected box ────────────────────────────────────────────
   // The dropdown follows `lastActiveBoxId` until the user manually overrides
   // via the dropdown; if the overridden box disappears, fall back to active.
-  const traySelectedBoxId = useMemo(() => {
-    if (trayOverrideBoxId && boxes.some(b => b.id === trayOverrideBoxId)) return trayOverrideBoxId
-    if (lastActiveBoxId && boxes.some(b => b.id === lastActiveBoxId)) return lastActiveBoxId
-    return boxes[0]?.id ?? null
-  }, [trayOverrideBoxId, lastActiveBoxId, boxes])
+  const traySelectedBoxId = useMemo(
+    () => selectTrayBoxId(boxes, trayOverrideBoxId, lastActiveBoxId),
+    [trayOverrideBoxId, lastActiveBoxId, boxes],
+  )
 
   // ── Comment Tray: ordered items for the selected box ─────────────────────
   // Walks the editor DOM for comments (.cm-hl) and tracked changes
@@ -1060,20 +1060,9 @@ export default function WritingWorkspacePage() {
     if (!traySelectedBoxId) return []
     const ed = editorRefsMap.current.get(traySelectedBoxId)
 
-    // First-index-in-doc-order for each relevant span id. Comments may have
-    // several cm-hl fragments (multi-segment selections) — the earliest
-    // fragment wins. Tracked changes always have a single span.
-    // When the editor is not mounted (e.g. Plan tab active), we skip the
-    // DOM walk and fall back to createdAt ordering so the tray still shows
-    // all comments/tracked changes for the selected box.
     let firstIdx = new Map<string, number>()
     if (ed) {
-      const spans = ed.querySelectorAll<HTMLElement>('.cm-hl, .sg-add, .sg-del')
-      spans.forEach((el, i) => {
-        const id = el.dataset.cid || el.dataset.sgId
-        if (!id) return
-        if (!firstIdx.has(id)) firstIdx.set(id, i)
-      })
+      firstIdx = readTraySpanOrder(ed)
       // Cache the latest order so the tray keeps reading order when this
       // editor later unmounts (e.g. user switches to the Plan tab).
       trayOrderCacheRef.current.set(traySelectedBoxId, firstIdx)
@@ -1085,50 +1074,13 @@ export default function WritingWorkspacePage() {
       if (cached) firstIdx = cached
     }
 
-    const items: TrayOrderedItem[] = []
-
-    for (const c of commentsRef.current) {
-      if (c.gid !== traySelectedBoxId) continue
-      const idx = firstIdx.get(c.id)
-      // When editor DOM is available, drop orphaned comments (span lost, not
-      // re-anchored). When it's not, include every comment for this box.
-      if (ed && idx === undefined) continue
-      items.push({
-        kind: 'comment',
-        id: c.id,
-        orderIdx: idx ?? 0,
-        createdAt: c.createdAt || '',
-        quote: c.quote,
-        text: c.text,
-        author: c.author,
-        authorId: c.authorId,
-        time: c.time,
-      })
-    }
-
-    for (const tc of trackedChangesRef.current) {
-      if (tc.gid !== traySelectedBoxId) continue
-      const idx = firstIdx.get(tc.id)
-      if (ed && idx === undefined) continue
-      items.push({
-        kind: tc.type,
-        id: tc.id,
-        orderIdx: idx ?? 0,
-        createdAt: tc.createdAt || '',
-        quote: tc.text,
-        author: tc.authorName,
-        authorId: tc.authorId,
-        time: tc.time,
-      })
-    }
-
-    items.sort((a, b) => {
-      if (a.orderIdx !== b.orderIdx) return a.orderIdx - b.orderIdx
-      if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1
-      return a.id < b.id ? -1 : 1
+    return buildTrayItems({
+      boxId: traySelectedBoxId,
+      comments: commentsRef.current,
+      changes: trackedChangesRef.current,
+      spanOrder: firstIdx,
+      editorMounted: !!ed,
     })
-
-    return items
   }, [traySelectedBoxId, trayTick, boxes, leftTab])
 
   // Poll the ordered list a few times/sec while the tray tab is open so
@@ -1195,82 +1147,17 @@ export default function WritingWorkspacePage() {
       {/* ── LEFT PANE ─────────────────────────────────────────────────────── */}
       <div ref={leftPaneRef} className="ws-left-pane" style={{ width: isMobile ? '100%' : `${leftWidth}%`, minWidth: isMobile ? 0 : 280, display: isMobile && mobileTab !== 'write' ? 'none' : 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
-        {/* Header — YOUR WORK row with contributor avatars and manage button.
-            minHeight is locked to match the right-pane tab row so the
-            Write/Plan tabs here align vertically with the Task/Vocab/Tray tabs. */}
-        <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '0 24px', minHeight: 41, background: 'var(--color-off-white)', borderBottom: '2px solid var(--color-black)', position: 'relative', zIndex: 110 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '3px', textTransform: 'uppercase', color: 'var(--color-black)', flexShrink: 0 }}>Your Work</span>
-          {/* Contributor avatars — show members + any online users not yet in members list */}
-          <div style={{ display: 'flex', alignItems: 'center', marginLeft: 4 }}>
-            {(() => {
-              // Merge members list with online presence (presence is always fresh even if RPC failed)
-              const seen = new Set<string>()
-              const displayList: { id: string; name: string; email: string; avatar: string; role: string; isOnline: boolean; color?: string }[] = []
-              members.forEach(m => {
-                seen.add(m.user_id)
-                const pres = onlineMembers.find(p => p.userId === m.user_id)
-                displayList.push({ id: m.user_id, name: m.display_name || m.email, email: m.email, avatar: m.avatar_url, role: m.role, isOnline: !!pres, color: pres?.color })
-              })
-              onlineMembers.forEach(p => {
-                if (!seen.has(p.userId)) {
-                  displayList.push({ id: p.userId, name: p.displayName || p.userId.slice(0, 8), email: '', avatar: p.avatarUrl, role: 'contributor', isOnline: true, color: p.color })
-                }
-              })
-              return displayList.slice(0, 5).map((m, i) => (
-                <div key={m.id} title={`${m.name}${m.role ? ` (${m.role})` : ''}${m.isOnline ? ' • online' : ''}`}
-                  style={{ width: 22, height: 22, borderRadius: '50%', border: `2px solid ${m.isOnline && m.color ? m.color : 'var(--color-black)'}`, background: 'var(--amber)', marginLeft: i === 0 ? 0 : -7, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 800, color: '#000', overflow: 'hidden', zIndex: 5 - i, position: 'relative', flexShrink: 0, transition: 'border-color 0.3s' }}>
-                  {m.avatar ? <img src={m.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : m.name.charAt(0).toUpperCase()}
-                  {m.isOnline && (
-                    <div style={{ position: 'absolute', bottom: -1, right: -1, width: 8, height: 8, borderRadius: '50%', background: 'var(--color-teal)', border: '1.5px solid var(--color-black)', zIndex: 2 }} className="rt-presence-pulse" />
-                  )}
-                </div>
-              ))
-            })()}
-          </div>
-          <button onClick={() => setShowContributorModal(true)} className="ws-offset-btn" style={{ fontSize: 11, fontWeight: 800, color: 'var(--color-black)', background: 'var(--color-white)', border: '2px solid var(--color-black)', borderRadius: 6, padding: '4px 11px', cursor: 'pointer', flexShrink: 0 }}>
-            {isOwner ? 'Manage' : 'Members'}
-          </button>
-          {saving && <span style={{ fontSize: 13, opacity: 0.6, letterSpacing: '0.5px', fontWeight: 600, color: 'var(--color-black)', flexShrink: 0 }}>saving…</span>}
-          <div style={{ flex: 1 }} />
-          {/* Credit balance — only for active subscribers. Updates via
-              Realtime on profiles.credits + the onCreditsUpdated
-              callback wired from each EditorBox's AI completion. Plain
-              text, no chrome; turns red when negative. */}
-          {isSubscribed && creditsBalance !== null && (
-            <Link
-              href="/usage"
-              title="View AI usage history"
-              style={{
-                fontSize: 12,
-                fontWeight: 800,
-                letterSpacing: '0.3px',
-                color: creditsBalance >= 0 ? 'var(--color-teal)' : 'var(--color-red)',
-                marginRight: 12,
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                fontFamily: 'Manrope,sans-serif',
-                flexShrink: 0,
-              }}
-            >
-              {creditsBalance.toLocaleString()} credits
-            </Link>
-          )}
-          {/* Write | Plan tabs (right-positioned, styled like right-pane tabs) */}
-          <div style={{ display: 'flex', alignItems: 'stretch', alignSelf: 'stretch' }}>
-            <button
-              onClick={() => setLeftTab('write')}
-              style={{ padding: '10px 14px', fontSize: 13, fontWeight: 800, background: 'none', border: 'none', boxShadow: leftTab === 'write' ? 'inset 0 -3px 0 var(--color-black)' : 'none', color: leftTab === 'write' ? 'var(--color-black)' : 'var(--dim)', cursor: 'pointer', fontFamily: 'Manrope,sans-serif', letterSpacing: '0.5px', whiteSpace: 'nowrap', transition: 'color 0.2s, box-shadow 0.2s' }}
-            >
-              Write
-            </button>
-            <button
-              onClick={() => setLeftTab('plan')}
-              style={{ padding: '10px 14px', fontSize: 13, fontWeight: 800, background: 'none', border: 'none', boxShadow: leftTab === 'plan' ? 'inset 0 -3px 0 var(--color-black)' : 'none', color: leftTab === 'plan' ? 'var(--color-black)' : 'var(--dim)', cursor: 'pointer', fontFamily: 'Manrope,sans-serif', letterSpacing: '0.5px', whiteSpace: 'nowrap', transition: 'color 0.2s, box-shadow 0.2s' }}
-            >
-              Plan
-            </button>
-          </div>
-        </div>
+        <WorkspaceHeader
+          members={members}
+          onlineMembers={onlineMembers}
+          isOwner={isOwner}
+          saving={saving}
+          isSubscribed={isSubscribed}
+          creditsBalance={creditsBalance}
+          leftTab={leftTab}
+          onSelectTab={setLeftTab}
+          onOpenMembers={() => setShowContributorModal(true)}
+        />
 
         {/* ── Workspace lock gate ──────────────────────────────────────────
             Admins in observer mode never participate in the lock — skip the

@@ -1,7 +1,7 @@
 // Tag suggestions for the tag filters: tags whose names contain the typed
 // text, up to 8.
 import { createClient } from '@/lib/supabase/client'
-import type { TagOption } from '@/components/ui/TagFilter'
+import type { TagOption } from '@/types/tags'
 
 /** Task tags, the most used first, with how many tasks have each. */
 export async function searchTaskTags(text: string): Promise<TagOption[] | null> {

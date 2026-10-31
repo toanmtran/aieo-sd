@@ -3,7 +3,7 @@
 // (vocab_tags), linked to entries through vocab_item_tags.
 import { createClient } from '@/lib/supabase/client'
 import type { VocabItem } from '@/types/database'
-import type { VocabTagValue } from '@/components/ui/VocabTagInput'
+import type { VocabTagValue } from '@/types/tags'
 
 type Tag = { id: string; name: string }
 

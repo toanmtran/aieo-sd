@@ -3,6 +3,10 @@
   Architecture & Project Structure
 ═══════════════════════════════════════════════════════════════
 
+  Start with README.md and docs/architecture.md for responsibilities,
+  diagrams and design decisions. docs/design/course-mapping.md connects
+  concrete code examples to the course. This file is the detailed inventory.
+
 TECH STACK
 ──────────
   Frontend:     Next.js 14 (App Router) + React 18 + TypeScript
@@ -117,6 +121,7 @@ PROJECT STRUCTURE
 
 aieo/
 ├── structure.txt                    # This file
+├── README.md                        # Codebase orientation and validation commands
 ├── SETUP.md                         # Step-by-step setup guide
 ├── render.yaml                      # Render deployment blueprint + env vars
 ├── .env.local.example               # Environment variables for local dev
@@ -129,11 +134,15 @@ aieo/
 ├── archive/                         # Removed features, kept for reference
 │                                    # (not built or deployed; see archive/README.md)
 ├── docs/
+│   ├── architecture.md              # Responsibilities, diagrams, flows and tradeoffs
+│   ├── design/course-mapping.md     # Course concepts and presentation walkthrough
 │   └── diagram-instructions.md      # How to generate Task 1 chart code
 ├── scripts/
 │   ├── fresh-db.mjs                 # npm run db:bundle / db:verify (see SETUP.md)
 │   ├── prompts-sql.mjs              # npm run prompts:sql: private prompts → SQL (owner only)
 │   ├── vendor-chart-assets.mjs      # npm run vendor:charts (see SETUP.md)
+│   ├── check-architecture.mjs       # Library ownership and browser/server boundaries
+│   ├── test.mjs                    # npm test: offline regression suites
 │   └── topup-credits.mjs            # Manually add credits to a user
 │
 ├── public/
@@ -197,7 +206,8 @@ aieo/
     │   │                            #   PeopleStack, ContributorStack
     │   ├── workspace/               # EditorBox, PlanBox, the right-pane panels (Task,
     │   │   │                        #   Vocab, CommentTray, Chat), ContributorModal,
-    │   │   │                        #   WorkspaceTimer, VocabModal, AiNotice, AiProgressStrip
+    │   │   │                        #   WorkspaceHeader, WorkspaceTimer, VocabModal,
+    │   │   │                        #   AiNotice, AiProgressStrip
     │   │   └── chat/                # ChatMessage, ChatComposer, ChatBoxSelect
     │   ├── vocab/                   # Flashcards, shuffle view
     │   ├── admin/                   # Jobs table, requests tab, chart, announcement
@@ -215,12 +225,13 @@ aieo/
     │   │                            #   db.ts (service-role client), parser.ts
     │   │                            #   (review markup → HTML); and wait-for-job.ts,
     │   │                            #   the browser side
-    │   ├── chat/                    # Chat prompt, context, credits, OpenRouter client
-    │   │                            #   (server); client.ts (browser: conversations,
-    │   │                            #   reply stream)
+    │   ├── chat/                    # turn-stream.ts (prepared chat turn lifecycle),
+    │   │                            #   prompt, context, credits, OpenRouter client
+    │   │                            #   (server); client.ts (browser conversations/stream)
     │   ├── workspace/               # Editor and workspace logic: tracked changes,
     │   │                            #   editor text, lock, presence, save on leave,
-    │   │                            #   AI review replay, AI preferences, split pane
+    │   │                            #   AI review replay, AI preferences, split pane,
+    │   │                            #   comment-tray.ts (ordered projection), types.ts
     │   ├── ai-prompts.ts            # The private AI prompts, read from ai_prompts (server)
     │   ├── tasks.ts                 # A task, its likes, requests and versions + task routes
     │   ├── featured-tasks.ts        # The homepage's featured system tasks
@@ -240,7 +251,7 @@ aieo/
     │   ├── rate-limit.ts
     │   └── ...                      # Small helpers (tag kinds, colours, limits)
     │
-    └── types/database.ts            # Shared row types
+    └── types/                       # database.ts (row types), tags.ts (tag contracts)
 
 ═══════════════════════════════════════════════════════════════
 

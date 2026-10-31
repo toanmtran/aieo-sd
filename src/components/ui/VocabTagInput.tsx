@@ -3,10 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { searchVocabTags } from '@/lib/tag-search'
 
-export interface VocabTagValue {
-  id?: string
-  name: string
-}
+import type { VocabTagValue } from '@/types/tags'
 
 interface VocabTagSuggestion {
   id: string

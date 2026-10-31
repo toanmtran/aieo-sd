@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { WritingBox } from '@/types/database'
-import type { TrayOrderedItem } from '@/components/workspace/types'
+import type { TrayOrderedItem } from '@/lib/workspace/types'
 
 // The workspace's Comment Tray tab: one box's comments, additions and
 // deletions in the order they appear in its text, with a dropdown to pick

@@ -3,7 +3,8 @@
 import { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import type { VocabItem } from '@/types/database'
-import VocabTagInput, { type VocabTagValue } from '@/components/ui/VocabTagInput'
+import VocabTagInput from '@/components/ui/VocabTagInput'
+import type { VocabTagValue } from '@/types/tags'
 
 type ContextMode = 'minimal' | 'up' | 'down' | 'both' | 'custom'
 

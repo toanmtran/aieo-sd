@@ -1,4 +1,5 @@
-// Shapes shared by the workspace page and its components.
+// Browser workspace contracts shared by data adapters, hooks and UI.
+// DOM handles belong to the editor model; database row types live in types/database.
 
 import type { WritingBox, PlanningBox } from '@/types/database'
 

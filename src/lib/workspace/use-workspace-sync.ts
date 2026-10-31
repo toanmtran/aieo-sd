@@ -3,7 +3,7 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PlanningBox, WritingBox } from '@/types/database'
-import type { BoxRemark } from '@/components/workspace/types'
+import type { BoxRemark } from '@/lib/workspace/types'
 import type { ProjectMember } from '@/lib/project-members'
 
 export interface WorkspaceSyncHandlers {

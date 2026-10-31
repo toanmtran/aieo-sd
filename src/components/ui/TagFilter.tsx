@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-export interface TagOption {
-  id: string
-  name: string
-  /** How many items have it, shown beside the name when given. */
-  count?: number
-}
+import type { TagOption } from '@/types/tags'
 
 // Picks tags to filter a list by. Only existing tags can be picked: typing
 // asks `search` for the ones whose names contain the text; the arrow keys
