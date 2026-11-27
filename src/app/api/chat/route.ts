@@ -1,3 +1,4 @@
+import { readJsonObject } from '@/lib/http'
 import { createServerSupabaseClient, createServiceRoleClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import {
@@ -84,21 +85,14 @@ function cannedStream(reply: string, conversationId: string) {
 }
 
 export async function POST(request: Request) {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   // 1) Auth
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // 2) Parse + validate
-  let body: {
-    conversation_id?: unknown
-    message?: unknown
-    tags?: unknown
-    base_context?: unknown
-    base_context_hash?: unknown
-  }
-  try { body = await request.json() } catch { body = {} }
+  const body = await readJsonObject(request)
   const conversationId = typeof body.conversation_id === 'string' ? body.conversation_id : ''
   const message = (typeof body.message === 'string' ? body.message : '').trim()
   const baseContext = typeof body.base_context === 'string' ? body.base_context : ''

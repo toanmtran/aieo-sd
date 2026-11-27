@@ -369,7 +369,10 @@ const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function ChatPanel
   }, [selectedBoxId, bumpConvoReq])
 
   const removeConversation = useCallback(async (id: string) => {
-    await deleteConversation(id)
+    if (!await deleteConversation(id)) {
+      setError('Could not delete this conversation. Please try again.')
+      return
+    }
     deletedRef.current.add(id)
     if (listBoxId) bumpConvoReq(listBoxId)
     setConvosByBox((prev) => {

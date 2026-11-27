@@ -25,13 +25,16 @@ function isWrite(w: unknown): w is Write {
   const { kind, id, content } = w as Record<string, unknown>
   return (kind === 'box' || kind === 'plan')
     && typeof id === 'string' && UUID_RE.test(id)
-    && typeof content === 'string'
+    && typeof content === 'string' && content.length <= 100_000
 }
 
 export async function POST(request: Request) {
   // sendBeacon posts a plain-text body, so parse it by hand.
   let body: { project_id?: unknown; writes?: unknown } = {}
-  try { body = JSON.parse(await request.text()) } catch { /* invalid body */ }
+  try {
+    const raw: unknown = JSON.parse(await request.text())
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) body = raw
+  } catch { /* invalid body */ }
   const projectId = body.project_id
   const writes = Array.isArray(body.writes) ? body.writes : []
   if (typeof projectId !== 'string' || !UUID_RE.test(projectId)
@@ -39,15 +42,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid payload' }, { status: 400 })
   }
 
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
-  await Promise.all(writes.map((w) =>
-    w.kind === 'box'
-      ? supabase.from('writing_boxes').update({ content_html: w.content, ai_review_dirty: true }).eq('id', w.id).eq('project_id', projectId)
-      : supabase.from('planning_boxes').update({ content_md: w.content }).eq('id', w.id).eq('project_id', projectId),
-  ))
-
-  const { error } = await supabase.rpc('release_workspace_lock', { p_project_id: projectId })
+  const { error } = await supabase.rpc('save_and_release_workspace', {
+    p_project_id: projectId, p_writes: writes,
+  })
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
 
   return new NextResponse(null, { status: 204 })

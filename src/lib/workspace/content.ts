@@ -43,7 +43,8 @@ export function groupRemarks(rows: any[] | null): Record<string, BoxRemark[]> | 
 }
 
 export async function readBoxes(projectId: string): Promise<WritingBox[]> {
-  const { data } = await createClient().from('writing_boxes').select('*').eq('project_id', projectId).order('box_order', { ascending: true })
+  const { data, error } = await createClient().from('writing_boxes').select('*').eq('project_id', projectId).order('box_order', { ascending: true })
+  if (error || !data) throw new Error('Could not load writing boxes')
   return (data || []) as WritingBox[]
 }
 
@@ -68,6 +69,7 @@ export async function readBoxExtras(projectId: string) {
       .eq('writing_boxes.project_id', projectId)
       .order('created_at', { ascending: true }),
   ])
+  if (commentsRes.error || planRes.error || remarksRes.error) throw new Error('Could not load workspace notes')
   return {
     comments: toLocalComments(commentsRes.data as any[] | null),
     plans: (planRes.data || []) as PlanningBox[],
@@ -78,10 +80,7 @@ export async function readBoxExtras(projectId: string) {
 /** A workspace always has a plan box: the first is made when it has none. */
 export async function withPlanBox(projectId: string, plans: PlanningBox[]): Promise<PlanningBox[]> {
   if (plans.length > 0) return plans
-  const { data: seeded } = await createClient()
-    .from('planning_boxes')
-    .insert({ project_id: projectId, box_order: 0, content_md: '' })
-    .select()
-    .single()
-  return seeded ? [seeded as PlanningBox] : plans
+  const { data: seeded, error } = await createClient().rpc('ensure_workspace_plan', { p_project_id: projectId })
+  if (error || !seeded) throw new Error('Could not initialize the plan')
+  return seeded as PlanningBox[]
 }

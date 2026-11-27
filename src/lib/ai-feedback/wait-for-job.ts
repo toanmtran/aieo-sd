@@ -18,7 +18,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 export interface AiJobResult {
-  status: 'done' | 'error' | 'aborted'
+  status: 'done' | 'error' | 'aborted' | 'detached'
   html?: string | null
   error_message?: string | null
   credits_used?: number | null
@@ -61,6 +61,7 @@ export function waitForAiJob(
 ): Promise<AiJobResult> {
   return new Promise<AiJobResult>((resolve) => {
     let done = false
+    let firstPoll: ReturnType<typeof setTimeout> | null = null
     let pollTimer: ReturnType<typeof setInterval> | null = null
     let stuckTimer: ReturnType<typeof setInterval> | null = null
     let stuckTimerStart: ReturnType<typeof setTimeout> | null = null
@@ -71,6 +72,7 @@ export function waitForAiJob(
     let lastProgressKey: string | null = null
 
     const cleanup = () => {
+      if (firstPoll) { clearTimeout(firstPoll); firstPoll = null }
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null }
       if (stuckTimer) { clearInterval(stuckTimer); stuckTimer = null }
       if (stuckTimerStart) { clearTimeout(stuckTimerStart); stuckTimerStart = null }
@@ -98,7 +100,7 @@ export function waitForAiJob(
     }
 
     const tryAdoptRow = (row: any): boolean => {
-      if (!row) return false
+      if (done || !row) return false
       // Always feed progress fields to the consumer even if the row hasn't
       // hit a terminal state yet — that's the whole point of the channel.
       adoptProgress(row)
@@ -144,15 +146,15 @@ export function waitForAiJob(
 
     // First poll runs once after a short delay (covers the race where
     // the job already finished before our subscription was established).
-    setTimeout(pollOnce, 600)
+    firstPoll = setTimeout(() => { firstPoll = null; void pollOnce() }, 600)
     pollTimer = setInterval(pollOnce, POLL_INTERVAL_MS)
 
     // ── Stuck-job detection ────────────────────────────────────────────
     // Periodically POST /api/ai-feedback/check-stuck. The endpoint flips
-    // any job whose heartbeat_at is older than 30s into status='error'
+    // any job whose heartbeat_at is older than the server staleness threshold into status='error'
     // with the [WORKER_TIMEOUT] sentinel — the regular pollOnce / Realtime
     // path then resolves us a moment later. Cuts the worst-case wait
-    // from ~7 min (MAX_WAIT_MS) to ~30-40s after the worker dies.
+    // to the server-controlled stale-job threshold after the worker dies.
     const stuckPoll = async () => {
       if (done) return
       try {
@@ -176,6 +178,6 @@ export function waitForAiJob(
 
     // Hand the cleanup function back so the caller can tear us down on
     // their own abort path.
-    onCleanup(cleanup)
+    onCleanup(() => finish({ status: 'detached' }))
   })
 }

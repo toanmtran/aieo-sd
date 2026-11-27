@@ -78,10 +78,11 @@ export async function createConversation(boxId: string): Promise<Conversation | 
   }
 }
 
-export async function deleteConversation(id: string): Promise<void> {
+export async function deleteConversation(id: string): Promise<boolean> {
   try {
-    await createClient().from('chat_conversations').delete().eq('id', id)
-  } catch { /* gone from the list either way */ }
+    const { data, error } = await createClient().from('chat_conversations').delete().eq('id', id).select('id').single()
+    return !error && !!data
+  } catch { return false }
 }
 
 // What /api/chat streams while it answers (server-sent events).
@@ -96,22 +97,28 @@ export async function readChatEvents(body: ReadableStream<Uint8Array>, onEvent: 
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let buf = ''
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buf += decoder.decode(value, { stream: true })
-    const parts = buf.split('\n\n')
-    buf = parts.pop() || ''
-    for (const part of parts) {
-      const line = part.trim()
-      if (!line.startsWith('data: ')) continue
-      let evt: ChatEvent
-      try {
-        evt = JSON.parse(line.slice(6))
-      } catch {
-        continue
+  let terminal = false
+  const dispatch = (frame: string) => {
+    const data = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n')
+    if (!data) return
+    const evt = JSON.parse(data) as ChatEvent
+    if (evt.type === 'done' || evt.type === 'error') terminal = true
+    onEvent(evt)
+  }
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      buf += done ? decoder.decode() : decoder.decode(value, { stream: true })
+      const parts = buf.split(/\r?\n\r?\n/)
+      buf = parts.pop() || ''
+      for (const part of parts) dispatch(part)
+      if (done) {
+        if (buf.trim()) dispatch(buf)
+        break
       }
-      onEvent(evt)
     }
+    if (!terminal) throw new Error('Chat stream ended before confirmation')
+  } finally {
+    reader.releaseLock()
   }
 }

@@ -1,3 +1,4 @@
+import { readJsonObject } from '@/lib/http'
 import { createServerSupabaseClient, createServiceRoleClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
@@ -10,13 +11,12 @@ export const maxDuration = 10
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request) {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  let body: { job_id?: unknown }
-  try { body = await request.json() } catch { body = {} }
+  const body = await readJsonObject(request)
   const job_id = typeof body.job_id === 'string' ? body.job_id : ''
   if (!job_id) return NextResponse.json({ error: 'Invalid payload' }, { status: 400 })
 

@@ -17,6 +17,10 @@ The course's boundary, control, and entity categories describe responsibilities.
 | Feedback and error recovery: **L09_InterfaceDesign**, slides 10 and 19–22 | The dashboard distinguishes a failed read from a genuinely empty result, preserves its last successful list, and offers retry. | A loading error must not tell users that their work disappeared. Demonstrate the state and recovery behavior, rather than just the styling. |
 | KISS and YAGNI: **L08_Design**, slide 14 | One Next.js application, one database platform, focused feature modules, and existing runtime infrastructure. | Choose additional abstractions or services when a concrete requirement needs them. More classes, folders, or deployments are not evidence of better design by themselves. |
 
+The final review adds concrete examples of **L10_DesignClassesAndDatabase**, slides 29–30 and 35–36: task revisions and final workspace saves are application commands with database transaction boundaries; the window does not coordinate a sequence of unrelated writes. The same-document save queue illustrates state synchronization. The loading and persistence hooks illustrate **L07_Architecture**, slides 12–15, and **L08_Design**, slides 15 and 18: each owns one cohesive concern with a small interface.
+
+For a failure demonstration, deliberately fail a version-history insert in the isolated database test. Show that the task and its tags remain unchanged. Then show a delayed save queued behind an earlier save, and a late AI result rejected because its source draft changed. These are stronger evidence of correctness than counting files or claiming complete SOLID compliance.
+
 ## A presentation walkthrough
 
 ### 1. Establish the use case and its constraints

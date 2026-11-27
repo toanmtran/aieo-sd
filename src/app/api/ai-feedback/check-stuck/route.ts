@@ -1,3 +1,4 @@
+import { readJsonObject } from '@/lib/http'
 import { createServerSupabaseClient, createServiceRoleClient } from '@/lib/supabase/server'
 import { isInflight } from '@/lib/ai-feedback/worker'
 import { NextResponse } from 'next/server'
@@ -50,12 +51,11 @@ const MIN_AGE_MS = 60_000
  * filter is defence-in-depth alongside RLS.
  */
 export async function POST(request: Request) {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  let body: { job_id?: unknown }
-  try { body = await request.json() } catch { body = {} }
+  const body = await readJsonObject(request)
   const jobId = typeof body.job_id === 'string' ? body.job_id : ''
   if (!jobId) return NextResponse.json({ error: 'Invalid payload' }, { status: 400 })
 
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     .eq('user_id', user.id)
     .in('status', ['pending', 'running'])
     .lt('heartbeat_at', staleBefore)
-    .lt('started_at', minStartedBefore)
+    .lt('created_at', minStartedBefore)
     .select('id, status')
     .maybeSingle()
 

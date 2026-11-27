@@ -1,3 +1,5 @@
+import { readJsonObject } from '@/lib/http'
+import { saveTaskRevision, revisionErrorStatus } from '@/lib/tasks/revisions'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { NextResponse } from 'next/server'
@@ -6,9 +8,10 @@ import { NextResponse } from 'next/server'
 // body: { action: 'accept' | 'decline' }
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string; contribId: string } }
+  { params: routeParams }: { params: Promise<{ id: string; contribId: string }> }
 ) {
-  const supabase = createServerSupabaseClient()
+  const params = await routeParams
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -26,10 +29,10 @@ export async function PATCH(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const body = await request.json()
+  const body = await readJsonObject(request)
   const { action } = body
 
-  if (!['accept', 'decline'].includes(action)) {
+  if ((action !== 'accept' && action !== 'decline')) {
     return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
   }
 
@@ -38,87 +41,7 @@ export async function PATCH(
     return NextResponse.json({ error: 'Too many review actions. Please wait a moment.' }, { status: 429 })
   }
 
-  // Fetch the pending contribution
-  const { data: contrib } = await supabase
-    .from('task_contributions')
-    .select('*')
-    .eq('id', params.contribId)
-    .eq('task_id', params.id)
-    .eq('status', 'pending')
-    .single()
-
-  if (!contrib) return NextResponse.json({ error: 'Pending contribution not found' }, { status: 404 })
-
-  const now = new Date().toISOString()
-
-  if (action === 'decline') {
-    const { error } = await supabase
-      .from('task_contributions')
-      .update({ status: 'declined', reviewed_at: now, reviewed_by: user.id })
-      .eq('id', params.contribId)
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    return NextResponse.json({ success: true })
-  }
-
-  // ── Accept ──────────────────────────────────────────────
-  // 1. Update the task
-  const { error: taskUpdateErr } = await supabase
-    .from('tasks')
-    .update({
-      type: contrib.type,
-      prompt: contrib.prompt,
-      diagram_code: contrib.diagram_code,
-      diagram_image_url: contrib.diagram_image_url,
-    })
-    .eq('id', params.id)
-
-  if (taskUpdateErr) return NextResponse.json({ error: taskUpdateErr.message }, { status: 500 })
-
-  // 2. Replace tags
-  const tagNames: string[] = contrib.tags_snapshot || []
-  if (tagNames.length > 0) {
-    const { data: tagRows } = await supabase
-      .from('tags')
-      .upsert(tagNames.map(name => ({ name })), { onConflict: 'name' })
-      .select('id, name')
-
-    if (tagRows && tagRows.length > 0) {
-      await supabase.from('task_tags').delete().eq('task_id', params.id)
-      await supabase
-        .from('task_tags')
-        .insert(tagRows.map((t: { id: string }) => ({ task_id: params.id, tag_id: t.id })))
-    }
-  }
-
-  // 3. Determine next version number
-  const { data: lastVersion } = await supabase
-    .from('task_versions')
-    .select('version_number')
-    .eq('task_id', params.id)
-    .order('version_number', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  const nextVersionNumber = (lastVersion?.version_number ?? 0) + 1
-
-  // 4. Insert new version snapshot
-  await supabase.from('task_versions').insert({
-    task_id: params.id,
-    version_number: nextVersionNumber,
-    created_by: user.id,
-    contribution_id: contrib.id,
-    type: contrib.type,
-    prompt: contrib.prompt,
-    diagram_code: contrib.diagram_code,
-    diagram_image_url: contrib.diagram_image_url,
-    tags_snapshot: contrib.tags_snapshot,
-  })
-
-  // 5. Mark contribution accepted
-  await supabase
-    .from('task_contributions')
-    .update({ status: 'accepted', reviewed_at: now, reviewed_by: user.id })
-    .eq('id', params.contribId)
-
+  const { error } = await saveTaskRevision(supabase, params.id, action, {}, params.contribId)
+  if (error) return NextResponse.json({ error: error.message }, { status: revisionErrorStatus(error) })
   return NextResponse.json({ success: true })
 }

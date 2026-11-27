@@ -1,12 +1,15 @@
+import { parseWritingInput } from '@/lib/workspace/writing-input'
+import { readJsonObject } from '@/lib/http'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { NextResponse } from 'next/server'
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createServerSupabaseClient()
+  const params = await routeParams
+  const supabase = await createServerSupabaseClient()
   const { data, error } = await supabase
     .from('writing_boxes')
     .select('*')
@@ -19,9 +22,10 @@ export async function GET(
 
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createServerSupabaseClient()
+  const params = await routeParams
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -30,20 +34,15 @@ export async function PUT(
     return NextResponse.json({ error: 'Too many updates. Please wait a moment.' }, { status: 429 })
   }
 
-  const body = await request.json()
+  const body = await readJsonObject(request)
 
-  if (body.content_html && body.content_html.length > 100_000) {
-    return NextResponse.json({ error: 'Content too large' }, { status: 400 })
-  }
+  const parsed = parseWritingInput(body)
+  if (parsed.error !== null) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  if (!Object.keys(parsed.data).length) return NextResponse.json({ error: 'No changes supplied' }, { status: 400 })
 
   const { data, error } = await supabase
     .from('writing_boxes')
-    .update({
-      ...(body.title !== undefined && { title: (body.title || '').slice(0, 100) }),
-      ...(body.content_html !== undefined && { content_html: body.content_html }),
-      ...(body.mode && { mode: body.mode }),
-      ...(body.box_order !== undefined && { box_order: body.box_order }),
-    })
+    .update(parsed.data)
     .eq('id', params.id)
     .select()
     .single()

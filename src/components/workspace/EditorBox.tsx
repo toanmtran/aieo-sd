@@ -1,10 +1,11 @@
 'use client'
 
+import { sanitizeEditorHtml } from '@/lib/workspace/editor-html'
 import type { WritingBox } from '@/types/database'
 import { countBoxWords } from '@/lib/word-count'
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import Modal, { ConfirmModal } from '@/components/ui/Modal'
+import { ConfirmModal } from '@/components/ui/Modal'
 import AiNoticeModal, { noticeForJobError, type AiNotice } from '@/components/workspace/AiNotice'
 import { useCreditsToast } from '@/components/ui/CreditsToast'
 import { attachTrackedChanges, reconstructChanges } from '@/lib/workspace/tracked-changes'
@@ -17,13 +18,14 @@ import type { BoxRemark } from '@/lib/workspace/types'
 import { extractAcceptedText, extractPreviewText, selectedPreviewText, acceptedWordCount } from '@/lib/workspace/editor-text'
 import { countWords } from '@/lib/word-count'
 import AiProgressStrip from '@/components/workspace/AiProgressStrip'
+import AiFeedbackDialog from '@/components/workspace/AiFeedbackDialog'
 import type { AiProvider } from '@/lib/ai-feedback/providers'
 
 // Most words a box may hold.
 const MAX_WORDS = 1000
 
 // ─── EditorBox ────────────────────────────────────────────────────────────────
-export default function EditorBox({ box, index, total, mode, trackedChangesRef, isOwner, remarks, currentUserId, author, isSubscribed, isAdmin, taskType, aiHighThinking, onAiHighThinkingChange, aiIncludePrompt, onAiIncludePromptChange, aiProvider, onAiProviderChange, mayHaveAiJob, onAiBoxBusy, onAiComplete, onCreditsUpdated, onSave, onModeChange, onMoveUp, onMoveDown, onDelete, onAddAfter, onSpanClick, onRemarkSave, onRemarkUpdate, onRemarkDelete, onRegisterEditor, onRegisterFlush, onActivate, onTitleCommit }: {
+export default function EditorBox({ box, index, total, mode, trackedChangesRef, isOwner, remarks, currentUserId, author, isSubscribed, isAdmin, taskType, onAiHighThinkingChange, aiIncludePrompt, onAiIncludePromptChange, aiProvider, onAiProviderChange, mayHaveAiJob, onAiBoxBusy, onAiComplete, onCreditsUpdated, onSave, onModeChange, onMoveUp, onMoveDown, onDelete, onAddAfter, onSpanClick, onRemarkSave, onRemarkUpdate, onRemarkDelete, onRegisterEditor, onRegisterFlush, onActivate, onTitleCommit }: {
   box: WritingBox; index: number; total: number; mode: 'editing' | 'suggesting'
   trackedChangesRef: React.MutableRefObject<TrackedChange[]>
   isOwner: boolean
@@ -33,7 +35,6 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
   isSubscribed: boolean
   isAdmin: boolean
   taskType: 'task1' | 'task2' | null
-  aiHighThinking: boolean
   onAiHighThinkingChange: (v: boolean) => void
   aiIncludePrompt: boolean
   onAiIncludePromptChange: (v: boolean) => void
@@ -44,7 +45,7 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
   onAiBoxBusy: (boxId: string, busy: boolean) => void
   onAiComplete: (boxId: string) => Promise<void>
   onCreditsUpdated: (newBalance: number) => void
-  onSave: (id: string, html: string) => void
+  onSave: (id: string, html: string) => Promise<boolean>
   onModeChange: (id: string, m: 'editing' | 'suggesting') => void
   onMoveUp: () => void; onMoveDown: () => void; onDelete: () => void; onAddAfter: () => void
   onSpanClick: (cid: string, type: 'comment' | 'tracked', candidates?: Array<{ id: string; type: 'comment' | 'tracked' }>) => void
@@ -56,6 +57,7 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
   onActivate: () => void
   onTitleCommit: (id: string, nextTitle: string) => Promise<boolean>
 }) {
+  const mountedRef = useRef(true)
   const edRef = useRef<HTMLDivElement>(null)
   const holesRef = useRef<HTMLDivElement>(null)
   const nbRef = useRef<HTMLDivElement>(null)
@@ -189,9 +191,6 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
   // workspace-level pref is updated when the user submits, not on every
   // toggle, so cancelling the modal leaves the workspace pref unchanged.
   const [aiModalOpen, setAiModalOpen] = useState(false)
-  const [aiModalHighThinking, setAiModalHighThinking] = useState(aiHighThinking)
-  const [aiModalIncludePrompt, setAiModalIncludePrompt] = useState(aiIncludePrompt)
-  const [aiModalProvider, setAiModalProvider] = useState<AiProvider>(aiProvider)
   // Why AI feedback couldn't run or didn't finish, while that's on screen
   // (see AiNotice.tsx).
   const [aiNotice, setAiNotice] = useState<AiNotice | null>(null)
@@ -275,7 +274,7 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
         // should see the review being typed in. Same logic as runAiFeedback's
         // success branch (kept in sync — if you change one, change both).
         if (edRef.current && !cancelled) {
-          edRef.current.innerHTML = result.html
+          edRef.current.innerHTML = sanitizeEditorHtml(result.html)
           const animCtrl = new AbortController()
           aiAnimAbortRef.current = animCtrl
           setAiProgressPhase('animating')
@@ -387,6 +386,11 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
       durationMs: 8000,
     })
     try {
+      // Finish the draft before taking the server's review snapshot.
+      if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null }
+      const saved = edRef.current && await onSave(box.id, edRef.current.innerHTML)
+      if (!mountedRef.current || pendingStopRef.current) return
+      if (!saved) { setAiNotice({ kind: 'failed', message: 'Save your writing before starting a review. Please retry the save.' }); return }
       // 1) Create the job — this returns quickly (<1s).
       const startRes = await fetch('/api/ai-feedback', {
         method: 'POST',
@@ -451,6 +455,8 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
         }).catch(err => console.error('[ai-feedback/abort]', err))
       }
 
+      if (!mountedRef.current) return // The server keeps working; a later mount resumes watching.
+
       // 2) Wait for the job to finish — Realtime first, with a polling
       //    fallback so a dropped subscription doesn't strand us forever.
       //    onProgress feeds phase/attempt updates to the strip beside
@@ -468,6 +474,7 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
         },
       )
       aiCleanupRef.current = null
+      if (!mountedRef.current) return
 
       if (result.status === 'aborted') return
       if (result.status === 'error') {
@@ -487,7 +494,7 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
       //    own AbortController so the user can interrupt the playback even
       //    after the AI work has completed.
       if (edRef.current) {
-        edRef.current.innerHTML = result.html
+        edRef.current.innerHTML = sanitizeEditorHtml(result.html)
         const animCtrl = new AbortController()
         aiAnimAbortRef.current = animCtrl
         setAiProgressPhase('animating')
@@ -640,25 +647,18 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
     }
   }
 
-  // Cancel any in-flight AI work + animation when the box unmounts.
-  useEffect(() => () => {
-    aiAnimAbortRef.current?.abort()
-    aiCleanupRef.current?.()
-    if (replayTimeoutRef.current) {
-      clearTimeout(replayTimeoutRef.current)
-      replayTimeoutRef.current = null
+  // Leaving detaches this viewer; only the explicit Stop button cancels the
+  // server job. This also covers switching between the Write and Plan tabs.
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      aiAnimAbortRef.current?.abort()
+      aiCleanupRef.current?.()
+      onAiBoxBusy(box.id, false)
+      if (replayTimeoutRef.current) { clearTimeout(replayTimeoutRef.current); replayTimeoutRef.current = null }
     }
-    const jobId = aiJobIdRef.current
-    if (jobId) {
-      // Best-effort abort on unmount. We don't await — the box is going away.
-      fetch('/api/ai-feedback/abort', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ job_id: jobId }),
-        keepalive: true,
-      }).catch(() => { /* swallow — page might be unloading */ })
-    }
-  }, [])
+  }, [box.id, onAiBoxBusy])
 
   // Keep modeRef current so native listeners see the latest mode.
   // Google Docs-like: switching modes does NOT strip tracked changes.
@@ -713,7 +713,7 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
   // Initialize content once — never again (prevents cursor jump)
   useEffect(() => {
     if (edRef.current) {
-      edRef.current.innerHTML = box.content_html || ''
+      edRef.current.innerHTML = sanitizeEditorHtml(box.content_html || '')
       reconstructChanges(edRef.current, box.id, trackedChangesRef.current)
       onRegisterEditor(edRef.current)
       updateWC()
@@ -779,7 +779,7 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
     }
     updateWC()
     if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = window.setTimeout(() => { if (edRef.current) onSave(box.id, edRef.current.innerHTML) }, 1500)
+    saveTimer.current = window.setTimeout(() => { saveTimer.current = null; if (edRef.current) onSave(box.id, edRef.current.innerHTML) }, 1500)
   }
 
   function handleBlur() {
@@ -1041,9 +1041,6 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
                         // Re-seed the modal toggles from the workspace-wide
                         // preferences each time we open it, so a recent
                         // change in another box is reflected here.
-                        setAiModalHighThinking(aiHighThinking)
-                        setAiModalIncludePrompt(aiIncludePrompt)
-                        setAiModalProvider(aiProvider)
                         setAiModalOpen(true)
                       }}
                       title={aiLoading ? 'Stop AI feedback' : 'Get AI feedback'}
@@ -1265,109 +1262,15 @@ export default function EditorBox({ box, index, total, mode, trackedChangesRef, 
           </button>
         </div>
       )}
-      <Modal open={aiModalOpen} onClose={() => setAiModalOpen(false)}>
-        <h3 className="text-xl font-extrabold text-black mb-2">Run AI feedback?</h3>
-        <p className="text-base font-medium text-black mb-5 leading-relaxed">
-          The AI will review the current text and add tracked edits and comments.
-        </p>
-        <div className="ws-ai-toggles">
-          {/* [TEMPORARY] Hidden for now to force high thinking mode globally. */}
-          <label className="ws-ai-toggle" style={{ display: 'none' }}>
-            <span className="ws-ai-toggle-label">
-              <span className="ws-ai-toggle-title">High Thinking</span>
-              <span className="ws-ai-toggle-sub">Slower, more thorough</span>
-            </span>
-            <span
-              className={`ws-ai-toggle-switch${aiModalHighThinking ? ' on' : ''}`}
-              role="switch"
-              aria-checked={aiModalHighThinking}
-              tabIndex={0}
-              onClick={() => setAiModalHighThinking(v => !v)}
-              onKeyDown={(e) => {
-                if (e.key === ' ' || e.key === 'Enter') {
-                  e.preventDefault()
-                  setAiModalHighThinking(v => !v)
-                }
-              }}
-            >
-              <span className="ws-ai-toggle-knob" />
-            </span>
-          </label>
-          <label className="ws-ai-toggle">
-            <span className="ws-ai-toggle-label">
-              <span className="ws-ai-toggle-title">Include Task Prompt</span>
-              <span className="ws-ai-toggle-sub">Send the question as context</span>
-            </span>
-            <span
-              className={`ws-ai-toggle-switch${aiModalIncludePrompt ? ' on' : ''}`}
-              role="switch"
-              aria-checked={aiModalIncludePrompt}
-              tabIndex={0}
-              onClick={() => setAiModalIncludePrompt(v => !v)}
-              onKeyDown={(e) => {
-                if (e.key === ' ' || e.key === 'Enter') {
-                  e.preventDefault()
-                  setAiModalIncludePrompt(v => !v)
-                }
-              }}
-            >
-              <span className="ws-ai-toggle-knob" />
-            </span>
-          </label>
-          {isAdmin && (
-            <div className="ws-ai-provider-row" role="group" aria-label="AI provider">
-              <span className="ws-ai-toggle-label">
-                <span className="ws-ai-toggle-title">AI Provider</span>
-                <span className="ws-ai-toggle-sub">Choose the upstream service for this run</span>
-              </span>
-              <span className="ws-ai-provider-segment">
-                <button
-                  type="button"
-                  className={aiModalProvider === 'venice' ? 'active' : ''}
-                  onClick={() => setAiModalProvider('venice')}
-                >
-                  Venice
-                </button>
-                <button
-                  type="button"
-                  className={aiModalProvider === 'openrouter' ? 'active' : ''}
-                  onClick={() => setAiModalProvider('openrouter')}
-                >
-                  OpenRouter
-                </button>
-              </span>
-            </div>
-          )}
-        </div>
-        <div className="flex gap-3 justify-end mt-6">
-          <button
-            onClick={() => setAiModalOpen(false)}
-            className="btn-ghost text-sm py-2 px-5"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={() => {
-              // const ht = aiModalHighThinking
-              const ht = true // Forced to true for now per user request
-              const ip = aiModalIncludePrompt
-              const provider = isAdmin ? aiModalProvider : 'venice'
-              setAiModalOpen(false)
-              // Persist the preferences for this workspace before
-              // kicking off — even if the user aborts the run, they've
-              // expressed intent and next time the modal should
-              // reflect it.
-              onAiHighThinkingChange(ht)
-              onAiIncludePromptChange(ip)
-              if (isAdmin) onAiProviderChange(provider)
-              runAiFeedback(ht, ip, provider)
-            }}
-            className="btn-primary text-sm py-2 px-5"
-          >
-            Submit
-          </button>
-        </div>
-      </Modal>
+      <AiFeedbackDialog open={aiModalOpen} isAdmin={isAdmin} includePrompt={aiIncludePrompt} provider={aiProvider}
+        onClose={() => setAiModalOpen(false)}
+        onConfirm={(includePrompt, provider) => {
+          setAiModalOpen(false)
+          onAiHighThinkingChange(true) // Existing product policy: high thinking is always enabled.
+          onAiIncludePromptChange(includePrompt)
+          if (isAdmin) onAiProviderChange(provider)
+          void runAiFeedback(true, includePrompt, provider)
+        }} />
       <AiNoticeModal
         notice={aiNotice}
         taskType={taskType}

@@ -15,15 +15,16 @@ Use your own development Supabase project and `.env.local`. Production credentia
 
 ## Check a change
 
-After installing dependencies as described in the setup guide:
+Use Node 22.23.5 (`.nvmrc`), then install the committed dependencies with `npm ci`:
 
 ```sh
+npm audit --audit-level=high
 npm run check
 npm run db:verify
 npm run build
 ```
 
-`check` runs TypeScript, dependency-boundary checks, and offline regression suites. `db:verify` rebuilds the database in memory and checks real PostgreSQL permissions and core flows; it never connects to a Supabase project. The production build needs the public Supabase environment variables from setup.
+GitHub Actions runs these checks without production secrets. `check` runs TypeScript, dependency-boundary checks, and offline regression suites. `db:verify` rebuilds the database in memory and checks real PostgreSQL permissions and core flows; it never connects to a Supabase project. The production build needs the public Supabase environment variables from setup.
 
 Before deploying interaction changes, also exercise the affected flow in a development browser. Automated checks cover important failure paths but do not simulate every browser interaction or external AI response.
 

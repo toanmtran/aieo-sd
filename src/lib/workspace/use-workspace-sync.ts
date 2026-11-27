@@ -15,6 +15,9 @@ export interface WorkspaceSyncHandlers {
   /** Whether a box is mid-AI-feedback: changes to its remarks wait until
    *  the review has finished showing (onAiComplete reconciles them). */
   isBoxBusy: (boxId: string) => boolean
+  /** Only observers mirror document bodies; editors already own their drafts. */
+  mirrorDocumentContent: boolean
+  hasPendingWriting: (boxId: string) => boolean
   /** To name a remark's author without a read. */
   members: ProjectMember[]
 }
@@ -41,7 +44,12 @@ export function useWorkspaceSync(supabase: SupabaseClient, projectId: string | n
         }
         if (eventType === 'UPDATE') {
           const updated = n as WritingBox
-          h.current.setBoxes(prev => prev.map(b => b.id === updated.id ? { ...b, ...updated } : b))
+          // A completed AI review must update the cached box even while the
+          // Write tab is unmounted. The animation owns it while still visible.
+          const mirror = h.current.mirrorDocumentContent || (!h.current.isBoxBusy(updated.id)
+            && !h.current.hasPendingWriting(updated.id) && updated.ai_review_dirty === false)
+          h.current.setBoxes(prev => prev.map(b => b.id === updated.id
+            ? { ...b, ...updated, content_html: mirror ? updated.content_html : b.content_html } : b))
           if (updated.content_html !== undefined) h.current.onBoxHtml(updated)
         }
         if (eventType === 'DELETE') h.current.setBoxes(prev => prev.filter(b => b.id !== (o as WritingBox).id))
@@ -60,7 +68,8 @@ export function useWorkspaceSync(supabase: SupabaseClient, projectId: string | n
         }
         if (eventType === 'UPDATE') {
           const row = n as PlanningBox
-          h.current.setPlanBoxes(prev => prev.map(b => b.id === row.id ? { ...b, ...row } : b).sort(byOrder))
+          h.current.setPlanBoxes(prev => prev.map(b => b.id === row.id
+            ? { ...b, ...row, content_md: h.current.mirrorDocumentContent ? row.content_md : b.content_md } : b).sort(byOrder))
         }
         if (eventType === 'DELETE') {
           const row = o as PlanningBox

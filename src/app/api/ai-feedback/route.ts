@@ -1,3 +1,4 @@
+import { readJsonObject } from '@/lib/http'
 import { createServerSupabaseClient, createServiceRoleClient } from '@/lib/supabase/server'
 import { getAiFeedbackWordLimit } from '@/lib/utils'
 import { runProcessJob } from '@/lib/ai-feedback/worker'
@@ -31,21 +32,14 @@ const RATE_LIMITS = {
 const MAX_INPUT_CHARS = 30_000
 
 export async function POST(request: Request) {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   // 1) Auth
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // 2) Parse body
-  let body: {
-    writing_box_id?: unknown
-    accepted_text?: unknown
-    high_thinking?: unknown
-    include_prompt?: unknown
-    ai_provider?: unknown
-  }
-  try { body = await request.json() } catch { body = {} }
+  const body = await readJsonObject(request)
   const writing_box_id = typeof body.writing_box_id === 'string' ? body.writing_box_id : ''
   const accepted_text = typeof body.accepted_text === 'string' ? body.accepted_text : ''
   const high_thinking = body.high_thinking === true
@@ -235,28 +229,17 @@ export async function POST(request: Request) {
     }
   }
 
-  // 7) Record usage BEFORE the kick-off so a failed/aborted call still
-  //    counts against the user's quota.
-  await service.from('ai_feedback_usage').insert({ user_id: user.id })
-
-  // 8) Create the job row.
-  const { data: job, error: jobInsErr } = await service
-    .from('ai_feedback_jobs')
-    .insert({
-      user_id: user.id,
-      writing_box_id,
-      accepted_text,
-      status: 'pending',
-      high_thinking,
-      include_prompt,
-      ai_provider,
-    })
-    .select('id')
-    .single()
-  if (jobInsErr || !job) {
-    console.error('[ai-feedback] job insert error', jobInsErr)
-    return NextResponse.json({ error: 'Failed to create job' }, { status: 500 })
+  // Admission, source snapshot and usage share one transaction. Only the
+  // current editor may start a review, and only one may run for a box.
+  const { data: jobId, error: jobInsErr } = await service.rpc('start_feedback_job', {
+    p_user_id: user.id, p_box_id: writing_box_id, p_text: accepted_text,
+    p_options: { high_thinking, include_prompt, ai_provider },
+  })
+  if (jobInsErr || !jobId) {
+    const status = jobInsErr?.code === '42501' ? 403 : jobInsErr?.code === '23505' ? 409 : 500
+    return NextResponse.json({ error: status === 500 ? 'Failed to create job' : jobInsErr?.message }, { status })
   }
+  const job = { id: jobId as string }
 
   // 9) Fire the long-running worker in-process. We do NOT await — the
   //    work continues in the same Node.js process after this handler

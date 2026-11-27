@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { checkMutationFlows } from './check-mutation-flows.mjs'
+import { checkRevisionFlows } from './check-revision-flows.mjs'
 
 const SUPABASE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase')
 const BUNDLE_PATH = join(SUPABASE_DIR, 'fresh-setup.sql')
@@ -594,6 +595,7 @@ async function checkFlows(db) {
   })
 
   await checkMutationFlows(db, check)
+  await checkRevisionFlows(db, check)
   return failed
 }
 

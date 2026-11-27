@@ -9,7 +9,7 @@
 
 TECH STACK
 ──────────
-  Frontend:     Next.js 14 (App Router) + React 18 + TypeScript
+  Frontend:     Next.js 15 (App Router) + React 18 + TypeScript
   Styling:      Tailwind CSS + src/app/globals.css (shared light
                 neubrutalism theme) + src/styles/ (one file per feature);
                 Bricolage Grotesque + Manrope fonts
@@ -275,3 +275,16 @@ DATABASE TABLES
   rebuilds the whole thing in memory and checks the core flows.
 
 ═══════════════════════════════════════════════════════════════
+
+FINAL REVIEW MODULES
+────────────────────
+  src/lib/tasks/input.ts                  Shared task/suggestion validation
+  src/lib/tasks/revisions.ts              Transactional task command adapter
+  src/lib/workspace/save-queue.ts         Ordered per-document autosaves
+  src/lib/workspace/use-document-saves.ts Acknowledged document writes/retry
+  src/lib/workspace/use-workspace-content.ts Cancellable content loading
+  src/lib/workspace/editor-html.ts        Safe editor rendering boundary
+  src/components/workspace/AiFeedbackDialog.tsx Review-option presentation
+  supabase/migrations/073–075             Workspace lifecycle, task revisions,
+                                         feedback source-draft protection
+  .github/workflows/check.yml             Reproducible build and regression checks

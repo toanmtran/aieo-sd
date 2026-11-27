@@ -1,3 +1,4 @@
+import { authReturnPath } from '@/lib/auth-redirect'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -25,10 +26,10 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code')
 
   const nextCookie = request.cookies.get('nextPath')?.value
-  const next = nextCookie ? decodeURIComponent(nextCookie) : (searchParams.get('next') ?? '/')
+  const next = authReturnPath(nextCookie, searchParams.get('next'))
 
   if (code) {
-    const supabase = createServerSupabaseClient()
+    const supabase = await createServerSupabaseClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error && data.user) {
       // Sync avatar_url + display_name from latest Google metadata on every login.

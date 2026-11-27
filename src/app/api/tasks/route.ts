@@ -1,15 +1,17 @@
+import { readJsonObject } from '@/lib/http'
+import { saveTaskRevision, revisionErrorStatus } from '@/lib/tasks/revisions'
 import { createServerSupabaseClient, createServiceRoleClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
-import { MAX_TASK_PROMPT_WORDS } from '@/lib/utils'
-import { countWords } from '@/lib/word-count'
+import { parseTaskInput } from '@/lib/tasks/input'
 import { NextResponse } from 'next/server'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const type = searchParams.get('type')
-  const limit = Math.min(parseInt(searchParams.get('limit') || '10'), 50)
+  const requestedLimit = Number(searchParams.get('limit') ?? 10)
+  const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(Math.floor(requestedLimit), 50)) : 10
 
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   let query = supabase
     .from('tasks')
     .select('*, creator:profiles(display_name, avatar_url)')
@@ -37,7 +39,7 @@ const ELEVATED_COOLDOWN_SECONDS = 30
 const BURST_LIMIT_PER_MINUTE = 3  // hard cap for everyone, even elevated
 
 export async function POST(request: Request) {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
@@ -95,91 +97,12 @@ export async function POST(request: Request) {
     }
   }
 
-  const body = await request.json()
-  const { type, prompt, visibility, diagram_image_url, diagram_code, tags } = body
-  const promptText = typeof prompt === 'string' ? prompt.trim() : ''
-
-  if (!type || !['task1', 'task2'].includes(type)) {
-    return NextResponse.json({ error: 'Invalid task type' }, { status: 400 })
-  }
-  if (!promptText || promptText.length < 20) {
-    return NextResponse.json({ error: 'Prompt too short' }, { status: 400 })
-  }
-  if (countWords(promptText) > MAX_TASK_PROMPT_WORDS) {
-    return NextResponse.json({ error: `Prompt must be ${MAX_TASK_PROMPT_WORDS} words or fewer` }, { status: 400 })
-  }
-  if (promptText.length > 5000) {
-    return NextResponse.json({ error: 'Prompt too long' }, { status: 400 })
-  }
-  if (!Array.isArray(tags) || tags.length === 0) {
-    return NextResponse.json({ error: 'At least one tag is required' }, { status: 400 })
-  }
-
-  // Compute cleaned tag names before task insert so we can store them immediately
-  const cleanedTagNames: string[] = tags
-    .slice(0, 10)
-    .map((t: string) =>
-      String(t).trim().toLowerCase().replace(/\s+/g, ' ').replace(/\s+$/, '')
-    )
-    .filter((t: string) => t && t.split(' ').length <= 3)
-
-  const { data, error } = await supabase
-    .from('tasks')
-    .insert({
-      creator_id: user.id,
-      type,
-      prompt: promptText,
-      visibility: visibility === 'private' ? 'private' : 'public',
-      diagram_image_url: diagram_image_url?.trim() || null,
-      diagram_code: diagram_code?.trim() || null,
-      tags_snapshot: cleanedTagNames,
-    })
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-
-  // Also maintain task_tags for counts/discovery (non-fatal if fails)
-  let savedTagNames: string[] = cleanedTagNames
-
-  if (cleanedTagNames.length > 0) {
-    try {
-      await supabase
-        .from('tags')
-        .upsert(
-          cleanedTagNames.map(name => ({ name })),
-          { onConflict: 'name', ignoreDuplicates: true }
-        )
-      const { data: tagRows } = await supabase
-        .from('tags')
-        .select('id, name')
-        .in('name', cleanedTagNames)
-      if (tagRows && tagRows.length > 0) {
-        await supabase
-          .from('task_tags')
-          .insert(tagRows.map((tag: { id: string; name: string }) => ({ task_id: data.id, tag_id: tag.id })))
-        savedTagNames = tagRows.map((t: { name: string }) => t.name)
-      }
-    } catch (tagErr) {
-      console.error('[Aieo] Tag insertion failed (non-fatal):', tagErr)
-    }
-  }
-
-  // Create initial version (version 1)
-  try {
-    await supabase.from('task_versions').insert({
-      task_id: data.id,
-      version_number: 1,
-      created_by: user.id,
-      type: data.type,
-      prompt: data.prompt,
-      diagram_code: data.diagram_code,
-      diagram_image_url: data.diagram_image_url,
-      tags_snapshot: savedTagNames,
-    })
-  } catch (vErr) {
-    console.error('[Aieo] Version creation failed (non-fatal):', vErr)
-  }
+  const body = await readJsonObject(request)
+  const parsed = parseTaskInput(body)
+  if (parsed.error !== null) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  const promptText = parsed.data.prompt!
+  const { data, error } = await saveTaskRevision(supabase, null, 'create', { ...parsed.data })
+  if (error) return NextResponse.json({ error: error.message }, { status: revisionErrorStatus(error) })
 
   // Generate and store embedding for semantic similarity search (non-fatal)
   try {
@@ -190,6 +113,7 @@ export async function POST(request: Request) {
       .from('tasks')
       .update({ embedding: toVectorLiteral(embedding) })
       .eq('id', data.id)
+      .eq('prompt', promptText)
     if (embErr) console.error('[Aieo] Embedding store failed:', embErr.message)
   } catch (embErr) {
     console.error('[Aieo] Embedding generation failed (non-fatal):', embErr)

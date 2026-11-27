@@ -4,6 +4,8 @@ Follow these steps **in order**. Each step takes about 5 minutes.
 
 ---
 
+Use Node **22.23.5** (the version in `.nvmrc`) for local development, CI and Render.
+
 ## Step 1: Create a Supabase Project
 
 1. Go to [supabase.com](https://supabase.com) and sign up (free).
@@ -43,7 +45,7 @@ Follow these steps **in order**. Each step takes about 5 minutes.
 
 ## Step 3: Set Up the Database
 
-1. In this repo, run `npm install --legacy-peer-deps` (if you haven't yet), then `npm run db:bundle`. It writes `supabase/fresh-setup.sql`, which is `schema.sql`, `seed.sql` (the featured system tasks) and every migration, in order, in one file.
+1. In this repo, run `npm ci` (if you haven't yet), then `npm run db:bundle`. It writes `supabase/fresh-setup.sql`, which is `schema.sql`, `seed.sql` (the featured system tasks) and every migration, in order, in one file.
 2. In Supabase, go to **SQL Editor**, paste the whole of `supabase/fresh-setup.sql`, and click **Run**.
    If the editor won't take a script that large, run `supabase/schema.sql`, then `supabase/seed.sql`, then each file in `supabase/migrations/` in numeric order instead.
 3. Go to **Table Editor** to check that the tables exist (profiles, tasks, writing_boxes, ai_feedback_jobs, etc.).
@@ -80,6 +82,11 @@ The app runs as a single Render web service, described in `render.yaml`. The AI 
 5. Click **Apply** and wait for the first deploy to finish. Your app is at `https://<service-name>.onrender.com`.
 
 For an existing installation upgrading from migrations 001-069, run **070_workspace_creation.sql**, **071_ai_completion.sql**, and **072_workspace_mutations.sql** in the Supabase **SQL Editor**, in that order, before deploying this code. These migrations add the transactional commands used by workspace creation, AI completion, vocabulary saves and box ordering. Do not run `fresh-setup.sql` on an existing database. After the migrations succeed, open the Render **aieo** service and choose **Manual Deploy → Deploy latest commit**; pushing to GitHub alone does not deploy.
+
+For installations already at **072**, apply **073_save_and_release_workspace.sql**, **074_task_revisions.sql**, and **075_feedback_draft_guard.sql**, in numeric order, **before deploying the new code**. They add atomic final saves, task revisions, and protection against late AI reviews overwriting a newer draft. Apply the three files in one SQL transaction (`BEGIN;` before the first file, `COMMIT;` after the last); a failure must roll back the upgrade. These migrations preserve existing data. Only the production owner applies them after reviewing the tested changes.
+
+On the existing Render service, open **Environment**, find **NODE_VERSION**, set it to **22.23.5**, and save. Under **Settings → Build & Deploy**, use `npm ci --include=dev && npm run build` as the build command. Updating `render.yaml` alone may not update an existing service. Once the database upgrade is complete, choose **Manual Deploy → Deploy latest commit** and wait for the deployment to show **Live**. The source-update form does not substitute for this deployment step.
+
 
 Deployments are manual (`autoDeploy: false`). The owner reviews the chosen commit before deploying it from Render. Code running in production can access server secrets, so collaborators must not have uncontrolled deployment access. Keep production Render/Supabase access with the owner and do not enable production-secret-bearing previews for unreviewed branches.
 
@@ -250,7 +257,7 @@ Supabase and Render free plans don't charge you; they stop working when a limit 
 ### Local Development
 
 ```bash
-npm install --legacy-peer-deps
+npm ci
 cp .env.local.example .env.local
 # Fill in YOUR development Supabase project values; AI is optional
 npm run dev

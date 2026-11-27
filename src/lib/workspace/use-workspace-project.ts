@@ -47,11 +47,19 @@ export function useWorkspaceProject(projectId: string | null, user: User | null,
   const [loading, setLoading] = useState(true)
   const [accessDenied, setAccessDenied] = useState(false)
   const [workspaceDeleted, setWorkspaceDeleted] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const retryLoad = useCallback(() => setAttempt(value => value + 1), [])
 
   useEffect(() => {
+    let cancelled = false
     async function load() {
       if (!projectId) return
       if (authLoading) return
+      setLoading(true)
+      setAccessDenied(false)
+      setWorkspaceDeleted(false)
+      setLoadError(null)
       if (!user) { setAccessDenied(true); setLoading(false); return }
       const supabase = createClient()
 
@@ -68,7 +76,7 @@ export function useWorkspaceProject(projectId: string | null, user: User | null,
       //  - The projects SELECT RLS already gates access (only creator +
       //    contributors can read the row), so an empty member list for a
       //    logged-in user is a JWT hydration race, NOT a real access denial.
-      const [{ data: proj, error }, { data: membersData }, { data: contribRow }] = await Promise.all([
+      const [{ data: proj, error }, { data: membersData }, { data: contribRow, error: membershipError }] = await Promise.all([
         supabase
           .from('projects')
           .select('*, source_task:tasks(id, short_id, creator_id, type, prompt, diagram_code, diagram_image_url, visibility, is_system, like_count, workspace_count, created_at, updated_at)')
@@ -82,8 +90,12 @@ export function useWorkspaceProject(projectId: string | null, user: User | null,
           .eq('user_id', user.id)
           .maybeSingle(),
       ])
-      if (error || !proj) {
-        const { data: exists } = await supabase.rpc('check_project_exists', { proj_id: projectId })
+      if (cancelled) return
+      if (membershipError || (error && error.code !== 'PGRST116')) throw new Error('Workspace read failed')
+      if (!proj) {
+        const { data: exists, error: existenceError } = await supabase.rpc('check_project_exists', { proj_id: projectId })
+        if (cancelled) return
+        if (existenceError) throw new Error('Workspace read failed')
         if (exists === false) { setWorkspaceDeleted(true); setLoading(false); return }
         setAccessDenied(true); setLoading(false); return
       }
@@ -101,7 +113,7 @@ export function useWorkspaceProject(projectId: string | null, user: User | null,
           .limit(1)
           .single()
           .then(({ data: latestVer }) => {
-            if (latestVer && latestVer.id !== proj.question_version_id) {
+            if (!cancelled && latestVer && latestVer.id !== proj.question_version_id) {
               setLatestVersion({
                 id: latestVer.id,
                 version_number: latestVer.version_number,
@@ -138,9 +150,12 @@ export function useWorkspaceProject(projectId: string | null, user: User | null,
 
       setLoading(false)
     }
-    load()
+    load().catch(() => {
+      if (!cancelled) { setLoadError('Could not connect to your workspace. Please try again.'); setLoading(false) }
+    })
+    return () => { cancelled = true }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, authLoading, user?.id])
+  }, [projectId, authLoading, user?.id, attempt])
 
   const refreshMembers = useCallback(async () => {
     if (!project) return
@@ -155,28 +170,17 @@ export function useWorkspaceProject(projectId: string | null, user: User | null,
    *  done; false if it couldn't be read or saved. */
   const updateQuestion = useCallback(async (): Promise<boolean> => {
     if (!latestVersion || !project) return false
-    const { data: verData } = await createClient()
-      .from('task_versions')
-      .select('type, prompt, diagram_code, diagram_image_url, tags_snapshot, task:tasks!task_id(short_id)')
-      .eq('id', latestVersion.id)
-      .single()
-    if (!verData) return false
-
-    const snapshot: QuestionSnapshot = {
-      type: verData.type,
-      prompt: verData.prompt,
-      diagram_code: verData.diagram_code ?? null,
-      diagram_image_url: verData.diagram_image_url ?? null,
-      tags_snapshot: verData.tags_snapshot ?? [],
-      version_number: latestVersion.version_number,
-      task_short_id: (verData.task as any)?.short_id ?? latestVersion.task_short_id,
-    }
-    const res = await fetch(`/api/projects/${project.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question_version_id: latestVersion.id, question_snapshot: snapshot }),
-    })
-    if (!res.ok) return false
+    let snapshot: QuestionSnapshot
+    try {
+      const response = await fetch(`/api/projects/${project.id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question_version_id: latestVersion.id }),
+      })
+      if (!response.ok) return false
+      const saved = await response.json() as Project
+      if (!saved.question_snapshot) return false
+      snapshot = saved.question_snapshot
+    } catch { return false }
 
     setTask(snapshotTask(project.source_task_id, snapshot))
     setProject(prev => prev ? { ...prev, question_version_id: latestVersion.id, question_snapshot: snapshot } : prev)
@@ -186,6 +190,6 @@ export function useWorkspaceProject(projectId: string | null, user: User | null,
 
   return {
     project, task, isOwner, isContributor, members, refreshMembers,
-    latestVersion, updateQuestion, loading, accessDenied, workspaceDeleted,
+    latestVersion, updateQuestion, loading, accessDenied, workspaceDeleted, loadError, retryLoad,
   }
 }

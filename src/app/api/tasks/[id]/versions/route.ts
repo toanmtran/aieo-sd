@@ -1,3 +1,5 @@
+import { readJsonObject } from '@/lib/http'
+import { saveTaskRevision, revisionErrorStatus } from '@/lib/tasks/revisions'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { NextResponse } from 'next/server'
@@ -7,9 +9,10 @@ const MAX_OWNER_EDITS_PER_TASK = 50
 // GET /api/tasks/[id]/versions — returns version history for a task (any authenticated user)
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createServerSupabaseClient()
+  const params = await routeParams
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -61,9 +64,10 @@ export async function GET(
 // body: { action: 'revert', version_id: string }
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createServerSupabaseClient()
+  const params = await routeParams
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -81,10 +85,10 @@ export async function POST(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const body = await request.json()
+  const body = await readJsonObject(request)
   const { action, version_id } = body
 
-  if (action !== 'revert' || !version_id) {
+  if (action !== 'revert' || typeof version_id !== 'string' || !version_id) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   }
 
@@ -110,66 +114,7 @@ export async function POST(
     )
   }
 
-  // Fetch the version to revert to
-  const { data: version } = await supabase
-    .from('task_versions')
-    .select('*')
-    .eq('id', version_id)
-    .eq('task_id', params.id)
-    .single()
-
-  if (!version) return NextResponse.json({ error: 'Version not found' }, { status: 404 })
-
-  // 1. Update the task
-  await supabase
-    .from('tasks')
-    .update({
-      type: version.type,
-      prompt: version.prompt,
-      diagram_code: version.diagram_code,
-      diagram_image_url: version.diagram_image_url,
-    })
-    .eq('id', params.id)
-
-  // 2. Replace tags
-  const tagNames: string[] = version.tags_snapshot || []
-  if (tagNames.length > 0) {
-    const { data: tagRows } = await supabase
-      .from('tags')
-      .upsert(tagNames.map(name => ({ name })), { onConflict: 'name' })
-      .select('id, name')
-
-    if (tagRows && tagRows.length > 0) {
-      await supabase.from('task_tags').delete().eq('task_id', params.id)
-      await supabase
-        .from('task_tags')
-        .insert(tagRows.map((t: { id: string }) => ({ task_id: params.id, tag_id: t.id })))
-    }
-  }
-
-  // 3. Determine next version number
-  const { data: lastVersion } = await supabase
-    .from('task_versions')
-    .select('version_number')
-    .eq('task_id', params.id)
-    .order('version_number', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  const nextVersionNumber = (lastVersion?.version_number ?? 0) + 1
-
-  // 4. Create new version (copy of reverted version)
-  await supabase.from('task_versions').insert({
-    task_id: params.id,
-    version_number: nextVersionNumber,
-    created_by: user.id,
-    contribution_id: null,
-    type: version.type,
-    prompt: version.prompt,
-    diagram_code: version.diagram_code,
-    diagram_image_url: version.diagram_image_url,
-    tags_snapshot: version.tags_snapshot,
-  })
-
+  const { error } = await saveTaskRevision(supabase, params.id, 'revert', {}, version_id)
+  if (error) return NextResponse.json({ error: error.message }, { status: revisionErrorStatus(error) })
   return NextResponse.json({ success: true })
 }

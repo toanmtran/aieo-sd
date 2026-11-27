@@ -1,5 +1,6 @@
 'use client'
 
+import { sanitizeEditorHtml } from '@/lib/workspace/editor-html'
 import type { WritingBox, PlanningBox, VocabItem } from '@/types/database'
 import VocabModal from '@/components/workspace/VocabModal'
 import ChatPanel, { type ChatPanelHandle, type ChatPanelState } from '@/components/workspace/ChatPanel'
@@ -30,10 +31,11 @@ import { useWorkspacePresence } from '@/lib/workspace/presence'
 import { useWorkspaceProject } from '@/lib/workspace/use-workspace-project'
 import { useWorkspaceSync } from '@/lib/workspace/use-workspace-sync'
 import { buildTrayItems, readTraySpanOrder, selectTrayBoxId } from '@/lib/workspace/comment-tray'
-import { groupRemarks, readBoxExtras, readBoxes, toLocalComments, withPlanBox } from '@/lib/workspace/content'
+import { useWorkspaceContent } from '@/lib/workspace/use-workspace-content'
 import { acknowledged } from '@/lib/mutations'
 import { changeBoxes, mergeBoxOrder } from '@/lib/workspace/box-mutations'
 import { useSaveOnLeave } from '@/lib/workspace/save-on-leave'
+import { useDocumentSaves } from '@/lib/workspace/use-document-saves'
 import { dateFormat } from '@/lib/time'
 import type { LocalComment, TrayOrderedItem, TrayState, BoxRemark, OpenedContent } from '@/lib/workspace/types'
 import { clockStamp } from '@/lib/time'
@@ -49,24 +51,27 @@ const MAX_BOXES = 30
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function WritingWorkspacePage() {
   const params = useParams()
+  const projectId = typeof params.projectId === 'string' ? params.projectId : null
+  return <WritingWorkspace key={projectId} projectId={projectId} />
+}
+
+function WritingWorkspace({ projectId }: { projectId: string | null }) {
   const { user, profile, loading: authLoading } = useAuth()
   const supabase = createClient()
 
-  const projectId = typeof params.projectId === 'string' ? params.projectId : null
   const {
     project, task, isOwner, isContributor, members, refreshMembers,
-    latestVersion, updateQuestion, loading, accessDenied, workspaceDeleted,
+    latestVersion, updateQuestion, loading, accessDenied, workspaceDeleted, loadError, retryLoad,
   } = useWorkspaceProject(projectId, user, profile, authLoading)
   const isSubscribed = useIsSubscribed(user?.id)
   const [creditsBalance, setCreditsBalance] = useCreditBalance(user?.id, isSubscribed)
   const {
-    highThinking: aiHighThinking, includePrompt: aiIncludePrompt, provider: aiProvider,
+    includePrompt: aiIncludePrompt, provider: aiProvider,
     setHighThinking: updateAiHighThinking, setIncludePrompt: updateAiIncludePrompt, setProvider: updateAiProvider,
   } = useAiPreferences(project?.id)
   const [boxes, setBoxes] = useState<WritingBox[]>([])
   const [planBoxes, setPlanBoxes] = useState<PlanningBox[]>([])
   const [leftTab, setLeftTab] = useState<'write' | 'plan'>('write')
-  const [saving, setSaving] = useState(false)
   const [boxModes, setBoxModes] = useState<Record<string, 'editing' | 'suggesting'>>({})
   // Ref mirror of boxModes so closures (e.g. Postgres Changes handler) always see current modes
   const boxModesRef = useRef<Record<string, 'editing' | 'suggesting'>>({})
@@ -259,63 +264,26 @@ export default function WritingWorkspacePage() {
   const selCtxRef = useRef<{ range: Range; quote: string; gid: string; edEl: HTMLElement | null } | null>(null)
   const [selPopPos, setSelPopPos] = useState<{ x: number; y: number } | null>(null)
 
-  // ── Fetch (phase 2): boxes, comments, suggestions, vocab — only after lock acquired ──
-  const contentLoadedRef = useRef(false)
+  const content = useWorkspaceContent(project?.id ?? null, wsLock.status === 'acquired', isObserver, openedRef, loaded => {
+    commentsRef.current = loaded.comments
+    commentsLoadedRef.current = true
+    aiJobBoxesRef.current = loaded.aiJobBoxes
+    setBoxes(loaded.boxes)
+    const modes: Record<string, 'editing' | 'suggesting'> = {}
+    loaded.boxes.forEach(box => { modes[box.id] = box.mode ?? 'editing' })
+    setBoxModes(modes)
+    boxModesRef.current = modes
+    setLastActiveBoxId(previous => previous ?? loaded.boxes[0]?.id ?? null)
+    setPlanBoxes(loaded.plans)
+    setBoxRemarks(loaded.remarks)
+  })
+  // Vocabulary is optional and does not hold up editing.
   useEffect(() => {
-    if (!project || wsLock.status !== 'acquired' || contentLoadedRef.current) return
-    contentLoadedRef.current = true
-
-    async function loadContent() {
-      const projectId = project!.id
-      const opened = openedRef.current?.projectId === projectId ? openedRef.current.content : null
-      openedRef.current = null
-
-      // Not read under the lock, so it goes out straight away either way.
-      const vocabRead = fetchWorkspaceVocab(projectId)
-
-      const showBoxes = (list: WritingBox[]) => {
-        setBoxes(list)
-        const modes: Record<string, 'editing' | 'suggesting'> = {}
-        list.forEach((b: WritingBox) => { modes[b.id] = b.mode ?? 'editing' })
-        setBoxModes(modes)
-        boxModesRef.current = modes
-        // Default the Comment Tray to the first box (the "original" box)
-        setLastActiveBoxId(prev => prev ?? (list[0]?.id ?? null))
-      }
-      const showComments = (list: LocalComment[]) => {
-        if (list.length === 0) return
-        commentsRef.current = list
-        commentsLoadedRef.current = true
-      }
-
-      let plans: PlanningBox[]
-      let remarks: Record<string, BoxRemark[]> | null
-      if (opened) {
-        // Everything arrived together. Comments go first, so each box links
-        // its highlights as it mounts.
-        aiJobBoxesRef.current = new Set(opened.ai_job_boxes)
-        showComments(toLocalComments(opened.comments))
-        showBoxes(opened.boxes)
-        plans = opened.plans
-        remarks = groupRemarks(opened.remarks)
-      } else {
-        // The rest doesn't wait for the boxes, which render as soon as
-        // they're in.
-        const extras = readBoxExtras(projectId)
-        showBoxes(await readBoxes(projectId))
-        const rest = await extras
-        showComments(rest.comments)
-        plans = rest.plans
-        remarks = rest.remarks
-      }
-
-      setPlanBoxes(await withPlanBox(projectId, plans))
-      if (remarks) setBoxRemarks(remarks)
-      setVocabItems(await vocabRead)
-    }
-    loadContent()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, wsLock.status])
+    if (!project?.id) return
+    let cancelled = false
+    fetchWorkspaceVocab(project.id).then(items => { if (!cancelled) setVocabItems(items) })
+    return () => { cancelled = true }
+  }, [project?.id])
 
   // ── Clear content when kicked — don't keep box data in client memory ──────
   useEffect(() => {
@@ -332,7 +300,6 @@ export default function WritingWorkspacePage() {
       trayOrderCacheRef.current.clear()
       editorRefsMap.current.clear()
       // Allow content to reload if lock is re-acquired later
-      contentLoadedRef.current = false
       aiJobBoxesRef.current = null
     }
   }, [wsLock.status])
@@ -345,7 +312,7 @@ export default function WritingWorkspacePage() {
   const mirrorBoxHtml = useCallback((updated: WritingBox) => {
     const edEl = editorRefsMap.current.get(updated.id)
     if (!edEl || !isObserverRef.current || aiBusyBoxesRef.current.has(updated.id)) return
-    edEl.innerHTML = updated.content_html
+    edEl.innerHTML = sanitizeEditorHtml(updated.content_html)
     reconstructChanges(edEl, updated.id, trackedChangesRef.current)
     // Re-anchor comments whose cm-hl spans may have been lost in the HTML update
     for (const c of commentsRef.current) {
@@ -360,46 +327,17 @@ export default function WritingWorkspacePage() {
     setPlanBoxes,
     setBoxRemarks,
     onBoxHtml: mirrorBoxHtml,
+    mirrorDocumentContent: isObserver,
+    hasPendingWriting: boxId => saves.hasPending('box', boxId),
     isBoxBusy: (boxId) => aiBusyBoxesRef.current.has(boxId),
     members,
   })
 
-  // ── Save box ──────────────────────────────────────────────────────────────
-  // RLS only accepts box writes from the member holding a fresh workspace
-  // lock (migration 021), and it rejects a write by matching zero rows, not
-  // by raising an error. The lock goes stale after 30s without a heartbeat,
-  // which can happen while the tab sits in the background (browsers
-  // throttle timers there). So a zero-row save renews the lock once and
-  // retries instead of silently dropping the edit.
-  const writeBox = useCallback(async (id: string, html: string) => {
-    setSaving(true)
-    // Any user-driven save (typing, accept/reject, comment add/delete, etc.)
-    // flips ai_review_dirty=true so the admin Replay button hides for this
-    // box. The AI worker resets it to false on a fresh AI run.
-    const write = () => supabase
-      .from('writing_boxes')
-      .update({ content_html: html, ai_review_dirty: true })
-      .eq('id', id)
-      .select('id')
-    let { data, error } = await write()
-    if (!error && data?.length === 0 && project?.id) {
-      await supabase.rpc('acquire_workspace_lock', { p_project_id: project.id })
-      ;({ data, error } = await write())
-    }
-    const saved = !error && (data?.length ?? 0) > 0
-    if (!saved) {
-      console.error('[workspace] box save rejected:', error?.message ?? 'workspace lock not held')
-    }
-    setSaving(false)
-    // The editor DOM may have reshuffled spans (new tracked change, reconstructed
-    // comment anchor, etc.) — tell the Comment Tray to recompute its ordering.
-    bumpTrayTick()
-    return saved
-  }, [supabase, bumpTrayTick, project?.id])
-  const saveBox = useCallback(
-    (id: string, html: string) => saves.trackSave({ kind: 'box', id, content: html }, writeBox(id, html)),
-    [writeBox, saves],
-  )
+  const documents = useDocumentSaves(supabase, project?.id ?? null, saves, bumpTrayTick)
+  const saveBox = useCallback((id: string, html: string) => {
+    setBoxes(current => current.map(box => box.id === id ? { ...box, content_html: html } : box))
+    return documents.save({ kind: 'box', id, content: html })
+  }, [documents.save])
 
   // ── AI feedback complete ──────────────────────────────────────────────────
   // Called by EditorBox after the /api/ai-feedback route has persisted new
@@ -415,6 +353,7 @@ export default function WritingWorkspacePage() {
     // AI sg-add/sg-del spans are picked back up into trackedChangesRef.
     const tcEdEl = editorRefsMap.current.get(boxId)
     if (tcEdEl) {
+      setBoxes(current => current.map(box => box.id === boxId ? { ...box, content_html: tcEdEl.innerHTML } : box))
       reconstructChanges(tcEdEl, boxId, trackedChangesRef.current)
     }
     // Drop local cached comments for this box; reload from DB
@@ -647,12 +586,8 @@ export default function WritingWorkspacePage() {
   const savePlanBox = useCallback(async (id: string, md: string) => {
     if (isObserverRef.current) return        // admin observer: no writes
     setPlanBoxes(prev => prev.map(b => b.id === id ? { ...b, content_md: md } : b))
-    const write = acknowledged(supabase.from('planning_boxes').update({ content_md: md }).eq('id', id).select('id').single()).then(saved => {
-      if (!saved) boxSaveFailed()
-      return !!saved
-    })
-    await saves.trackSave({ kind: 'plan', id, content: md }, Promise.resolve(write))
-  }, [supabase, saves, boxSaveFailed])
+    await documents.save({ kind: 'plan', id, content: md })
+  }, [documents.save])
 
   const updateMode = useCallback(async (id: string, m: 'editing' | 'suggesting') => {
     if (isObserverRef.current) return
@@ -1136,6 +1071,9 @@ export default function WritingWorkspacePage() {
   }, [tray.activeId, tray.activeIdType, traySelectedBoxId, lastActiveBoxId])
 
   if (loading) return <div className="h-screen flex items-center justify-center"><Loading /></div>
+  if (loadError) return <div role="alert" className="h-screen flex flex-col gap-4 items-center justify-center">
+    <p>{loadError}</p><button className="btn btn-primary" onClick={retryLoad}>Try again</button>
+  </div>
   if (workspaceDeleted) return <WorkspaceDeleted />
   if (accessDenied) return !user ? <SignInRequired /> : <AccessDenied />
   if (!project || !task) return null
@@ -1148,11 +1086,14 @@ export default function WritingWorkspacePage() {
       {/* ── LEFT PANE ─────────────────────────────────────────────────────── */}
       <div ref={leftPaneRef} className="ws-left-pane" style={{ width: isMobile ? '100%' : `${leftWidth}%`, minWidth: isMobile ? 0 : 280, display: isMobile && mobileTab !== 'write' ? 'none' : 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
+      {documents.failed && <div role="alert" className="p-3 text-center" style={{ background: 'var(--color-golden-yellow)' }}>
+        Some edits have not saved. Keep this workspace open. <button className="underline font-bold" onClick={documents.retry}>Retry saves</button>
+      </div>}
         <WorkspaceHeader
           members={members}
           onlineMembers={onlineMembers}
           isOwner={isOwner}
-          saving={saving}
+          saving={documents.saving}
           isSubscribed={isSubscribed}
           creditsBalance={creditsBalance}
           leftTab={leftTab}
@@ -1233,9 +1174,14 @@ export default function WritingWorkspacePage() {
               </div>
             </div>
           </div>
-        ) : wsLock.status === 'loading' ? (
+        ) : content.error ? (
+          <div role="alert" style={{ padding: 32, margin: 'auto', textAlign: 'center' }}>
+            <p>{content.error}</p>
+            <button className="btn btn-primary" onClick={content.retry}>Try again</button>
+          </div>
+        ) : wsLock.status === 'loading' || !content.ready ? (
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Loading />
+            {wsLock.error ? <p role="status">{wsLock.error}</p> : <Loading />}
           </div>
         ) : leftTab === 'plan' ? (
           <div className="ws-plan-pane" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'thin', scrollbarColor: 'var(--color-black) var(--color-off-white)' }}>
@@ -1380,7 +1326,6 @@ export default function WritingWorkspacePage() {
                 isSubscribed={isSubscribed}
                 isAdmin={!!profile?.is_admin}
                 taskType={task?.type ?? null}
-                aiHighThinking={aiHighThinking}
                 onAiHighThinkingChange={updateAiHighThinking}
                 aiIncludePrompt={aiIncludePrompt}
                 onAiIncludePromptChange={updateAiIncludePrompt}

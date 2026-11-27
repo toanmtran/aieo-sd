@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { createClient } from '@/lib/supabase/client'
@@ -42,7 +42,8 @@ const RANGES: { value: Range; label: string }[] = [
   { value: 'lifetime', label: 'Lifetime' },
 ]
 
-export default function AdminUserDetailPage({ params }: { params: { id: string } }) {
+export default function AdminUserDetailPage() {
+  const params = useParams<{ id: string }>()
   const { user: authUser, profile, loading: authLoading } = useAuth()
   const router = useRouter()
   const [range, setRange] = useState<Range>('30d')

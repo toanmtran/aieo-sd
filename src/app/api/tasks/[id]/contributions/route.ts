@@ -1,7 +1,7 @@
+import { readJsonObject } from '@/lib/http'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { rateLimit } from '@/lib/rate-limit'
-import { MAX_TASK_PROMPT_WORDS } from '@/lib/utils'
-import { countWords } from '@/lib/word-count'
+import { parseTaskInput } from '@/lib/tasks/input'
 import { NextResponse } from 'next/server'
 
 // ── Abuse-prevention constants ───────────────────────────────────────────────
@@ -13,9 +13,10 @@ const RATE_LIMIT_PER_HOUR           = 20  // max submissions across ALL tasks pe
 
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createServerSupabaseClient()
+  const params = await routeParams
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -46,9 +47,10 @@ export async function GET(
 
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = createServerSupabaseClient()
+  const params = await routeParams
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -81,8 +83,8 @@ export async function POST(
     return NextResponse.json({ error: 'You cannot submit a request to your own task' }, { status: 403 })
   }
 
-  // ── Database-enforced abuse prevention ─────────────────────────────────────
-  // These checks survive serverless restarts and multi-instance deployments.
+  // ── Database-backed abuse checks ─────────────────────────────────────
+  // These preflight counts survive restarts; they are not concurrency locks.
 
   // Layer 3: only 1 pending contribution per user per task
   const { count: pendingCount } = await supabase
@@ -135,35 +137,10 @@ export async function POST(
   }
 
   // ── Input validation ───────────────────────────────────────────────────────
-  const body = await request.json()
-  const { type, prompt, diagram_code, diagram_image_url, tags } = body
-  const promptText = typeof prompt === 'string' ? prompt.trim() : ''
-
-  if (!type || !['task1', 'task2'].includes(type)) {
-    return NextResponse.json({ error: 'Invalid task type' }, { status: 400 })
-  }
-
-  // Task type is permanently locked — contributors cannot change it either
-  if (type !== task.type) {
-    return NextResponse.json({ error: 'Task type cannot be changed' }, { status: 403 })
-  }
-  if (!promptText || promptText.length < 20) {
-    return NextResponse.json({ error: 'Prompt too short' }, { status: 400 })
-  }
-  if (countWords(promptText) > MAX_TASK_PROMPT_WORDS) {
-    return NextResponse.json({ error: `Prompt must be ${MAX_TASK_PROMPT_WORDS} words or fewer` }, { status: 400 })
-  }
-  if (promptText.length > 5000) {
-    return NextResponse.json({ error: 'Prompt too long' }, { status: 400 })
-  }
-  if (!Array.isArray(tags) || tags.length === 0) {
-    return NextResponse.json({ error: 'At least one tag is required' }, { status: 400 })
-  }
-
-  const cleanedTags = tags
-    .slice(0, 10)
-    .map((t: string) => String(t).trim().toLowerCase().replace(/\s+/g, ' '))
-    .filter((t: string) => t && t.split(' ').length <= 3)
+  const body = await readJsonObject(request)
+  const parsed = parseTaskInput(body)
+  if (parsed.error !== null) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  if (parsed.data.type !== task.type) return NextResponse.json({ error: 'Task type cannot be changed' }, { status: 403 })
 
   const { data, error } = await supabase
     .from('task_contributions')
@@ -171,11 +148,11 @@ export async function POST(
       task_id: params.id,
       contributor_id: user.id,
       status: 'pending',
-      type,
-      prompt: promptText,
-      diagram_code: diagram_code?.trim() || null,
-      diagram_image_url: diagram_image_url?.trim() || null,
-      tags_snapshot: cleanedTags,
+      type: parsed.data.type,
+      prompt: parsed.data.prompt,
+      diagram_code: parsed.data.diagram_code ?? null,
+      diagram_image_url: parsed.data.diagram_image_url ?? null,
+      tags_snapshot: parsed.data.tags_snapshot,
     })
     .select()
     .single()

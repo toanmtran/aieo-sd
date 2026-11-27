@@ -13,12 +13,12 @@ services:
     branch: main
     # Only the owner deploys reviewed code with access to production secrets.
     autoDeploy: false
-    buildCommand: npm install --legacy-peer-deps --include=dev && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: 20.18.0
+        value: 22.23.5
       # Keep build dependencies installed; Render sets NODE_ENV itself.
       - key: AI_ROUND_BUDGET_MS
         value: "600000"

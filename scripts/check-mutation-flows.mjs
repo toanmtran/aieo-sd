@@ -155,7 +155,7 @@ export async function checkMutationFlows(db, check) {
       (select count(*) from writing_boxes)::int boxes,
       (select count(*) from credit_transactions)::int charges`))
     const before = await snapshot()
-    for (const name of ['070_workspace_creation.sql', '071_ai_completion.sql', '072_workspace_mutations.sql']) {
+    for (const name of ['070_workspace_creation.sql', '071_ai_completion.sql', '072_workspace_mutations.sql', '073_save_and_release_workspace.sql', '074_task_revisions.sql', '075_feedback_draft_guard.sql']) {
       await db.exec(readFileSync(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8'))
     }
     assert.deepEqual(await snapshot(), before)

@@ -74,13 +74,15 @@ sequenceDiagram
     Page->>DB: Save pending edits and release on leave
 ```
 
-- [`use-workspace-project`](../src/lib/workspace/use-workspace-project.ts) owns the project-loading concern.
+- [`use-workspace-project`](../src/lib/workspace/use-workspace-project.ts) owns project loading and distinguishes access denial from a connection failure. [`use-workspace-content`](../src/lib/workspace/use-workspace-content.ts) loads required document data together, ignores cancelled reads and exposes retry; a failed read never seeds an empty replacement document.
 - [`lock.ts`](../src/lib/workspace/lock.ts) manages acquisition, heartbeat, takeover and release. [`open_workspace`](../supabase/migrations/066_open_workspace.sql) keeps initial content reads under the acquired lock.
 - The page retains editing state, DOM refs and ordering-sensitive effects. [`WorkspaceHeader`](../src/components/workspace/WorkspaceHeader.tsx) receives values and callbacks; it performs no fetching or lock acquisition.
 - [`comment-tray.ts`](../src/lib/workspace/comment-tray.ts) selects the active box and projects comments/changes into document order. Its small DOM adapter collects span order; the projection handles duplicates, orphaned highlights and cached order when the editor is unmounted on the Plan tab.
 - [`use-workspace-sync`](../src/lib/workspace/use-workspace-sync.ts) handles external changes. [`save-on-leave`](../src/lib/workspace/save-on-leave.ts) and the release endpoint coordinate pending saves with leaving.
 
-Lock and autosave timing are deliberately left in their existing owner during this refactor. Moving those effects solely to shorten a file would increase regression risk without establishing a better contract.
+[`save-queue.ts`](../src/lib/workspace/save-queue.ts) orders writes to the same document while allowing different boxes to save concurrently. [`use-document-saves`](../src/lib/workspace/use-document-saves.ts) owns acknowledged persistence and retry status. The page keeps the current draft in memory; delayed Realtime echoes cannot replace it. A failed save remains pending, is visible to the user, and triggers the browser's leave warning. Beacons remain best effort: closing a disconnected browser cannot guarantee delivery.
+
+The lock hook owns one cancellable lifecycle. It prevents overlapping acquire polls, ignores late responses after navigation, and waits for an outstanding acquire and pending saves before releasing. Renewal reports lost ownership. Locks are per user, not per browser tab; opening the same workspace in several tabs as the same user is not simultaneous editing support.
 
 ## A chat turn
 
@@ -107,6 +109,23 @@ sequenceDiagram
 The route owns the HTTP and access boundary. `PreparedChatTurn` describes the data that passed that boundary. `createChatTurnStream` owns the subsequent lifecycle and receives the existing database client, so tests can substitute storage and provider behavior without production calls.
 
 The stream keeps the existing behavior: unusable replies do not charge credits; partial replies retain their status; failed summaries do not advance the summary marker; browser disconnection stops delivery while server-side completion/accounting continues. The database commits the reply, summary marker and charge together. A stable reply ID prevents a retry from charging twice; completion is sent only after confirmation. If confirmation remains unavailable, the UI asks the user to reload instead of claiming success or promising a zero charge. The external provider call remains outside the database transaction.
+
+## Commands and transaction boundaries
+
+| Command | Responsibility | Failure behavior |
+| --- | --- | --- |
+| `save_task_revision` (074) | Current task, tag links, snapshot, next version and suggestion review status | Task row lock serializes revisions; a failed history/tag write rolls the whole revision back. |
+| `save_and_release_workspace` (073) | Verify membership/lock ownership, persist final writes, then release | Any rejected write rolls back every write and retains ownership. |
+| `ensure_workspace_plan` (073) | Initialize a missing plan under the project lock | Retrying cannot seed a second initial plan. |
+| `start_feedback_job` (075) | Verify current editor, serialize job admission, capture the saved draft and count usage | Reject duplicate active reviews or callers without the editing lock. Server-only execution. |
+| `settle_feedback_job` (071, extended by 075) | Review content/comments/remarks and credit settlement | Never overwrite a changed draft or apply a review after membership is removed; conflicting reviews are not charged. |
+| `complete_chat_turn` (071) | Assistant reply, summary and credits | Atomic commit; retry with the same reply ID cannot double charge. |
+
+Task creation, editing and suggestions use [`tasks/input.ts`](../src/lib/tasks/input.ts) for one input contract. Routes translate HTTP and authorization; [`tasks/revisions.ts`](../src/lib/tasks/revisions.ts) names the database command. Workspace question updates derive their snapshot from an authorized task version on the server rather than trusting a client-supplied snapshot.
+
+The feedback viewer is distinct from the feedback worker. Leaving the Write tab or page detaches subscriptions and animations without cancelling the server job; the explicit Stop action cancels it. A finished review uses the saved source draft as an optimistic concurrency check. A pending job whose process dies before starting is included in stale-job recovery.
+
+Stored editor HTML and Markdown pass through maintained DOMPurify sanitization at rendering boundaries, including server rendering. Tracked-edit metadata survives sanitization. User-authored chart code remains in its separate iframe sandbox without `allow-same-origin`.
 
 ## Loading and caching
 
@@ -142,3 +161,11 @@ Run `npm run check`, `npm run db:verify`, and `npm run build`. The offline suite
 For a development-browser smoke test, open a workspace, switch Write/Plan, select and edit a comment, accept/reject a tracked edit, change active boxes, check header controls, then send a chat turn with a configured development provider. Reopen the workspace to confirm saved content. Do not use production credentials in a teammate's development checkout.
 
 The [course mapping](design/course-mapping.md) ties these implementation examples to the supplied lectures. Explain the requirements, trace a successful flow and a failure flow, then show the checks that protect the behavior. Keep remaining limitations visible rather than claiming that file extraction alone makes the whole application fully layered.
+
+## Reproducible validation
+
+`.nvmrc` and `render.yaml` select Node 22.23.5. `package-lock.json` fixes the dependency graph; installs use `npm ci`. Next.js 15 uses asynchronous request cookies and route parameters. The scoped PostCSS overrides pin patched compatible dependencies; keep the audit and production build checks when updating them.
+
+[GitHub Actions](../.github/workflows/check.yml) runs dependency audit, TypeScript, architectural boundary checks, offline regression suites, a fresh PostgreSQL replay with real roles, and a production build. It uses placeholder public configuration and no production secrets. The behavioral suites cover autosave ordering, stale lifecycle responses, failed reads, HTML sanitization, streamed-chat truncation and viewer detachment as well as existing cache, billing and provider logic. Database tests inject late failures to verify rollback, not merely successful CRUD.
+
+These checks do not replace a signed-in browser rehearsal or a production deployment check. They do not prove cold-start latency, external-provider availability or every possible concurrent browser interaction.
