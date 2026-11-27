@@ -6,12 +6,13 @@ The application runs as one Next.js service with Supabase Auth, Postgres and Rea
 
 ## Start here
 
-- [Setup guide](SETUP.md): local configuration, a fresh development database and deployment.
+- [Update the existing production app](SETUP.md#update-the-existing-production-app): deploy to the current Render service using the existing Supabase and Google OAuth setup.
+- [Fresh installation](SETUP.md#fresh-installation-only) and [local development](SETUP.md#local-development): create a separate environment for a teammate or a new installation.
 - [Architecture guide](docs/architecture.md): module responsibilities, runtime diagrams, important flows and design decisions.
 - [Course mapping and presentation walkthrough](docs/design/course-mapping.md): explain the design using concrete code and course concepts.
 - [Detailed file and database inventory](structure.txt): find the relevant implementation.
 
-Use your own development Supabase project and `.env.local`. Production credentials and private AI prompts are not distributed with this repository. The public chart-creation prompt remains available under `public/prompts/`.
+Teammates setting up local development use their own development Supabase project and `.env.local`. Updating the existing production app does not require a new project or OAuth configuration. Production credentials and private AI prompts are not distributed with this repository. The public chart-creation prompt remains available under `public/prompts/`.
 
 ## Check a change
 
