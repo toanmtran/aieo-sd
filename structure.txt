@@ -217,9 +217,11 @@ aieo/
     ├── lib/                         # Data access and logic, no JSX
     │   ├── supabase/                # Browser, server and middleware clients
     │   ├── ai-feedback/             # AI review, server side:
-    │   │                            #   worker.ts (dispatch + rounds), review-input.ts
-    │   │                            #   (envelopes + refusal tokens),
-    │   │                            #   providers.ts (Venice / OpenRouter calls),
+    │   │                            #   worker.ts (job and pass selection),
+    │   │                            #   review-input.ts (envelopes + refusal tokens),
+    │   │                            #   review-round.ts (attempts, retries and outcomes),
+    │   │                            #   providers.ts (Venice / OpenRouter adapters),
+    │   │                            #   provider-stream.ts (shared stream reader),
     │   │                            #   job-store.ts (job row + charging), call-log.ts
     │   │                            #   (per-call telemetry), credits.ts (pricing),
     │   │                            #   db.ts (service-role client), parser.ts
@@ -280,7 +282,7 @@ FINAL REVIEW MODULES
 ────────────────────
   src/lib/tasks/input.ts                  Shared task/suggestion validation
   src/lib/tasks/revisions.ts              Transactional task command adapter
-  src/lib/workspace/save-queue.ts         Ordered per-document autosaves
+  src/lib/workspace/save-queue.ts         Save commands and per-document queues
   src/lib/workspace/use-document-saves.ts Acknowledged document writes/retry
   src/lib/workspace/use-workspace-content.ts Cancellable content loading
   src/lib/workspace/editor-html.ts        Safe editor rendering boundary

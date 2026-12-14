@@ -1,19 +1,6 @@
-/**
- * Client-side helper for waiting on an `ai_feedback_jobs` row to reach a
- * terminal status (`done`, `error`, or `aborted`).
- *
- * Why both Realtime AND polling?
- *   - Realtime is fast (~ms latency) and the primary signal.
- *   - But Realtime can miss updates: subscription ramps up after we POST,
- *     so the UPDATE event might fire before we've subscribed; or the
- *     channel disconnects mid-stream. A periodic SELECT poll covers both
- *     gaps without making the happy path slower.
- *
- * The promise resolves with the terminal row state. The supplied
- * `onCleanup` is called once with a function that tears down both the
- * subscription and the polling timer — call it from the consumer's
- * `finally` block to guarantee no leaks if the consumer aborts mid-wait.
- */
+// Listen for live changes and read the job periodically to recover any
+// updates missed during subscription setup or a dropped connection.
+// Detaching closes this view. Only the Stop action cancels a review.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -25,20 +12,28 @@ export interface AiJobResult {
   credits_remaining?: number | null
 }
 
-// Mid-stream progress signal sent to the optional onProgress callback
-// each time the AI worker writes a new phase/attempt to the job row.
-// Phase strings come straight from src/lib/ai-feedback/worker.ts
-// (see ProgressPhase). attempt is the round-2 attempt counter — 0 before
-// the second pass, 1 on its first attempt, ≥2 after a retry.
+// Attempt numbers restart at one for each pass.
 export interface AiJobProgress {
   phase: string | null
   attempt: number
 }
 
-/** Statuses that mean "stop waiting and resolve". */
-const TERMINAL = new Set(['done', 'error', 'aborted'])
+type TerminalStatus = Exclude<AiJobResult['status'], 'detached'>
+type JobRow = {
+  status: 'pending' | 'running' | TerminalStatus
+  progress_phase: string | null
+  progress_attempt: number | null
+  result_html: string | null
+  error_message: string | null
+  credits_used: number | null
+  credits_remaining: number | null
+}
 
-/** How often to fall back to a SELECT poll if Realtime hasn't fired. */
+function isTerminal(status: string): status is TerminalStatus {
+  return status === 'done' || status === 'error' || status === 'aborted'
+}
+
+// Poll even while subscribed so missed updates can be recovered.
 const POLL_INTERVAL_MS = 5_000
 
 /** How often to ask the server "did the AI worker die?" (via
@@ -70,6 +65,7 @@ export function waitForAiJob(
     // the same row, and we don't want the consumer to re-render twice
     // for an unchanged phase. Compare phase + attempt as a single key.
     let lastProgressKey: string | null = null
+    let revision = 0
 
     const cleanup = () => {
       if (firstPoll) { clearTimeout(firstPoll); firstPoll = null }
@@ -89,22 +85,21 @@ export function waitForAiJob(
       resolve(result)
     }
 
-    const adoptProgress = (row: any) => {
+    const adoptProgress = (row: JobRow) => {
       if (done || !onProgress) return
-      const phase = (row?.progress_phase ?? null) as string | null
-      const attempt = Number(row?.progress_attempt ?? 0) || 0
+      const phase = row.progress_phase ?? null
+      const attempt = Number(row.progress_attempt ?? 0) || 0
       const key = `${phase ?? '∅'}|${attempt}`
       if (key === lastProgressKey) return
       lastProgressKey = key
       try { onProgress({ phase, attempt }) } catch { /* swallow */ }
     }
 
-    const tryAdoptRow = (row: any): boolean => {
-      if (done || !row) return false
-      // Always feed progress fields to the consumer even if the row hasn't
-      // hit a terminal state yet — that's the whole point of the channel.
+    const tryAdoptRow = (row: JobRow) => {
+      if (done || !row) return
+      revision++
       adoptProgress(row)
-      if (!TERMINAL.has(row.status)) return false
+      if (!isTerminal(row.status)) return
       finish({
         status: row.status,
         html: row.result_html ?? null,
@@ -112,22 +107,21 @@ export function waitForAiJob(
         credits_used: typeof row.credits_used === 'number' ? row.credits_used : null,
         credits_remaining: typeof row.credits_remaining === 'number' ? row.credits_remaining : null,
       })
-      return true
     }
 
     // ── Realtime: primary signal ─────────────────────────────────────
     channel = supabase
       .channel(`ai-feedback-job-${jobId}`)
-      .on(
-        'postgres_changes' as any,
+      .on<JobRow>(
+        'postgres_changes',
         {
           event: 'UPDATE',
           schema: 'public',
           table: 'ai_feedback_jobs',
           filter: `id=eq.${jobId}`,
         },
-        (payload: any) => {
-          tryAdoptRow(payload?.new)
+        payload => {
+          tryAdoptRow(payload.new)
         },
       )
       .subscribe()
@@ -135,13 +129,21 @@ export function waitForAiJob(
     // ── Polling: fallback for missed Realtime events ─────────────────
     const pollOnce = async () => {
       if (done) return
-      const { data } = await supabase
-        .from('ai_feedback_jobs')
-        .select('status, result_html, error_message, progress_phase, progress_attempt, credits_used, credits_remaining')
-        .eq('id', jobId)
-        .maybeSingle()
-      if (!data) return // job row not visible yet — shouldn't happen
-      tryAdoptRow(data)
+      const atStart = revision
+      try {
+        const { data } = await supabase
+          .from('ai_feedback_jobs')
+          .select('status, result_html, error_message, progress_phase, progress_attempt, credits_used, credits_remaining')
+          .eq('id', jobId)
+          .maybeSingle()
+        if (!data || done) return
+        // A live update or another poll may have reached us during this read.
+        // A terminal result is final even if we missed its live event.
+        if (atStart !== revision && !isTerminal(data.status)) return
+        tryAdoptRow(data)
+      } catch {
+        // A transient connection failure leaves the subscription and next poll active.
+      }
     }
 
     // First poll runs once after a short delay (covers the race where
@@ -171,13 +173,6 @@ export function waitForAiJob(
       stuckTimer = setInterval(stuckPoll, STUCK_POLL_INTERVAL_MS)
     }, STUCK_POLL_DELAY_MS)
 
-    // No client-side hard cap: the worker's TOTAL_JOB_BUDGET_MS plus
-    // /api/ai-feedback/check-stuck are the source of truth for when a
-    // job is finished or dead. Letting the browser wait avoids the
-    // "client says timeout, server still running" mismatch.
-
-    // Hand the cleanup function back so the caller can tear us down on
-    // their own abort path.
     onCleanup(() => finish({ status: 'detached' }))
   })
 }

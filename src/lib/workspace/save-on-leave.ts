@@ -12,12 +12,6 @@
  * the beacon that releases its lock (see workspace/lock.ts), and the server
  * applies them before releasing. Until saves are confirmed, the browser's
  * own "Leave site?" prompt gives the user a chance to stay and retry.
- *
- * Usage from a React component:
- *   const saves = useSaveOnLeave()
- *   useEffect(() => saves.registerFlush(flush), [])          // returns the unregister fn
- *   const save = (id, html) => saves.trackSave({ kind: 'box', id, content: html }, () => writeToDb(id, html))
- *   await saves.savesSettled()                                // e.g. before releasing a lock
  */
 
 import { useCallback, useEffect, useMemo, useRef } from 'react'

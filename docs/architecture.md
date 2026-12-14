@@ -80,7 +80,9 @@ sequenceDiagram
 - [`comment-tray.ts`](../src/lib/workspace/comment-tray.ts) selects the active box and projects comments/changes into document order. Its small DOM adapter collects span order; the projection handles duplicates, orphaned highlights and cached order when the editor is unmounted on the Plan tab.
 - [`use-workspace-sync`](../src/lib/workspace/use-workspace-sync.ts) handles external changes. [`save-on-leave`](../src/lib/workspace/save-on-leave.ts) and the release endpoint coordinate pending saves with leaving.
 
-[`save-queue.ts`](../src/lib/workspace/save-queue.ts) orders writes to the same document while allowing different boxes to save concurrently. [`use-document-saves`](../src/lib/workspace/use-document-saves.ts) owns acknowledged persistence and retry status. The page keeps the current draft in memory; delayed Realtime echoes cannot replace it. A failed save remains pending, is visible to the user, and triggers the browser's leave warning. Beacons remain best effort: closing a disconnected browser cannot guarantee delivery.
+The [document save hook](../src/lib/workspace/use-document-saves.ts) creates a [SaveCommand](../src/lib/workspace/save-queue.ts) for each edit it submits. The command pairs a snapshot of the document with the function that will write it. The queue calls `execute()` after the previous save for that document finishes. Other boxes can save concurrently. Only a successful response to the latest command clears the pending edit. The [queue tests](../scripts/test-save-queue.mjs) cover delayed writes and reuse of a draft object.
+
+The page keeps the current draft in memory so delayed Realtime updates cannot replace it. After a failed save, the editor offers a retry and warns before the user leaves. The exit beacon carries only the latest pending document data. A disconnected browser can still lose an edit on exit.
 
 The lock hook owns one cancellable lifecycle. It prevents overlapping acquire polls, ignores late responses after navigation, and waits for an outstanding acquire and pending saves before releasing. Renewal reports lost ownership. Locks are per user, not per browser tab; opening the same workspace in several tabs as the same user is not simultaneous editing support.
 
@@ -123,7 +125,15 @@ The stream keeps the existing behavior: unusable replies do not charge credits; 
 
 Task creation, editing and suggestions use [`tasks/input.ts`](../src/lib/tasks/input.ts) for one input contract. Routes translate HTTP and authorization; [`tasks/revisions.ts`](../src/lib/tasks/revisions.ts) names the database command. Workspace question updates derive their snapshot from an authorized task version on the server rather than trusting a client-supplied snapshot.
 
-The feedback viewer is distinct from the feedback worker. Leaving the Write tab or page detaches subscriptions and animations without cancelling the server job; the explicit Stop action cancels it. A finished review uses the saved source draft as an optimistic concurrency check. A pending job whose process dies before starting is included in stale-job recovery.
+## Feedback passes and progress
+
+The [worker](../src/lib/ai-feedback/worker.ts) selects the passes for a review and sends the final result to the database. [Each pass](../src/lib/ai-feedback/review-round.ts) tries a finite list of [provider adapters](../src/lib/ai-feedback/providers.ts). The list determines the provider order. The pass handles retries, time limits, refusals and call records. A retry repeats the same input. A later pass receives the previous pass's successful output.
+
+Each adapter translates a review request into provider options and converts the reply into a common result. Both providers currently use the [same stream reader](../src/lib/ai-feedback/provider-stream.ts). A provider with a different protocol would need its own reader. The [worker tests](../scripts/test-feedback-worker.mjs) simulate both providers, including interrupted responses and split UTF-8 characters.
+
+The [browser observer](../src/lib/ai-feedback/wait-for-job.ts) subscribes to changes for one job and periodically reads the row. If another update arrives during a read, the observer ignores intermediate progress from that read. A final result still ends the wait. The [observer tests](../scripts/test-feedback-observer.mjs) control the order of delivery.
+
+Leaving the Write tab detaches the observer. The Stop action asks the server to cancel the job. At completion the database compares the current draft with the one submitted for review. Stale-job recovery covers pending jobs whose process died before starting.
 
 Stored editor HTML and Markdown pass through maintained DOMPurify sanitization at rendering boundaries, including server rendering. Tracked-edit metadata survives sanitization. User-authored chart code remains in its separate iframe sandbox without `allow-same-origin`.
 

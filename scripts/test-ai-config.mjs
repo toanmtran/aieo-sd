@@ -91,9 +91,9 @@ assert.equal(chat.chatTokensToCredits(1, 0, 0), 1)
 
 const fallback = runtime({ ...fixture, VENICE_MODEL: '' })
 assert.equal(fallback.load('src/lib/ai-config.ts').isFeedbackConfigured('venice'), true)
-assert.equal(fallback.load('src/lib/ai-feedback/providers.ts').pickAiProviderAttempt('venice').provider, 'openrouter')
+assert.equal(fallback.load('src/lib/ai-feedback/providers.ts').feedbackAttempts('venice')[0].provider, 'openrouter')
 const noModels = runtime({ ...fixture, VENICE_MODEL: '', OPENROUTER_MODEL: '' })
 assert.equal(noModels.load('src/lib/ai-config.ts').isFeedbackConfigured('venice'), false)
-assert.throws(() => noModels.load('src/lib/ai-feedback/providers.ts').pickAiProviderAttempt('venice'), /not configured/)
+assert.throws(() => noModels.load('src/lib/ai-feedback/providers.ts').feedbackAttempts('venice'), /not configured/)
 
 console.log('AI configuration, request guards, fallback selection, and billing checks passed (offline).')
