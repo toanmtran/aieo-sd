@@ -1,0 +1,29 @@
+\begin{swimlane}{Task browser/6.3,Aieo/8.8}{S1\quad Browse and search tasks}{A visitor or a signed-in learner has opened the public catalogue.}{The reader opens a question or continues browsing.}
+\node[start] (zero) at (3.15,-0.30) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.98) {Choose type and tags};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.75) {Find visible questions};
+\node[decision] (gate) at (10.7,-3.86) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.86) {Broaden the filters};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.97) {Show task cards};
+\node[act,text width=4.25cm,minimum height=7mm] (input) at (3.15,-5.74) {Open a question};
+\node[act,text width=4.25cm,minimum height=7mm] (process) at (10.7,-6.51) {Read the task again};
+\node[decision] (outcome) at (10.7,-7.62) {};
+\node[act,text width=4.25cm,minimum height=7mm] (alternative) at (3.15,-7.62) {Return to results};
+\node[act,text width=4.25cm,minimum height=7mm] (result) at (10.7,-9.06) {Display question and chart};
+\node[end] (final) at (10.7,-10.05) {};
+\node[decision,minimum size=4.1mm] (retryTop) at (3.15,-1.00) {};
+\draw[flow] (zero)--(retryTop);\draw[flow] (retryTop)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[no matches]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[matches]}(proceed.north);
+\draw[flow] (proceed.west) -| (input.north);
+\draw[flow] (input.east) -| (process.north);
+\draw[flow] (process)--(outcome);
+\draw[flow] (outcome.west)--node[guard,above=1pt]{[unavailable]}(alternative.east);
+\draw[flow] (outcome.south)--node[guard,right=2pt]{[visible]}(result.north);
+\draw[flow] (result)--(final);
+\draw[flow] (fail.west) -- (.42,-3.86) |- (retryTop.west);
+\node[end] (stop2) at (3.15,-8.61) {};
+\draw[flow] (alternative)--(stop2);
+\end{swimlane}

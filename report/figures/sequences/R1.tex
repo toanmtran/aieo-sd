@@ -1,0 +1,83 @@
+\begin{tikzpicture}[sd]
+% sd R1 Review a shared draft  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-16.530);
+\draw[sdframe,fill=white] (0,0) -- (3.657,0) -- (3.657,-0.26) -- (3.497,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace R1\enspace Review a shared draft};
+\sdActorIcon{1.358}{-0.980}
+\node[sdname] at (1.358,-1.380) {Workspace\\contributor};
+\sdBoundaryIcon{4.248}{-0.980}
+\node[sdname] at (4.248,-1.380) {{\underline{:Writing}}\\{\underline{Editor}}};
+\sdBoundaryIcon{7.206}{-0.980}
+\node[sdname] at (7.206,-1.380) {{\underline{:Comment}}\\{\underline{Tray}}};
+\sdControlIcon{9.741}{-0.980}
+\node[sdname] at (9.741,-1.380) {{\underline{:Annotation}}\\{\underline{Control}}};
+\sdEntityIcon{12.611}{-8.940}
+\node[sdname] at (12.611,-9.340) {{\underline{:Comment}}};
+\sdControlIcon{15.006}{-0.980}
+\node[sdname] at (15.006,-1.380) {{\underline{:DocumentSave}}\\{\underline{Control}}};
+\draw[sdlife] (1.358,-2.040) -- (1.358,-16.410);
+\draw[sdlife] (4.248,-2.040) -- (4.248,-16.410);
+\draw[sdlife] (7.206,-2.040) -- (7.206,-16.410);
+\draw[sdlife] (9.741,-2.040) -- (9.741,-16.410);
+\draw[sdlife] (12.611,-9.710) -- (12.611,-16.410);
+\draw[sdlife] (15.006,-2.040) -- (15.006,-16.410);
+\draw[sdframe] (1.018,-11.160) rectangle (7.646,-13.930);
+\draw[sdsep] (1.018,-12.170) -- (7.646,-12.170);
+\draw[sdframe] (0.798,-6.290) rectangle (15.446,-16.050);
+\draw[sdsep] (0.798,-14.170) -- (15.446,-14.170);
+\draw[sdbar] (4.158,-3.480) rectangle (4.338,-3.930);
+\draw[sdbar] (4.258,-4.940) rectangle (4.438,-5.240);
+\draw[sdbar] (7.116,-5.730) rectangle (7.296,-6.030);
+\draw[sdbar] (4.158,-4.420) rectangle (4.338,-6.130);
+\draw[sdbar] (14.916,-10.220) rectangle (15.096,-10.670);
+\draw[sdbar] (9.651,-7.980) rectangle (9.831,-10.980);
+\draw[sdbar] (4.158,-12.980) rectangle (4.338,-13.280);
+\draw[sdbar] (7.116,-7.160) rectangle (7.296,-14.050);
+\draw[sdbar] (4.158,-15.490) rectangle (4.338,-15.790);
+\draw[sdbar] (7.116,-14.980) rectangle (7.296,-15.890);
+\draw[sdbar] (1.268,-2.360) rectangle (1.448,-16.180);
+\draw[sdframe,fill=white] (0.938,-2.280) rectangle (15.426,-2.950);
+\draw[sdframe,fill=white] (0.938,-2.280) -- (1.458,-2.280) -- (1.458,-2.480) -- (1.338,-2.600) -- (0.938,-2.600) -- cycle;
+\node[sdop] at (1.168,-2.440) {ref};
+\node[sdtext] at (8.432,-2.665) {Open a workspace (S4b): the contributor holds the lease};
+\draw[sdframe,fill=white] (1.018,-11.160) -- (1.675,-11.160) -- (1.675,-11.360) -- (1.555,-11.480) -- (1.018,-11.480) -- cycle;
+\node[sdop,anchor=west] at (1.108,-11.320) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.795,-11.195) {[saved]};
+\node[sdguard,anchor=north west,align=left] at (1.795,-12.235) {[comment not saved]};
+\draw[sdframe,fill=white] (0.798,-6.290) -- (1.455,-6.290) -- (1.455,-6.490) -- (1.335,-6.610) -- (0.798,-6.610) -- cycle;
+\node[sdop,anchor=west] at (0.888,-6.450) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.575,-6.325) {[contributor writes and saves the comment]};
+\node[sdguard,anchor=north west,align=left] at (1.575,-14.235) {[contributor cancels]};
+\draw[sdsync] (1.448,-3.480) -- (4.158,-3.480);
+\draw[sdreply] (4.158,-3.930) -- (1.448,-3.930);
+\draw[sdsync] (1.448,-4.420) -- (4.158,-4.420);
+\draw[sdsync] (4.338,-4.670) -- (4.858,-4.670) -- (4.858,-4.940) -- (4.438,-4.940);
+\draw[sdasync] (4.338,-5.730) -- (7.116,-5.730);
+\draw[sdsync] (1.448,-7.160) -- (7.116,-7.160);
+\draw[sdsync] (7.296,-7.980) -- (9.651,-7.980);
+\draw[sdcreate] (9.831,-8.940) -- (12.301,-8.940);
+\draw[sdsync] (9.831,-10.220) -- (14.916,-10.220);
+\draw[sdreply] (14.916,-10.670) -- (9.831,-10.670);
+\draw[sdreply] (9.651,-10.980) -- (7.296,-10.980);
+\draw[sdasync] (7.116,-12.030) -- (1.448,-12.030);
+\draw[sdasync] (7.116,-12.980) -- (4.338,-12.980);
+\draw[sdasync] (7.116,-13.750) -- (1.448,-13.750);
+\draw[sdsync] (1.448,-14.980) -- (7.116,-14.980);
+\draw[sdasync] (7.116,-15.490) -- (4.338,-15.490);
+\node[sdmsg,anchor=south] at (2.803,-3.445) {selectPassage(range)};
+\node[sdmsg,anchor=south] at (2.803,-3.895) {Comment option};
+\node[sdmsg,anchor=south] at (2.803,-4.385) {addComment()};
+\node[sdmsg,anchor=west] at (4.938,-4.805) {markPassage(box, quote)};
+\node[sdmsg,anchor=south] at (5.727,-5.695) {openComposer(quote)};
+\node[sdmsg,anchor=south] at (4.282,-7.125) {saveComment(text)};
+\node[sdmsg,anchor=south] at (8.473,-7.945) {addComment(box,\\passage, text)};
+\node[sdmsg,anchor=south] at (11.066,-8.905) {«create»(author,\\box, quote, text)};
+\node[sdmsg,anchor=south] at (12.373,-10.185) {saveInOrder(document, content)};
+\node[sdmsg,anchor=south] at (12.373,-10.635) {saved or failed};
+\node[sdmsg,anchor=south] at (8.473,-10.945) {comment or failure};
+\node[sdmsg,anchor=south] at (4.282,-11.995) {showComment(author, passage)};
+\node[sdmsg,anchor=south] at (5.727,-12.945) {removeMark(passage)};
+\node[sdmsg,anchor=south] at (4.282,-13.715) {showError()};
+\node[sdmsg,anchor=south] at (4.282,-14.945) {cancel()};
+\node[sdmsg,anchor=south] at (5.727,-15.455) {removeMark(passage)};
+\end{tikzpicture}

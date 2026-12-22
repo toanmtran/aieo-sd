@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g0) at (0.0,0.0){\textbf{V14} DashboardPage\\[2pt]\textbf{V13} ContributorModal};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g0.north west) {Personal navigation};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g1) at (8.35,0.0){\textbf{V01} AuthProvider};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g1.north west) {Identity and session};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g2) at (0.0,-4.52){\textbf{V02} CreateTaskPage\\[2pt]\textbf{V03} TaskPage};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g2.north west) {Authoring};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g3) at (8.35,-4.52){\textbf{V04} TaskPreview};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g3.north west) {Question preview};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g4) at (0.0,-9.04){\textbf{V05} WorkspaceHeader\\[2pt]\textbf{V06} WorkspaceTimer\\[2pt]\textbf{V07} EditorBox\\[2pt]\textbf{V08} PlanBox};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g4.north west) {Writing editor};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g5) at (8.35,-9.04){\textbf{V09} CommentTrayPanel\\[2pt]\textbf{V10} AiFeedbackDialog\\[2pt]\textbf{V11} ChatPanel\\[2pt]\textbf{V12} VocabModal};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g5.north west) {Feedback and study};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g6) at (0.0,-13.559999999999999){\textbf{V15} AdminStatsPage};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g6.north west) {Usage reports};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g7) at (8.35,-13.559999999999999){\textbf{V16} AdminAnnouncementsPage};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g7.north west) {Publishing};
+\draw[dep] (g0)--(g1);
+\draw[dep] (g2)--(g3);
+\draw[dep] (g4)--(g5);
+\end{tikzpicture}

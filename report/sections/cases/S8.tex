@@ -1,0 +1,45 @@
+\phantomsection\label{uc:S8}\pdfbookmark[3]{S8 Request AI feedback}{uc-S8}
+{\sffamily\large\bfseries S8\enspace Request AI feedback\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S8} & \textbf{Request AI feedback}\\\midrule[0.25pt]
+\thead{Actors} & Learner, AI provider\\\midrule[0.25pt]
+\thead{Usage} & Ask for suggested edits, comments on specific passages and an overall assessment.\\\midrule[0.25pt]
+\thead{Activation event} & The editor chooses AI Feedback for one response.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner holds the workspace editing lease, has an active subscription and has written a response.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Select a writing box and confirm the review options.\\\midrule[0.25pt]
+2 & System & Save the current draft. Send the request with the option to include or omit the question.\\\midrule[0.25pt]
+3 & System & Check the length, credits and request limits. Create a pending job with a copy of the saved draft.\\\midrule[0.25pt]
+4 & System & Return the job ID and show progress. For the first pass, send the saved draft and, if selected and available, the question. Each later pass uses the previous pass's review as input (two passes for Task~1, three for Task~2).\\\midrule[0.25pt]
+5 & AI provider & Return a review and usage information for each completed pass; the last pass yields the suggested edits, comments and assessment.\\\midrule[0.25pt]
+6 & System & Check that the job is still active, the requester is still a member and the saved draft matches the submitted version.\\\midrule[0.25pt]
+7 & System & Save the reviewed text, replace all comments on the box, including those of other members, and its overall remark with the new ones, and record the charge, in one transaction.\\\midrule[0.25pt]
+8 & Learner & Inspect the proposed edits and comments (S9).\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If a save fails, keep the draft in the browser. Retry the save before requesting feedback.\\\midrule[0.25pt]
+3a & Decline the request if the box already has an active review or the account lacks a valid subscription, credits or remaining requests.\\\midrule[0.25pt]
+4a & A pass may need several attempts, each one provider call: up to two with the chosen provider; for a Venice request, the worker may then try OpenRouter up to twice if it is configured. A retry needs at least 60\,s left in the job budget. A usable reply ends the pass. If every attempt fails, or the provider refuses, report that the review failed.\\\midrule[0.25pt]
+6a & If the job was already stopped, keep its status and the draft (S16). If the saved draft differs from the copy or the requester lost access, discard the review. If Aieo cannot read the reply, report that the review failed.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} Aieo displays the review in the submitted writing box. If the saved text has changed, Aieo keeps the newer version and makes no charge for the review.\par}
+
+\smallskip{\sffamily\footnotesize FR7\hfill Activity on p.~\hyperref[act:S8]{\pageref*{act:S8}}\qquad Sequence on p.~\hyperref[seq:S8]{\pageref*{seq:S8}}\par}

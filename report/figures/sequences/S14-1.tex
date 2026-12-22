@@ -1,0 +1,67 @@
+\begin{tikzpicture}[sd]
+% sd S14a Save edits in order  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-12.490);
+\draw[sdframe,fill=white] (0,0) -- (3.575,0) -- (3.575,-0.26) -- (3.415,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S14a\enspace Save edits in order};
+\sdActorIcon{1.797}{-0.980}
+\node[sdname] at (1.797,-1.380) {Learner};
+\sdBoundaryIcon{4.915}{-0.980}
+\node[sdname] at (4.915,-1.380) {{\underline{:Writing}}\\{\underline{Editor}}};
+\sdControlIcon{8.844}{-0.980}
+\node[sdname] at (8.844,-1.380) {{\underline{:DocumentSave}}\\{\underline{Control}}};
+\sdEntityIcon{11.962}{-0.980}
+\node[sdname] at (11.962,-1.380) {{\underline{:EditingLease}}};
+\sdEntityIcon{15.080}{-0.980}
+\node[sdname] at (15.080,-1.380) {{\underline{:WritingBox}}};
+\draw[sdlife] (1.797,-1.730) -- (1.797,-12.370);
+\draw[sdlife] (4.915,-2.040) -- (4.915,-12.370);
+\draw[sdlife] (8.844,-2.040) -- (8.844,-12.370);
+\draw[sdlife] (11.962,-1.730) -- (11.962,-12.370);
+\draw[sdlife] (15.080,-1.730) -- (15.080,-12.370);
+\draw[sdframe] (8.504,-7.080) rectangle (13.597,-9.700);
+\draw[sdsep] (8.504,-8.400) -- (13.597,-8.400);
+\draw[sdframe] (4.575,-3.330) rectangle (15.520,-10.750);
+\draw[sdframe] (1.457,-2.260) rectangle (15.740,-11.030);
+\draw[sdbar] (8.854,-4.720) rectangle (9.034,-5.020);
+\draw[sdbar] (11.872,-5.510) rectangle (12.052,-5.960);
+\draw[sdbar] (14.990,-6.450) rectangle (15.170,-6.900);
+\draw[sdbar] (8.854,-7.960) rectangle (9.034,-8.260);
+\draw[sdbar] (8.854,-9.220) rectangle (9.034,-9.520);
+\draw[sdbar] (4.925,-10.190) rectangle (5.105,-10.490);
+\draw[sdbar] (8.754,-4.200) rectangle (8.934,-10.590);
+\draw[sdbar] (4.825,-3.130) rectangle (5.005,-10.870);
+\draw[sdbar] (1.707,-2.360) rectangle (1.887,-12.140);
+\draw[sdframe,fill=white] (8.504,-7.080) -- (9.161,-7.080) -- (9.161,-7.280) -- (9.041,-7.400) -- (8.504,-7.400) -- cycle;
+\node[sdop,anchor=west] at (8.594,-7.240) {alt};
+\node[sdguard,anchor=north west,align=left] at (9.281,-7.115) {[saved, and no newer edit is queued]};
+\node[sdguard,anchor=north west,align=left] at (9.281,-8.465) {[rejected or failed]};
+\draw[sdframe,fill=white] (4.575,-3.330) -- (5.321,-3.330) -- (5.321,-3.530) -- (5.201,-3.650) -- (4.575,-3.650) -- cycle;
+\node[sdop,anchor=west] at (4.665,-3.490) {opt};
+\node[sdguard,anchor=north west,align=left] at (5.441,-3.365) {[1.5 s pause, or focus leaves the box]};
+\draw[sdframe,fill=white] (1.457,-2.260) -- (2.334,-2.260) -- (2.334,-2.460) -- (2.214,-2.580) -- (1.457,-2.580) -- cycle;
+\node[sdop,anchor=west] at (1.547,-2.420) {loop};
+\node[sdguard,anchor=north west,align=left] at (2.454,-2.295) {[while the learner edits]};
+\draw[sdsync] (1.887,-3.130) -- (4.825,-3.130);
+\draw[sdasync] (5.005,-4.200) -- (8.754,-4.200);
+\draw[sdsync] (8.934,-4.450) -- (9.454,-4.450) -- (9.454,-4.720) -- (9.034,-4.720);
+\draw[sdsync] (8.934,-5.510) -- (11.872,-5.510);
+\draw[sdreply] (11.872,-5.960) -- (8.934,-5.960);
+\draw[sdsync] (8.934,-6.450) -- (14.990,-6.450);
+\draw[sdreply] (14.990,-6.900) -- (8.934,-6.900);
+\draw[sdsync] (8.934,-7.690) -- (9.454,-7.690) -- (9.454,-7.960) -- (9.034,-7.960);
+\draw[sdsync] (8.934,-8.950) -- (9.454,-8.950) -- (9.454,-9.220) -- (9.034,-9.220);
+\draw[sdasync] (8.754,-10.190) -- (5.105,-10.190);
+\draw[sdframe,fill=white] (9.084,-11.210) -- (13.832,-11.210) -- (13.992,-11.370) -- (13.992,-11.990) -- (9.084,-11.990) -- cycle;
+\draw[sdframe] (13.832,-11.210) -- (13.832,-11.370) -- (13.992,-11.370);
+\node[sdtext,anchor=west,align=left] at (9.224,-11.600) {\{saves of one document are sent in order;\\different documents save independently\}};
+\node[sdmsg,anchor=south] at (3.356,-3.095) {edit(box, text)};
+\node[sdmsg,anchor=south] at (6.879,-4.165) {queueSave(document, content)};
+\node[sdmsg,anchor=west] at (9.534,-4.585) {waitForEarlierSaves(document)};
+\node[sdmsg,anchor=south] at (10.403,-5.475) {isHeldBy(learner)};
+\node[sdmsg,anchor=south] at (10.403,-5.925) {held?};
+\node[sdmsg,anchor=south] at (11.962,-6.415) {updateContent(content)};
+\node[sdmsg,anchor=south] at (11.962,-6.865) {saved or rejected};
+\node[sdmsg,anchor=west] at (9.534,-7.825) {clearUnsaved(document)};
+\node[sdmsg,anchor=west] at (9.534,-9.085) {keepUnsaved(document)};
+\node[sdmsg,anchor=south] at (6.929,-10.155) {showSaveStatus(status)};
+\end{tikzpicture}

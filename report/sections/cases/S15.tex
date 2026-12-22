@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S15}\pdfbookmark[3]{S15 Read notifications}{uc-S15}
+{\sffamily\large\bfseries S15\enspace Read notifications\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S15} & \textbf{Read notifications}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Open an invitation, task request, decision or announcement.\\\midrule[0.25pt]
+\thead{Activation event} & The learner selects the bell icon or opens Notifications.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in and can see their own notices.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Open the list of notifications.\\\midrule[0.25pt]
+2 & System & Show the unread count and recent notices for this account.\\\midrule[0.25pt]
+3 & Learner & Select an invitation, request, decision or announcement.\\\midrule[0.25pt]
+4 & System & Mark the notice as read and follow the link to the task, project or announcement.\\\midrule[0.25pt]
+5 & System & Check the learner's current access before displaying the linked item.\\\midrule[0.25pt]
+6 & Learner & Read the announcement or open the linked task or workspace.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If the account has no notices, show an empty inbox.\\\midrule[0.25pt]
+3a & The learner can mark all notices as read in one action and stay in the inbox.\\\midrule[0.25pt]
+5a & If the project is gone or the learner has lost access, keep the project closed.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The notice appears as read at once. After the server has saved the change, or failed to, Aieo reloads the unread count and the list, which then show the saved state. The learner can open a linked workspace only while they remain a member.\par}
+
+\smallskip{\sffamily\footnotesize FR10\hfill Activity on p.~\hyperref[act:S15]{\pageref*{act:S15}}\qquad Sequence on p.~\hyperref[seq:S15]{\pageref*{seq:S15}}\par}

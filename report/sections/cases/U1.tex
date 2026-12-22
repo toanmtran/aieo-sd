@@ -1,0 +1,44 @@
+\phantomsection\label{uc:U1}\pdfbookmark[3]{U1 Sign up with Google}{uc-U1}
+{\sffamily\large\bfseries U1\enspace Sign up with Google\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{U1} & \textbf{Sign up with Google}\\\midrule[0.25pt]
+\thead{Actors} & Visitor, Identity service\\\midrule[0.25pt]
+\thead{Usage} & Create an Aieo account with Google and start a first practice session.\\\midrule[0.25pt]
+\thead{Activation event} & The visitor selects Google sign-in.\\\midrule[0.25pt]
+\thead{Preconditions} & The visitor is signed out and has never used this Google account with Aieo.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.50cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Visitor & Select Sign in from the catalogue or from a page that requires an account.\\\midrule[0.25pt]
+2 & System & Remember which page the visitor wanted to open, then send the visitor to Google.\\\midrule[0.25pt]
+3 & Identity service & Ask the visitor to choose an account and approve sharing the requested profile details.\\\midrule[0.25pt]
+4 & Visitor & Choose an account and allow Google to share the requested details.\\\midrule[0.25pt]
+5 & Identity service & Register the account and send an authorization code to Aieo.\\\midrule[0.25pt]
+6 & System & Create a profile and exchange the authorization code for a signed-in session.\\\midrule[0.25pt]
+7 & System & Copy the name and photo from Google. Grant the initial subscription and credits and check for a welcome message.\\\midrule[0.25pt]
+8 & System & Open the requested page and show the menu for the signed-in account.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+4a & If the visitor cancels, return to the public catalogue. The visitor stays signed out.\\\midrule[0.25pt]
+6a & If the code is missing or invalid, return the visitor to the home page, still signed out. The visitor can start again.\\\midrule[0.25pt]
+7a & If setup stops after sign-in, Aieo checks which steps remain the next time the learner signs in.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The learner is signed in and has a profile. Repeating setup after an interruption grants the initial subscription and credits only once.\par}
+
+\smallskip{\sffamily\footnotesize FR1\hfill Activity on p.~\hyperref[act:U1]{\pageref*{act:U1}}\qquad Sequence on p.~\hyperref[seq:U1]{\pageref*{seq:U1}}\par}

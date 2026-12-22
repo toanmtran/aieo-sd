@@ -1,0 +1,33 @@
+\begin{swimlane}{Visitor/4.5,Aieo/6.1,Identity service/4.5}{U2\quad Sign in again}{The visitor has used this Google account with Aieo before.}{The learner returns to Aieo, or the visitor is back on the home page, signed out.}
+\node[start] (s) at (2.25,-0.53) {};
+\node[act,text width=3.21cm] (a) at (2.25,-1.51) {Choose Google sign-in};
+\node[act,text width=3.65cm] (b) at (7.55,-1.51) {Save the return page and start Google sign-in};
+\draw[flow] (s)--(a);
+\draw[flow] (a)--(b);
+\node[act,text width=3.21cm] (e) at (12.85,-1.51) {Check the account};
+\node[act,text width=3.21cm] (f) at (12.85,-2.76) {Return code or cancellation};
+\draw[flow] (e)--(f);
+\node[decision] (g) at (7.55,-2.76) {};
+\node[act,text width=3.21cm] (other) at (2.25,-2.76) {Show public tasks};
+\node[end] (eo) at (2.25,-3.80) {};
+\draw[flow] (f)--(g);
+\draw[flow] (g)--node[guard,above]{[no code]}(other);
+\draw[flow] (other)--(eo);
+\node[act,text width=3.65cm] (d) at (7.55,-4.62) {Request a session};
+\draw[flow] (g)--node[guard,right]{[code]}(d);
+\draw[flow] (b)--(e);
+\node[act,text width=3.65cm] (check) at (7.55,-5.87) {Exchange code and check session};
+\draw[flow] (d)--(check);
+\node[decision] (decision) at (7.55,-7.08) {};
+\node[act,text width=3.21cm] (recover) at (2.25,-7.08) {Restart sign-in};
+\node[end] (failed) at (2.25,-8.12) {};
+\draw[flow] (check)--(decision);
+\draw[flow] (decision)--node[guard,above]{[failed]}(recover);
+\draw[flow] (recover)--(failed);
+\node[act,text width=3.65cm] (finish) at (7.55,-9.16) {Update the profile};
+\node[act,text width=3.21cm] (read) at (2.25,-9.16) {Open the requested page};
+\node[end] (stop) at (2.25,-10.20) {};
+\draw[flow] (decision)--node[guard,right]{[success]}(finish);
+\draw[flow] (finish)--(read);
+\draw[flow] (read)--(stop);
+\end{swimlane}

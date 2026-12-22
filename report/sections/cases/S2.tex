@@ -1,0 +1,43 @@
+\phantomsection\label{uc:S2}\pdfbookmark[3]{S2 Create a practice task}{uc-S2}
+{\sffamily\large\bfseries S2\enspace Create a practice task\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S2} & \textbf{Create a practice task}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Create a question and decide who can see it.\\\midrule[0.25pt]
+\thead{Activation event} & The learner opens the task creation form.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in and has not reached the limit on new tasks.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Choose the task type and decide whether the question will be public or private.\\\midrule[0.25pt]
+2 & Learner & Enter the question and one or more descriptive tags.\\\midrule[0.25pt]
+3 & System & Show similar questions so the learner can check whether this task already exists.\\\midrule[0.25pt]
+4 & Learner & Check the preview, optionally inspect a Task 1 diagram in S3, and submit.\\\midrule[0.25pt]
+5 & System & Check the account, task creation limit, question length, tags, task type and visibility.\\\midrule[0.25pt]
+6 & System & Save the question, its tags and the first version in one transaction.\\\midrule[0.25pt]
+7 & System & Return the saved task so the author can inspect it or start writing.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & If a matching task already exists, the learner can open it and leave the new task unpublished.\\\midrule[0.25pt]
+5a & If the question is too short or too long, or a tag is invalid, explain what to correct before the learner submits it again.\\\midrule[0.25pt]
+6a & If saving the tags or first version fails, roll back the new task.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The question appears with the chosen visibility and an entry in its version history. It may take longer to appear in similarity searches.\par}
+
+\smallskip{\sffamily\footnotesize FR3\hfill Activity on p.~\hyperref[act:S2]{\pageref*{act:S2}}\qquad Sequence on p.~\hyperref[seq:S2]{\pageref*{seq:S2}}\par}

@@ -1,0 +1,110 @@
+\begin{tikzpicture}[sd]
+% sd S12 Return to saved work  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-19.630);
+\draw[sdframe,fill=white] (0,0) -- (3.712,0) -- (3.712,-0.26) -- (3.552,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S12\enspace Return to saved work};
+\sdActorIcon{1.577}{-0.980}
+\node[sdname] at (1.577,-1.380) {Learner};
+\sdBoundaryIcon{4.876}{-0.980}
+\node[sdname] at (4.876,-1.380) {{\underline{:Dashboard}}\\{\underline{View}}};
+\sdControlIcon{7.602}{-0.980}
+\node[sdname] at (7.602,-1.380) {{\underline{:Dashboard}}\\{\underline{Control}}};
+\sdEntityIcon{10.697}{-0.980}
+\node[sdname] at (10.697,-1.380) {{\underline{:Workspace}}};
+\sdEntityIcon{12.107}{-0.980}
+\node[sdname] at (12.107,-1.380) {{\underline{:Task}}};
+\sdEntityIcon{13.517}{-0.980}
+\node[sdname] at (13.517,-1.380) {{\underline{:TaskProposal}}};
+\sdEntityIcon{15.231}{-0.980}
+\node[sdname] at (15.231,-1.380) {{\underline{:Vocabulary}}\\{\underline{Entry}}};
+\draw[sdlife] (1.577,-1.730) -- (1.577,-19.510);
+\draw[sdlife] (4.876,-2.040) -- (4.876,-19.510);
+\draw[sdlife] (7.602,-2.040) -- (7.602,-19.510);
+\draw[sdlife] (10.697,-1.730) -- (10.697,-19.510);
+\draw[sdlife] (12.107,-1.730) -- (12.107,-19.510);
+\draw[sdlife] (13.517,-1.730) -- (13.517,-19.510);
+\draw[sdlife] (15.231,-2.040) -- (15.231,-19.510);
+\draw[sdframe] (7.262,-7.160) rectangle (15.671,-12.400);
+\draw[sdsep] (7.262,-8.620) -- (15.671,-8.620);
+\draw[sdsep] (7.262,-10.960) -- (15.671,-10.960);
+\draw[sdframe] (7.042,-3.280) rectangle (15.891,-12.580);
+\draw[sdsep] (7.042,-4.600) -- (15.891,-4.600);
+\draw[sdsep] (7.042,-5.860) -- (15.891,-5.860);
+\draw[sdframe] (1.237,-13.070) rectangle (5.316,-16.020);
+\draw[sdsep] (1.237,-14.080) -- (5.316,-14.080);
+\draw[sdsep] (1.237,-15.030) -- (5.316,-15.030);
+\draw[sdframe] (4.536,-16.300) rectangle (10.354,-17.630);
+\draw[sdbar] (7.612,-4.160) rectangle (7.792,-4.460);
+\draw[sdbar] (7.612,-5.420) rectangle (7.792,-5.720);
+\draw[sdbar] (7.612,-6.680) rectangle (7.792,-6.980);
+\draw[sdbar] (10.607,-8.030) rectangle (10.787,-8.480);
+\draw[sdbar] (12.017,-9.430) rectangle (12.197,-9.880);
+\draw[sdbar] (13.427,-10.370) rectangle (13.607,-10.820);
+\draw[sdbar] (15.141,-11.770) rectangle (15.321,-12.220);
+\draw[sdbar] (7.512,-3.080) rectangle (7.692,-12.890);
+\draw[sdbar] (4.786,-2.570) rectangle (4.966,-16.140);
+\draw[sdbar] (7.512,-17.170) rectangle (7.692,-17.470);
+\draw[sdbar] (4.786,-17.050) rectangle (4.966,-17.390);
+\draw[sdbar] (4.786,-18.120) rectangle (4.966,-19.170);
+\draw[sdbar] (1.487,-2.360) rectangle (1.667,-19.280);
+\draw[sdframe,fill=white] (7.262,-7.160) -- (7.920,-7.160) -- (7.920,-7.360) -- (7.800,-7.480) -- (7.262,-7.480) -- cycle;
+\node[sdop,anchor=west] at (7.352,-7.320) {alt};
+\node[sdguard,anchor=north west,align=left] at (8.040,-7.195) {[My Writing]};
+\node[sdguard,anchor=north west,align=left] at (8.040,-8.685) {[My Questions]};
+\node[sdguard,anchor=north west,align=left] at (8.040,-11.025) {[Vocabulary]};
+\draw[sdframe,fill=white] (7.042,-3.280) -- (7.700,-3.280) -- (7.700,-3.480) -- (7.580,-3.600) -- (7.042,-3.600) -- cycle;
+\node[sdop,anchor=west] at (7.132,-3.440) {alt};
+\node[sdguard,anchor=north west,align=left] at (7.820,-3.315) {[copy from the last few seconds]};
+\node[sdguard,anchor=north west,align=left] at (7.820,-4.665) {[same list already requested]};
+\node[sdguard,anchor=north west,align=left] at (7.820,-5.925) {[otherwise]};
+\draw[sdframe,fill=white] (1.237,-13.070) -- (1.895,-13.070) -- (1.895,-13.270) -- (1.775,-13.390) -- (1.237,-13.390) -- cycle;
+\node[sdop,anchor=west] at (1.327,-13.230) {alt};
+\node[sdguard,anchor=north west,align=left] at (2.015,-13.105) {[list loaded]};
+\node[sdguard,anchor=north west,align=left] at (2.015,-14.145) {[first load failed]};
+\node[sdguard,anchor=north west,align=left] at (2.015,-15.095) {[refresh failed]};
+\draw[sdframe,fill=white] (4.536,-16.300) -- (5.413,-16.300) -- (5.413,-16.500) -- (5.293,-16.620) -- (4.536,-16.620) -- cycle;
+\node[sdop,anchor=west] at (4.626,-16.460) {loop};
+\node[sdguard,anchor=north west,align=left] at (5.533,-16.335) {[each other tab, after the visible list loads]};
+\draw[sdframe,fill=white] (1.157,-18.340) rectangle (8.022,-19.010);
+\draw[sdframe,fill=white] (1.157,-18.340) -- (1.677,-18.340) -- (1.677,-18.540) -- (1.557,-18.660) -- (1.157,-18.660) -- cycle;
+\node[sdop] at (1.387,-18.500) {ref};
+\node[sdtext] at (4.840,-18.725) {Open a workspace (S4b) or a task page (S1)};
+\draw[sdsync] (1.667,-2.570) -- (4.786,-2.570);
+\draw[sdsync] (4.966,-3.080) -- (7.512,-3.080);
+\draw[sdsync] (7.692,-3.890) -- (8.212,-3.890) -- (8.212,-4.160) -- (7.792,-4.160);
+\draw[sdsync] (7.692,-5.150) -- (8.212,-5.150) -- (8.212,-5.420) -- (7.792,-5.420);
+\draw[sdsync] (7.692,-6.410) -- (8.212,-6.410) -- (8.212,-6.680) -- (7.792,-6.680);
+\draw[sdsync] (7.692,-8.030) -- (10.607,-8.030);
+\draw[sdreply] (10.607,-8.480) -- (7.692,-8.480);
+\draw[sdsync] (7.692,-9.430) -- (12.017,-9.430);
+\draw[sdreply] (12.017,-9.880) -- (7.692,-9.880);
+\draw[sdsync] (7.692,-10.370) -- (13.427,-10.370);
+\draw[sdreply] (13.427,-10.820) -- (7.692,-10.820);
+\draw[sdsync] (7.692,-11.770) -- (15.141,-11.770);
+\draw[sdreply] (15.141,-12.220) -- (7.692,-12.220);
+\draw[sdreply] (7.512,-12.890) -- (4.966,-12.890);
+\draw[sdasync] (4.786,-13.940) -- (1.667,-13.940);
+\draw[sdasync] (4.786,-14.890) -- (1.667,-14.890);
+\draw[sdasync] (4.786,-15.840) -- (1.667,-15.840);
+\draw[sdasync] (4.966,-17.170) -- (7.512,-17.170);
+\draw[sdsync] (1.667,-18.120) -- (4.786,-18.120);
+\node[sdmsg,anchor=south] at (3.227,-2.535) {openTab(tab)};
+\node[sdmsg,anchor=south] at (6.239,-3.045) {getList(learner, tab)};
+\node[sdmsg,anchor=west] at (8.292,-4.025) {reuseCopy(tab)};
+\node[sdmsg,anchor=west] at (8.292,-5.285) {joinRequest(tab)};
+\node[sdmsg,anchor=west] at (8.292,-6.545) {checkSameAccount(learner)};
+\node[sdmsg,anchor=south] at (9.150,-7.995) {findForMember(learner)};
+\node[sdmsg,anchor=south] at (9.150,-8.445) {owned and shared};
+\node[sdmsg,anchor=south] at (9.855,-9.395) {findByCreator(learner)};
+\node[sdmsg,anchor=south] at (9.855,-9.845) {own tasks};
+\node[sdmsg,anchor=south] at (10.560,-10.335) {findByProposer(learner)};
+\node[sdmsg,anchor=south] at (10.560,-10.785) {own proposals};
+\node[sdmsg,anchor=south] at (11.417,-11.735) {findByOwner(learner, tags)};
+\node[sdmsg,anchor=south] at (11.417,-12.185) {entries};
+\node[sdmsg,anchor=south] at (6.239,-12.855) {list or error};
+\node[sdmsg,anchor=south] at (3.227,-13.905) {showList(items, or empty)};
+\node[sdmsg,anchor=south] at (3.227,-14.855) {showError(Retry)};
+\node[sdmsg,anchor=south] at (3.227,-15.805) {keepPreviousList()};
+\node[sdmsg,anchor=south] at (6.239,-17.135) {preload(learner, tab)};
+\node[sdmsg,anchor=south] at (3.227,-18.085) {select(item)};
+\end{tikzpicture}

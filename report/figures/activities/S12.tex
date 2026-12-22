@@ -1,0 +1,32 @@
+\begin{swimlane}{Dashboard/5.1,Per-user cache/5.2,Personal data/4.8}{S12\quad Return to saved work}
+{The learner is signed in.}{The dashboard shows the list, reports that it is empty or offers a retry.}
+\node[start] (s) at (2.55,-0.60) {};
+\node[act] (choose) at (2.55,-1.58) {Open selected tab};
+\node[act] (peek) at (7.7,-1.58) {Find a saved list};
+\node[decision] (fresh) at (7.7,-2.78) {};
+\node[act] (reuse) at (2.55,-2.78) {Show the saved list};
+\node[end] (reused) at (2.55,-3.82) {};
+\node[act] (request) at (7.7,-4.45) {Reuse or send request};
+\node[act] (query) at (12.7,-4.45) {Fetch user's records};
+\node[act] (answer) at (12.7,-5.65) {Send list or error};
+\node[decision] (rev) at (7.7,-5.65) {};
+\node[act] (ignore) at (7.7,-6.81) {Discard old response};
+\node[end] (gone) at (7.7,-7.85) {};
+\node[decision] (read) at (2.55,-5.65) {};
+\node[act] (view) at (2.55,-7.08) {Show list or\\empty result};
+\node[end] (ok) at (2.55,-8.20) {};
+\node[decision] (cached) at (7.7,-9.24) {};
+\node[act] (retry) at (2.55,-9.24) {Offer retry};
+\node[act] (kept) at (7.7,-10.68) {Keep previous list};
+\node[end] (r) at (2.55,-10.28) {};
+\node[end] (k) at (7.7,-11.72) {};
+\draw[flow] (s)--(choose);\draw[flow] (choose)--(peek);\draw[flow] (peek)--(fresh);
+\draw[flow] (fresh)--node[guard,above]{[fresh]}(reuse);\draw[flow] (reuse)--(reused);
+\draw[flow] (fresh)--node[guard,right]{[absent or stale]}(request);\draw[flow] (request)--(query);\draw[flow] (query)--(answer);\draw[flow] (answer)--(rev);
+\draw[flow] (rev)--node[guard,right]{[obsolete]}(ignore);\draw[flow] (ignore)--(gone);
+\draw[flow] (rev)--node[guard,above]{[current]}(read);
+\draw[flow] (read)--node[guard,right]{[success]}(view);\draw[flow] (view)--(ok);
+\draw[flow] (read.west)--(.44,-5.65)--(.44,-8.67)--node[guard,above]{[read failed]}(7.7,-8.67)--(cached.north);
+\draw[flow] (cached)--node[guard,above]{[no list]}(retry);\draw[flow] (retry)--(r);
+\draw[flow] (cached)--node[guard,right]{[previous list]}(kept);\draw[flow] (kept)--(k);
+\end{swimlane}

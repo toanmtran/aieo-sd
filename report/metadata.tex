@@ -1,0 +1,38 @@
+% ---------------------------------------------------------------------------
+% Report metadata. Fill these fields before submission.
+% Compile with XeLaTeX so Vietnamese names can be entered directly.
+% Text written as \Placeholder{...} is printed in red brackets until it is replaced.
+% ---------------------------------------------------------------------------
+\newcommand{\Placeholder}[1]{\textcolor{red!70!black}{[#1]}}
+
+\newcommand{\ReportGroup}{Group 6}
+\newcommand{\ReportCourse}{System Analysis and Design}
+\newcommand{\ReportCourseCode}{IT3120E}
+\newcommand{\ReportClassCode}{175881}
+\newcommand{\ReportInstructor}{Dr. Nguyễn Đức Anh}
+\newcommand{\ReportDate}{}
+\newcommand{\ReportLocation}{}
+
+% Group members (8). Write \SetMember{number}{Full name}{Student ID}.
+% An empty name or ID prints a placeholder on the title page.
+\newcommand{\ReportMemberCount}{8}
+\newcommand{\SetMember}[3]{%
+  \expandafter\def\csname ReportMemberName#1\endcsname{#2}%
+  \expandafter\def\csname ReportMemberID#1\endcsname{#3}}
+\SetMember{1}{Nguyễn Lê Anh}{202416663}
+\SetMember{2}{Đinh Gia Bảo}{202416666}
+\SetMember{3}{Nguyễn Anh Quân}{202416821}
+\SetMember{4}{Kiều Việt Sơn}{202416750}
+\SetMember{5}{Trần Mạnh Toàn}{202416753}
+\SetMember{6}{Nguyễn Duy Tùng}{202416762}
+\SetMember{7}{Đặng Hoàng Việt}{202416765}
+\SetMember{8}{Phạm Quang Vũ}{202416767}
+% Example (replace rather than submit): \SetMember{1}{Nguyễn Văn A}{20230000}
+
+% Optional contribution table: Full name & Student ID & Specific contribution \\
+% Leave empty to omit the table until the group supplies its actual contributions.
+\newcommand{\ReportContributions}{}
+
+% Accessors used by the title page (print a placeholder when empty).
+\newcommand{\MemberName}[1]{\ifcsempty{ReportMemberName#1}{\Placeholder{Full name}}{\csname ReportMemberName#1\endcsname}}
+\newcommand{\MemberID}[1]{\ifcsempty{ReportMemberID#1}{\Placeholder{Student ID}}{\csname ReportMemberID#1\endcsname}}

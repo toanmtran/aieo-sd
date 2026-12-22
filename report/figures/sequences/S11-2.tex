@@ -1,0 +1,53 @@
+\begin{tikzpicture}[sd]
+% sd S11b Remove a contributor  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-8.360);
+\draw[sdframe,fill=white] (0,0) -- (3.876,0) -- (3.876,-0.26) -- (3.716,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S11b\enspace Remove a contributor};
+\sdActorIcon{1.225}{-0.980}
+\node[sdname] at (1.225,-1.380) {Workspace\\owner};
+\sdBoundaryIcon{3.869}{-0.980}
+\node[sdname] at (3.869,-1.380) {{\underline{:Contributor}}\\{\underline{Form}}};
+\sdControlIcon{8.780}{-0.980}
+\node[sdname] at (8.780,-1.380) {{\underline{:Contributor}}\\{\underline{Control}}};
+\sdEntityIcon{11.164}{-0.980}
+\node[sdname] at (11.164,-1.380) {{\underline{:Workspace}}};
+\sdEntityIcon{13.201}{-0.980}
+\node[sdname] at (13.201,-1.380) {{\underline{:Membership}}};
+\sdEntityIcon{15.238}{-0.980}
+\node[sdname] at (15.238,-1.380) {{\underline{:Notification}}};
+\draw[sdlife] (1.225,-2.040) -- (1.225,-8.240);
+\draw[sdlife] (3.869,-2.040) -- (3.869,-8.240);
+\draw[sdlife] (8.780,-2.040) -- (8.780,-8.240);
+\draw[sdlife] (11.164,-1.730) -- (11.164,-8.240);
+\draw[sdlife] (13.201,-1.730) -- (13.201,-5.910);
+\draw[sdlife] (15.238,-1.730) -- (15.238,-8.240);
+\draw[sdframe] (8.440,-4.220) rectangle (15.678,-6.280);
+\draw[sdbar] (11.074,-3.590) rectangle (11.254,-4.040);
+\draw[sdbar] (15.148,-5.090) rectangle (15.328,-5.390);
+\draw[sdbar] (8.690,-3.080) rectangle (8.870,-6.590);
+\draw[sdbar] (3.779,-2.570) rectangle (3.959,-6.900);
+\draw[sdbar] (1.135,-2.360) rectangle (1.315,-8.010);
+\draw[sdframe,fill=white] (8.440,-4.220) -- (9.185,-4.220) -- (9.185,-4.420) -- (9.065,-4.540) -- (8.440,-4.540) -- cycle;
+\node[sdop,anchor=west] at (8.530,-4.380) {opt};
+\node[sdguard,anchor=north west,align=left] at (9.305,-4.255) {[requester owns the workspace]};
+\draw[sdx] (13.051,-5.760) -- (13.351,-6.060) (13.051,-6.060) -- (13.351,-5.760);
+\draw[sdsync] (1.315,-2.570) -- (3.779,-2.570);
+\draw[sdsync] (3.959,-3.080) -- (8.690,-3.080);
+\draw[sdsync] (8.870,-3.590) -- (11.074,-3.590);
+\draw[sdreply] (11.074,-4.040) -- (8.870,-4.040);
+\draw[sdsync] (8.870,-5.090) -- (15.148,-5.090);
+\draw[sdsync] (8.870,-5.860) -- (13.111,-5.860);
+\draw[sdreply] (8.690,-6.590) -- (3.959,-6.590);
+\draw[sdreply] (3.779,-6.900) -- (1.315,-6.900);
+\draw[sdframe,fill=white] (8.654,-7.080) -- (12.801,-7.080) -- (12.961,-7.240) -- (12.961,-7.860) -- (8.654,-7.860) -- cycle;
+\draw[sdframe] (12.801,-7.080) -- (12.801,-7.240) -- (12.961,-7.240);
+\node[sdtext,anchor=west,align=left] at (8.794,-7.470) {\{an ordinary removed member loses\\access, even with the link\}};
+\node[sdmsg,anchor=south] at (2.547,-2.535) {remove(contributor)};
+\node[sdmsg,anchor=south] at (6.325,-3.045) {removeContributor(workspace, member)};
+\node[sdmsg,anchor=south] at (9.972,-3.555) {isOwnedBy(user)};
+\node[sdmsg,anchor=south] at (9.972,-4.005) {owner?};
+\node[sdmsg,anchor=south] at (12.009,-5.055) {withdrawInvitation(workspace, member)};
+\node[sdmsg,anchor=south] at (10.991,-5.825) {«destroy»};
+\node[sdmsg,anchor=south] at (6.325,-6.555) {updated members};
+\node[sdmsg,anchor=south] at (2.547,-6.865) {updated list};
+\end{tikzpicture}

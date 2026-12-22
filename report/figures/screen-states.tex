@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\node[state] (new) at (7.45,0) {Opening workspace};
+\node[state] (fail) at (1.98,-2.55) {Read failed};
+\node[state] (busy) at (7.45,-2.55) {Another member is editing};
+\node[state] (ready) at (12.93,-2.55) {Editor ready};
+\node[state] (saving) at (12.93,-5.42) {Changes pending};
+\node[state] (saved) at (7.45,-5.42) {Save confirmed};
+\node[state] (err) at (12.93,-8.2) {Retry needed};
+\node[state] (leave) at (7.45,-8.2) {Final save};
+\node[state] (outside) at (1.98,-8.2) {Lease released};
+\draw[flow] (new.west)-|node[guard,near start,above]{read error}(fail.north);
+\draw[flow] (fail.east)--(4.5,-2.55)--(4.5,-1.07)--node[guard,above]{retry}(6.33,-1.07)--(6.33,-.51);
+\draw[flow] (new)--node[guard,right]{busy}(busy);
+\draw[flow] (new.east)-|node[guard,near start,above]{acquired}(ready);
+\draw[flow] (busy)--node[guard,above]{acquire}(ready);
+\draw[flow] (ready)--node[guard,right]{edit}(saving);
+\draw[flow] (saving)--node[guard,above]{saved}(saved);
+\draw[flow] (saved.north)--(7.45,-3.96)--node[guard,above]{next edit}(11.9,-3.96)--(11.9,-4.91);
+\draw[flow] (saving)--node[guard,right]{failed}(err);
+\draw[flow] (err.east)--(15.26,-8.2)--node[guard,left]{retry}(15.26,-5.42)--(saving.east);
+\draw[flow] (saved)--node[guard,right]{leave}(leave);
+\draw[flow] (leave)--node[guard,above]{committed}(outside);
+\draw[flow] (leave)--node[guard,above]{rejected}(err);
+\end{tikzpicture}

@@ -1,0 +1,38 @@
+% State machine of one document's autosave (editor save timer and C_SaveQueue entry) -- hand-drawn.
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2.1mm,width=1.6mm]}]
+\tikzset{tr/.style={uline,->},lab/.style={tlabel,align=left}}
+\node[ucomposite,minimum width=15.6cm,minimum height=7.6cm,anchor=north west] (doc) at (.3,0) {};
+\node[uinit] (i0) at (1.0,1.0) {};
+\draw[tr] (i0) -- node[lab,right=2pt]{workspaceOpened} (1.0,0);
+\node[font=\ufont\bfseries,anchor=north west] at (.45,-.05) {Document autosave (one writing box or planning box)};
+\draw[uline] (.3,-.5) -- (15.9,-.5);
+% ---------------------------------------------------------------- region 1: save timer
+\node[font=\ufont\itshape,anchor=north west] at (.45,-.55) {save timer (editor)};
+\node[uinit] (i1) at (1.2,-1.9) {};
+\node[ustate,minimum width=2.2cm] (idle) at (3.4,-1.9) {Idle};
+\node[ustatebig,text width=3.4cm,anchor=west] (wait) at (9.2,-1.9) {\textbf{Waiting}\nodepart{two}edit / restart timer ($d$)};
+\draw[tr] (i1) -- (idle);
+\draw[tr] (idle.east|-0,-1.7) -- node[lab,above=1pt]{edit / start timer ($d$)} (wait.west|-0,-1.7);
+\draw[tr] (wait.west|-0,-2.15) -- node[lab,below=1pt,align=center]{after($d$), flush / save(snapshot)} (idle.east|-0,-2.15);
+\node[lab,anchor=north west,fill=none,text=Muted] at (12.9,-1.35) {flush: tab hidden,\\page unloading or\\editor unmounted};
+% ---------------------------------------------------------------- region separator
+\draw[uline,dash pattern=on 3pt off 2pt] (.3,-3.05) -- (15.9,-3.05);
+% ---------------------------------------------------------------- region 2: save queue entry
+\node[font=\ufont\itshape,anchor=north west] at (.45,-3.1) {save queue entry for key = kind:id};
+\node[uinit] (i2) at (.85,-4.95) {};
+\node[ustate,minimum width=2.0cm] (conf) at (2.6,-4.95) {Confirmed};
+\node[ustatebig,text width=4.1cm,anchor=north west] (sav) at (6.35,-3.95) {\textbf{Saving}\nodepart{two}%
+save(w) / unsaved[key] := w;\\\hspace*{1.2em}chain after the newest command\\
+completed(c) [not latest] / ignore\\
+do / write the document; if no row\\\hspace*{1.2em}changed, renew the lease once\\\hspace*{1.2em}and write again};
+\node[ustatebig,text width=1.95cm,anchor=north west] (uns) at (13.45,-4.3) {\textbf{Unsaved}\nodepart{two}write kept for\\retry and the\\leave beacon};
+\draw[tr] (i2) -- (conf);
+\draw[tr] (conf.east|-0,-4.75) -- node[lab,above=1pt,align=center]{save(w)\\/ unsaved[key] := w;\\chain command} (sav.west|-0,-4.75);
+\draw[tr] (sav.west|-0,-5.3) -- node[lab,below=1pt,align=center]{completed(c, ok)\\{}[latest $\wedge$ ok]\\/ remove unsaved[key]} (conf.east|-0,-5.3);
+\draw[tr] (sav.east|-0,-4.75) -- node[lab,above=1pt,align=center]{completed(c, ok)\\{}[latest $\wedge$ not ok]} (uns.west|-0,-4.75);
+\draw[tr] (uns.west|-0,-5.3) -- node[lab,below=1pt,align=center]{save(w), retry()\\/ chain command} (sav.east|-0,-5.3);
+\node[lab,anchor=south west,fill=none,text=Muted] at (6.35,-7.55) {latest: no newer command has been queued for the same key};
+% ---------------------------------------------------------------- final
+\node[ufinal] (fin) at (8.1,-8.75) {};
+\draw[tr] (8.1,-7.6) -- node[lab,right=2pt]{workspaceClosed / hand the unsaved writes to the lease session} (fin);
+\end{tikzpicture}

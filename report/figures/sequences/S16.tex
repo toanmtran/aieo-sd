@@ -1,0 +1,70 @@
+\begin{tikzpicture}[sd]
+% sd S16 Stop an active review  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-11.750);
+\draw[sdframe,fill=white] (0,0) -- (3.725,0) -- (3.725,-0.26) -- (3.565,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S16\enspace Stop an active review};
+\sdActorIcon{1.225}{-0.980}
+\node[sdname] at (1.225,-1.380) {Learner};
+\sdBoundaryIcon{4.740}{-0.980}
+\node[sdname] at (4.740,-1.380) {{\underline{:Feedback}}\\{\underline{Panel}}};
+\sdControlIcon{8.254}{-0.980}
+\node[sdname] at (8.254,-1.380) {{\underline{:Feedback}}\\{\underline{Control}}};
+\sdEntityIcon{11.983}{-0.980}
+\node[sdname] at (11.983,-1.380) {{\underline{:FeedbackJob}}};
+\sdEntityIcon{15.498}{-0.980}
+\node[sdname] at (15.498,-1.380) {{\underline{:Profile}}};
+\draw[sdlife] (1.225,-1.730) -- (1.225,-11.630);
+\draw[sdlife] (4.740,-2.040) -- (4.740,-11.630);
+\draw[sdlife] (8.254,-2.040) -- (8.254,-11.630);
+\draw[sdlife] (11.983,-1.730) -- (11.983,-11.630);
+\draw[sdlife] (15.498,-1.730) -- (15.498,-11.630);
+\draw[sdframe] (7.914,-4.940) rectangle (15.920,-8.480);
+\draw[sdframe] (0.885,-9.170) rectangle (5.180,-11.170);
+\draw[sdsep] (0.885,-10.180) -- (5.180,-10.180);
+\draw[sdbar] (11.893,-3.590) rectangle (12.073,-4.350);
+\draw[sdbar] (8.164,-3.080) rectangle (8.344,-4.660);
+\draw[sdbar] (4.650,-2.570) rectangle (4.830,-4.780);
+\draw[sdbar] (11.893,-6.120) rectangle (12.073,-6.570);
+\draw[sdbar] (8.164,-6.000) rectangle (8.344,-6.650);
+\draw[sdbar] (15.408,-7.060) rectangle (15.588,-7.510);
+\draw[sdbar] (8.164,-6.940) rectangle (8.344,-7.590);
+\draw[sdbar] (11.893,-8.000) rectangle (12.073,-8.300);
+\draw[sdbar] (8.164,-7.880) rectangle (8.344,-8.380);
+\draw[sdbar] (4.650,-8.970) rectangle (4.830,-11.290);
+\draw[sdbar] (8.164,-8.850) rectangle (8.344,-9.190);
+\draw[sdbar] (1.135,-2.360) rectangle (1.315,-11.400);
+\draw[sdframe,fill=white] (7.914,-4.940) -- (8.659,-4.940) -- (8.659,-5.140) -- (8.539,-5.260) -- (7.914,-5.260) -- cycle;
+\node[sdop,anchor=west] at (8.004,-5.100) {opt};
+\node[sdguard,anchor=north west,align=left] at (8.779,-4.975) {[a worker was running the job; the worker's next\\status check finds the job aborted]};
+\draw[sdframe,fill=white] (0.885,-9.170) -- (1.543,-9.170) -- (1.543,-9.370) -- (1.423,-9.490) -- (0.885,-9.490) -- cycle;
+\node[sdop,anchor=west] at (0.975,-9.330) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.663,-9.205) {[aborted]};
+\node[sdguard,anchor=north west,align=left] at (1.663,-10.245) {[review finished first]};
+\draw[sdsync] (1.315,-2.570) -- (4.650,-2.570);
+\draw[sdsync] (4.830,-3.080) -- (8.164,-3.080);
+\draw[sdsync] (8.344,-3.590) -- (11.893,-3.590);
+\draw[sdreply] (11.893,-4.350) -- (8.344,-4.350);
+\draw[sdreply] (8.164,-4.660) -- (4.830,-4.660);
+\draw[sdsync] (8.344,-6.120) -- (11.893,-6.120);
+\draw[sdreply] (11.893,-6.570) -- (8.344,-6.570);
+\draw[sdsync] (8.344,-7.060) -- (15.408,-7.060);
+\draw[sdreply] (15.408,-7.510) -- (8.344,-7.510);
+\draw[sdsync] (8.344,-8.000) -- (11.893,-8.000);
+\draw[sdreply] (11.893,-8.300) -- (8.344,-8.300);
+\draw[sdasync] (8.164,-8.970) -- (4.830,-8.970);
+\draw[sdasync] (4.650,-10.040) -- (1.315,-10.040);
+\draw[sdasync] (4.650,-10.990) -- (1.315,-10.990);
+\node[sdmsg,anchor=south] at (2.983,-2.535) {stopReview()};
+\node[sdmsg,anchor=south] at (6.497,-3.045) {cancelReview(jobId)};
+\node[sdmsg,anchor=south] at (10.119,-3.555) {cancel(requester)};
+\node[sdmsg,anchor=south] at (10.119,-4.315) {aborted, or unchanged if\\finished or not the requester's};
+\node[sdmsg,anchor=south] at (6.497,-4.625) {acknowledged};
+\node[sdmsg,anchor=south] at (10.119,-6.085) {billableUsage()};
+\node[sdmsg,anchor=south] at (10.119,-6.535) {tokens already used};
+\node[sdmsg,anchor=south] at (11.876,-7.025) {charge(credits, reference)};
+\node[sdmsg,anchor=south] at (11.876,-7.475) {balance};
+\node[sdmsg,anchor=south] at (10.119,-7.965) {settleCancelled(credits)};
+\node[sdmsg,anchor=south] at (6.497,-8.935) {showOutcome(status)};
+\node[sdmsg,anchor=south] at (2.983,-10.005) {unlockEditor()};
+\node[sdmsg,anchor=south] at (2.983,-10.955) {showCompletedReview()};
+\end{tikzpicture}

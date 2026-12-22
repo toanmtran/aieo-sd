@@ -1,0 +1,27 @@
+% Actor generalization hierarchy (UML use case notation).
+% Generalization: solid line, hollow triangle at the general actor.
+% Abstract (generalized) actors are named in italics.
+\begin{tikzpicture}[gen/.style={draw=lineC,line width=.6pt,-{Triangle[open,length=3mm,width=2.8mm]}}]
+% general actors
+\umlactor{tb}{3.0}{0}{\itshape Task browser}
+\umlactor{tm}{10.0}{0}{\itshape Task maintainer}
+% people
+\umlactor{vis}{1.0}{-3.4}{Visitor}
+\umlactor{lrn}{5.0}{-3.4}{Learner}
+\umlactor{aut}{8.0}{-3.4}{Task author}
+\umlactor{own}{2.6}{-6.9}{Workspace owner}
+\umlactor{con}{5.4}{-6.9}{Workspace contributor}
+\umlactor{adm}{10.0}{-6.9}{Administrator}
+% external systems
+\umlactor{ids}{13.6}{0}{Identity service}
+\umlactor{aip}{13.6}{-3.4}{AI provider}
+% generalizations (child -> parent)
+\draw[gen] (1.15,-2.62) -- (2.75,-1.0);
+\draw[gen] (4.85,-2.62) -- (3.25,-1.0);
+\draw[gen] (7.62,-3.10) -- (5.38,-3.10);
+\draw[gen] (8.25,-2.62) -- (9.62,-1.30);
+\draw[gen] (2.75,-6.12) -- (4.75,-4.35);
+\draw[gen] (5.35,-6.12) -- (5.05,-4.35);
+\draw[gen] (9.70,-6.20) -- (5.35,-4.30);
+\draw[gen] (10.0,-6.12) -- (10.0,-1.25);
+\end{tikzpicture}

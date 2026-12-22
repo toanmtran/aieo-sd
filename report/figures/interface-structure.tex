@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+\tikzset{zone/.style={box,text width=4.2cm,minimum height=1.38cm},smallzone/.style={zone,text width=3.6cm}}
+\node[titlebox,text width=14.4cm,minimum height=1cm] (active) at (7.6,0) {05\quad Workspace\quad Question, members, current editor and save status};
+\node[zone] (writing) at (2.6,-2.4) {\textbf{Primary action}\\05 Write or 06 Plan};
+\node[zone] (support) at (7.6,-2.4) {\textbf{Reference material}\\Question or 10 Vocabulary};
+\node[zone] (review) at (12.6,-2.4) {\textbf{Review material}\\08 Tray or 09 Chat};
+\foreach \x/\q in {2.6/writing,7.6/support,12.6/review}
+\draw[flow] (\x,-.53)--(\q.north);
+\node[whitebox,text width=4.2cm,minimum height=1.7cm] (a) at (2.6,-5.13) {Edit response or note\\Reorder writing boxes\\Select annotated text};
+\node[whitebox,text width=4.2cm,minimum height=1.7cm] (b) at (7.6,-5.13) {Check task wording\\Inspect a diagram\\Save an expression};
+\node[whitebox,text width=4.2cm,minimum height=1.7cm] (c) at (12.6,-5.13) {Read a suggestion\\Ask about its meaning\\Return to the passage};
+\draw[flow] (writing)--(a);\draw[flow] (support)--(b);\draw[flow] (review)--(c);
+\node[titlebox,text width=14.4cm,minimum height=1.2cm] (result) at (7.6,-7.8) {Status shown to the learner\quad Saving, saved, waiting to edit or review in progress};
+\foreach \x/\q in {2.6/a,7.6/b,12.6/c}
+\draw[flow] (\q.south)--(\x,-7.18);
+\end{tikzpicture}

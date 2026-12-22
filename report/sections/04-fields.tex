@@ -1,0 +1,615 @@
+\subsection{Physical database design}\label{sec:fields}
+The \textbf{Null} column shows whether a value may be missing. PK marks the columns that form the primary key. For each foreign key the table also shows what happens when someone deletes the referenced record. FK-C deletes the related rows, FK-N sets the reference to NULL and FK-R prevents deletion while the reference exists.
+
+\phantomsection\pdfbookmark[3]{Accounts and subscriptions}{db0}\subsubsection*{Accounts and subscriptions}
+
+Supabase Auth maintains the sign-in account. The profile holds the name, photo and credit balance that Aieo displays. Subscription dates determine when a learner can request feedback. A separate list of email addresses allows some users to create more tasks.
+
+\subsubsection{\code{profiles}\hfill {\footnotesize\normalfont 7 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK\, FK-C & ID assigned by Supabase Auth. See \code{auth.users}\\\midrule[0.25pt]
+\code{email} & text & No & -- & Unique sign-in address\\\midrule[0.25pt]
+\code{display_name} & text & No & -- & Name shown to other users\\\midrule[0.25pt]
+\code{avatar_url} & text & Yes & -- & Address of the profile photo\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{is_admin} & boolean & No & -- & Whether the user is an administrator\\\midrule[0.25pt]
+\code{credits} & bigint & No & -- & Credits currently available\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Unique \code{(email)}.\par}
+
+\subsubsection{\code{elevated_users}\hfill {\footnotesize\normalfont 3 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{email} & text & No & PK & Account allowed to create more tasks\\\midrule[0.25pt]
+\code{note} & text & Yes & -- & Reason for the higher limit\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{\code{subscriptions}\hfill {\footnotesize\normalfont 3 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{user_id} & uuid & No & PK\, FK-C & Subscriber. See \code{profiles}\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{expires_at} & timestamptz & Yes & -- & Date the subscription expires\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Question and search data}{db1}\subsubsection*{Question and search data}
+
+The task table holds the current question. Aieo uses a text index to find words in a question. To find questions with similar meanings, it compares lists of numbers called embeddings. A student can open a new task before this calculation finishes.
+
+\subsubsection{\code{tasks}\hfill {\footnotesize\normalfont 16 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Task ID\\\midrule[0.25pt]
+\code{short_id} & text & No & -- & Short ID used to share the task\\\midrule[0.25pt]
+\code{creator_id} & uuid & Yes & FK-N & Account that created the task. See \code{profiles}\\\midrule[0.25pt]
+\code{type} & text & No & -- & Task 1 or Task 2\\\midrule[0.25pt]
+\code{prompt} & text & No & -- & Question shown to the learner\\\midrule[0.25pt]
+\code{diagram_code} & text & Yes & -- & Code that draws the chart in the preview\\\midrule[0.25pt]
+\code{diagram_image_url} & text & Yes & -- & Address of the chart image\\\midrule[0.25pt]
+\code{visibility} & text & No & -- & Who can see the question\\\midrule[0.25pt]
+\code{is_system} & boolean & No & -- & Whether Aieo supplies this task\\\midrule[0.25pt]
+\code{like_count} & integer & No & -- & Cached number of likes\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\midrule[0.25pt]
+\code{search_vector} & tsvector & Yes & -- & Words indexed for text search\\\midrule[0.25pt]
+\code{tags_snapshot} & text[] & No & -- & Tag names copied for display\\\midrule[0.25pt]
+\code{workspace_count} & integer & No & -- & Cached number of associated workspaces\\\midrule[0.25pt]
+\code{embedding} & vector(384) & Yes & -- & Vector of 384 numbers used to find similar tasks\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Unique \code{(short_id)}. \code{type} in \code{task1}, \code{task2}. \code{visibility} in \code{public}, \code{private}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Catalogue relationships}{db2}\subsubsection*{Catalogue relationships}
+
+A learner can like a question once. The database also prevents the same tag from appearing twice on a task. A featured question has a separate display title and position in the catalogue.
+
+\subsubsection{\code{tags}\hfill {\footnotesize\normalfont 4 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Task tag ID\\\midrule[0.25pt]
+\code{name} & text & No & -- & Tag name used in searches\\\midrule[0.25pt]
+\code{task_count} & integer & No & -- & Number of tasks with this tag\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Unique \code{(name)}.\par}
+
+\subsubsection{\code{task_tags}\hfill {\footnotesize\normalfont 2 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{task_id} & uuid & No & PK\, FK-C & Task carrying this tag. See \code{tasks}\\\midrule[0.25pt]
+\code{tag_id} & uuid & No & PK\, FK-C & Tag assigned to the task. See \code{tags}\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{\code{task_likes}\hfill {\footnotesize\normalfont 3 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{task_id} & uuid & No & PK\, FK-C & Liked question. See \code{tasks}\\\midrule[0.25pt]
+\code{user_id} & uuid & No & PK\, FK-C & Learner who liked the task. See \code{profiles}\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{\code{featured_tasks}\hfill {\footnotesize\normalfont 5 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & integer & No & PK & Featured task entry ID\\\midrule[0.25pt]
+\code{task_id} & uuid & No & FK-C & Question pinned to the catalogue. See \code{tasks}\\\midrule[0.25pt]
+\code{display_order} & integer & No & -- & Position among featured entries\\\midrule[0.25pt]
+\code{title} & text & No & -- & Display title for this entry\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Proposals and published history}{db3}\subsubsection*{Proposals and published history}
+
+An author can keep using the current question while a proposed change is under review. When the author accepts the proposal, Aieo saves the revised question with the next version number and a link to the proposal.
+
+\subsubsection{\code{task_contributions}\hfill {\footnotesize\normalfont 13 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Proposal ID\\\midrule[0.25pt]
+\code{task_id} & uuid & No & FK-C & Question under review. See \code{tasks}\\\midrule[0.25pt]
+\code{contributor_id} & uuid & No & FK-C & Account requesting the revision. See \code{profiles}\\\midrule[0.25pt]
+\code{status} & text & No & -- & Pending, accepted or declined\\\midrule[0.25pt]
+\code{type} & text & No & -- & Proposed question type\\\midrule[0.25pt]
+\code{prompt} & text & No & -- & Proposed wording\\\midrule[0.25pt]
+\code{diagram_code} & text & Yes & -- & Proposed chart code\\\midrule[0.25pt]
+\code{diagram_image_url} & text & Yes & -- & Image link in the proposal\\\midrule[0.25pt]
+\code{tags_snapshot} & text[] & No & -- & Tags submitted with the proposal\\\midrule[0.25pt]
+\code{reviewed_at} & timestamptz & Yes & -- & Time the decision was made\\\midrule[0.25pt]
+\code{reviewed_by} & uuid & Yes & FK-R & Reviewer who made the decision. See \code{profiles}\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{status} in \code{pending}, \code{accepted}, \code{declined}. \code{type} in \code{task1}, \code{task2}.\par}
+
+\subsubsection{\code{task_versions}\hfill {\footnotesize\normalfont 11 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Task version ID\\\midrule[0.25pt]
+\code{task_id} & uuid & No & FK-C & Question whose wording is recorded. See \code{tasks}\\\midrule[0.25pt]
+\code{version_number} & integer & No & -- & Version number within the task\\\midrule[0.25pt]
+\code{created_by} & uuid & Yes & FK-R & Author of this version. See \code{profiles}\\\midrule[0.25pt]
+\code{contribution_id} & uuid & Yes & FK-R & Proposal associated with the version. See \code{task_contributions}\\\midrule[0.25pt]
+\code{type} & text & No & -- & Type at this revision\\\midrule[0.25pt]
+\code{prompt} & text & No & -- & Wording at this revision\\\midrule[0.25pt]
+\code{diagram_code} & text & Yes & -- & Chart code saved with this version\\\midrule[0.25pt]
+\code{diagram_image_url} & text & Yes & -- & Image link saved with this version\\\midrule[0.25pt]
+\code{tags_snapshot} & text[] & No & -- & Tags at publication\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Unique \code{(task_id, version_number)}. \code{type} in \code{task1}, \code{task2}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Workspace authority}{db4}\subsubsection*{Workspace authority}
+
+The owner controls membership. The lease identifies which member can edit now. If the original task is deleted, the project retains its copy of the question.
+
+\subsubsection{\code{projects}\hfill {\footnotesize\normalfont 9 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Workspace ID\\\midrule[0.25pt]
+\code{type} & text & No & -- & Writing or task editing\\\midrule[0.25pt]
+\code{source_task_id} & uuid & Yes & FK-N & Original task, if still available. See \code{tasks}\\\midrule[0.25pt]
+\code{creator_id} & uuid & No & FK-C & Workspace owner. See \code{profiles}\\\midrule[0.25pt]
+\code{title} & text & Yes & -- & Name shown in My Writing\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\midrule[0.25pt]
+\code{question_version_id} & uuid & Yes & FK-N & Version selected for the workspace. See \code{task_versions}\\\midrule[0.25pt]
+\code{question_snapshot} & jsonb & Yes & -- & Copy of the question used in this workspace\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{type} in \code{task_edit}, \code{writing}.\par}
+
+\subsubsection{\code{project_contributors}\hfill {\footnotesize\normalfont 4 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{project_id} & uuid & No & PK\, FK-C & Workspace being shared. See \code{projects}\\\midrule[0.25pt]
+\code{user_id} & uuid & No & PK\, FK-C & Account that joined the workspace. See \code{profiles}\\\midrule[0.25pt]
+\code{role} & text & No & -- & Owner or contributor role\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{role} in \code{owner}, \code{contributor}.\par}
+
+\subsubsection{\code{workspace_locks}\hfill {\footnotesize\normalfont 4 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{project_id} & uuid & No & PK\, FK-C & Workspace covered by the lease. See \code{projects}\\\midrule[0.25pt]
+\code{locked_by} & uuid & No & FK-C & Member who holds the lease. See \code{profiles}\\\midrule[0.25pt]
+\code{locked_at} & timestamptz & No & -- & Time the member obtained the lease\\\midrule[0.25pt]
+\code{heartbeat} & timestamptz & No & -- & Last time the browser renewed the lease\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Drafts and planning notes}{db5}\subsubsection*{Drafts and planning notes}
+
+The database changes the positions of all affected boxes at once. Their IDs stay the same, so a comment still refers to the same response after the writer moves it.
+
+\subsubsection{\code{writing_boxes}\hfill {\footnotesize\normalfont 9 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Writing box ID\\\midrule[0.25pt]
+\code{project_id} & uuid & No & FK-C & Workspace that holds the response. See \code{projects}\\\midrule[0.25pt]
+\code{box_order} & integer & No & -- & Position among writing boxes\\\midrule[0.25pt]
+\code{title} & text & Yes & -- & Optional name of this response\\\midrule[0.25pt]
+\code{content_html} & text & Yes & -- & Draft HTML with marks for comments and edits\\\midrule[0.25pt]
+\code{mode} & text & Yes & -- & Whether edits change the text or suggest revisions\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\midrule[0.25pt]
+\code{ai_review_dirty} & boolean & No & -- & Whether the review is out of date\\\midrule[0.25pt]
+\code{had_ai_review} & boolean & No & -- & Whether this box has been reviewed\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{mode} in \code{editing}, \code{suggesting}.\par}
+
+\subsubsection{\code{planning_boxes}\hfill {\footnotesize\normalfont 6 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Planning box ID\\\midrule[0.25pt]
+\code{project_id} & uuid & No & FK-C & Workspace that holds the plan. See \code{projects}\\\midrule[0.25pt]
+\code{box_order} & integer & No & -- & Position among planning notes\\\midrule[0.25pt]
+\code{content_md} & text & Yes & -- & Markdown source for the outline\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Anchored and overall feedback}{db6}\subsubsection*{Anchored and overall feedback}
+
+A comment refers to a passage. A remark covers the whole response. Each author can have one current overall remark per writing box.
+
+\subsubsection{\code{comments}\hfill {\footnotesize\normalfont 9 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Comment ID\\\midrule[0.25pt]
+\code{writing_box_id} & uuid & No & FK-C & Response containing the passage. See \code{writing_boxes}\\\midrule[0.25pt]
+\code{author_id} & uuid & No & FK-C & Author of the comment. See \code{profiles}\\\midrule[0.25pt]
+\code{text} & text & No & -- & Text of the comment\\\midrule[0.25pt]
+\code{quoted_text} & text & Yes & -- & Passage selected by the reviewer\\\midrule[0.25pt]
+\code{comment_type} & text & Yes & -- & Comment, insertion or deletion\\\midrule[0.25pt]
+\code{span_data} & jsonb & Yes & -- & Position and extent of the marked passage\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{comment_type} in \code{comment}, \code{add}, \code{del}.\par}
+
+\subsubsection{\code{writing_box_remarks}\hfill {\footnotesize\normalfont 6 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Overall remark ID\\\midrule[0.25pt]
+\code{writing_box_id} & uuid & No & FK-C & Response being discussed. See \code{writing_boxes}\\\midrule[0.25pt]
+\code{author_id} & uuid & No & FK-C & Author of the remark. See \code{profiles}\\\midrule[0.25pt]
+\code{text} & text & No & -- & Feedback on the whole response\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Unique \code{(writing_box_id, author_id)}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Personal vocabulary}{db7}\subsubsection*{Personal vocabulary}
+
+Each learner has a separate set of vocabulary tags. Two learners may use the same tag name, but each can attach only their own tags to an entry. Learners can keep the vocabulary they collected in a workspace after they delete it.
+
+\subsubsection{\code{vocab_items}\hfill {\footnotesize\normalfont 9 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Vocabulary entry ID\\\midrule[0.25pt]
+\code{project_id} & uuid & Yes & FK-N & Workspace where the learner saved the phrase. See \code{projects}\\\midrule[0.25pt]
+\code{user_id} & uuid & No & FK-C & Owner of this vocabulary entry. See \code{profiles}\\\midrule[0.25pt]
+\code{phrase} & text & No & -- & Word or expression to study\\\midrule[0.25pt]
+\code{example} & text & No & -- & Example in context\\\midrule[0.25pt]
+\code{note} & text & No & -- & Personal explanation\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\midrule[0.25pt]
+\code{enabled} & boolean & No & -- & Include in learning exercises\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{\code{vocab_tags}\hfill {\footnotesize\normalfont 4 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Personal tag ID\\\midrule[0.25pt]
+\code{user_id} & uuid & No & FK-C & Learner who created the tag. See \code{profiles}\\\midrule[0.25pt]
+\code{name} & text & No & -- & Name the learner gave the tag\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Unique \code{(user_id, name)}.\par}
+
+\subsubsection{\code{vocab_item_tags}\hfill {\footnotesize\normalfont 2 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{vocab_item_id} & uuid & No & PK\, FK-C & Vocabulary entry with this tag. See \code{vocab_items}\\\midrule[0.25pt]
+\code{vocab_tag_id} & uuid & No & PK\, FK-C & Tag assigned to the expression. See \code{vocab_tags}\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Review lifecycle}{db8}\subsubsection*{Review lifecycle}
+
+Aieo stores two copies of the submitted writing for different purposes. The plain text is what the provider reviews. The HTML preserves the formatting and marks in the editor. Aieo compares that HTML with the current draft before saving corrections.
+
+\subsubsection{\code{ai_feedback_jobs}\hfill {\footnotesize\normalfont 20 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Review job ID\\\midrule[0.25pt]
+\code{user_id} & uuid & No & FK-C & Account requesting the review. See \code{profiles}\\\midrule[0.25pt]
+\code{writing_box_id} & uuid & No & FK-C & Response submitted for review. See \code{writing_boxes}\\\midrule[0.25pt]
+\code{status} & text & No & -- & Current job status\\\midrule[0.25pt]
+\code{accepted_text} & text & No & -- & Plain text with all suggested edits applied\\\midrule[0.25pt]
+\code{review_text} & text & Yes & -- & Review text returned by the AI provider\\\midrule[0.25pt]
+\code{result_html} & text & Yes & -- & Review formatted for the editor\\\midrule[0.25pt]
+\code{error_message} & text & Yes & -- & Reason the job failed\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{started_at} & timestamptz & Yes & -- & Time processing began\\\midrule[0.25pt]
+\code{completed_at} & timestamptz & Yes & -- & Time the job ended\\\midrule[0.25pt]
+\code{high_thinking} & boolean & No & -- & Whether to run additional review passes\\\midrule[0.25pt]
+\code{include_prompt} & boolean & No & -- & Whether to send the question with the response\\\midrule[0.25pt]
+\code{heartbeat_at} & timestamptz & Yes & -- & Last time the worker reported that it was running\\\midrule[0.25pt]
+\code{progress_phase} & text & Yes & -- & Stage displayed in the editor\\\midrule[0.25pt]
+\code{progress_attempt} & integer & No & -- & Attempt number within this pass\\\midrule[0.25pt]
+\code{ai_provider} & text & No & -- & AI service selected for the review\\\midrule[0.25pt]
+\code{credits_used} & bigint & Yes & -- & Credits charged for this review\\\midrule[0.25pt]
+\code{credits_remaining} & bigint & Yes & -- & Balance after the charge\\\midrule[0.25pt]
+\code{source_content_html} & text & Yes & -- & Copy of the draft HTML when the review started\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{ai_provider} in \code{openrouter}, \code{venice}. \code{status} in \code{pending}, \code{running}, \code{done}, \code{error}, \code{aborted}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Provider attempts}{db9}\subsubsection*{Provider attempts}
+
+One review may take several calls. A new pass revises the previous answer. A retry repeats a call within the same pass. Each call has a separate row, so an administrator can see how long it took and why it failed.
+
+\subsubsection{\code{ai_feedback_calls}\hfill {\footnotesize\normalfont 22 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & ID of one call to a provider\\\midrule[0.25pt]
+\code{job_id} & uuid & Yes & FK-N & Review that required this call. See \code{ai_feedback_jobs}\\\midrule[0.25pt]
+\code{parent_call_id} & uuid & Yes & FK-N & Call that completed the first review pass. See \code{ai_feedback_calls}\\\midrule[0.25pt]
+\code{user_id} & uuid & Yes & FK-N & Account requesting feedback. See \code{profiles}\\\midrule[0.25pt]
+\code{user_email_snapshot} & text & Yes & -- & Email at the time of the call\\\midrule[0.25pt]
+\code{user_name_snapshot} & text & Yes & -- & Display name at call time\\\midrule[0.25pt]
+\code{round_index} & integer & No & -- & Review pass, numbered from zero\\\midrule[0.25pt]
+\code{is_high_thinking} & boolean & No & -- & Whether the review uses additional passes\\\midrule[0.25pt]
+\code{task_type} & text & Yes & -- & Writing task category\\\midrule[0.25pt]
+\code{model} & text & Yes & -- & Model identifier used for this call\\\midrule[0.25pt]
+\code{started_at} & timestamptz & No & -- & Request start time\\\midrule[0.25pt]
+\code{completed_at} & timestamptz & Yes & -- & Time the attempt ended\\\midrule[0.25pt]
+\code{duration_ms} & integer & Yes & -- & Elapsed time in milliseconds\\\midrule[0.25pt]
+\code{input_tokens} & integer & Yes & -- & Input token count\\\midrule[0.25pt]
+\code{output_text_tokens} & integer & Yes & -- & Visible output tokens\\\midrule[0.25pt]
+\code{output_thoughts_tokens} & integer & Yes & -- & Reported or estimated reasoning tokens\\\midrule[0.25pt]
+\code{status} & text & No & -- & Call outcome\\\midrule[0.25pt]
+\code{error_message} & text & Yes & -- & Diagnostic text from an unsuccessful call\\\midrule[0.25pt]
+\code{project_id_snapshot} & uuid & Yes & -- & Workspace ID when the review started\\\midrule[0.25pt]
+\code{failure_reason} & text & Yes & -- & Category used to group failures\\\midrule[0.25pt]
+\code{ai_provider} & text & No & -- & Service contacted for this attempt\\\midrule[0.25pt]
+\code{upstream_provider} & text & Yes & -- & Provider that processed the request\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{ai_provider} in \code{openrouter}, \code{venice}. \code{failure_reason} in \code{stuck_thinking}, \code{empty_response}, \code{max_tokens}, \code{safety_block}, \code{upstream_busy}, \code{network_error}, \code{per_attempt_timeout}, \code{total_budget_exhausted}, \code{aborted}, \code{unknown}. \code{status} in \code{in_progress}, \code{success}, \code{error}, \code{aborted}, \code{refusal}, \code{timeout}, \code{fallback_used}, \code{killed}. \code{task_type} in \code{task1}, \code{task2}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Request limits and service settings}{db10}\subsubsection*{Request limits and service settings}
+
+Aieo counts requests for feedback and chat separately. Each usage record gives the account and the time of a request. The application counts recent records to check whether the learner has reached a limit.
+
+\subsubsection{\code{ai_feedback_usage}\hfill {\footnotesize\normalfont 3 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & ID of a feedback request in the usage history\\\midrule[0.25pt]
+\code{user_id} & uuid & No & FK-C & Learner who requested the review. See \code{profiles}\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{\code{chat_usage}\hfill {\footnotesize\normalfont 3 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & ID of a chat request in the usage history\\\midrule[0.25pt]
+\code{user_id} & uuid & No & FK-C & Learner who sent the message. See \code{profiles}\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{\code{ai_prompts}\hfill {\footnotesize\normalfont 3 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{key} & text & No & PK & Name the server uses to find the instructions\\\midrule[0.25pt]
+\code{body} & text & No & -- & Instructions for the selected task and pass\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Nonblank \code{body}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Conversation and reply}{db11}\subsubsection*{Conversation and reply}
+
+A learner may start several conversations about one response. For long conversations, the server summarizes earlier messages. The message count tells it which messages to send after the summary.
+
+\subsubsection{\code{chat_conversations}\hfill {\footnotesize\normalfont 10 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Conversation ID\\\midrule[0.25pt]
+\code{writing_box_id} & uuid & No & FK-C & Response being discussed. See \code{writing_boxes}\\\midrule[0.25pt]
+\code{user_id} & uuid & No & FK-C & Learner who started the conversation. See \code{profiles}\\\midrule[0.25pt]
+\code{title} & text & No & -- & Title shown in the chat panel\\\midrule[0.25pt]
+\code{base_context} & text & Yes & -- & Task and draft used for this conversation\\\midrule[0.25pt]
+\code{base_context_hash} & text & Yes & -- & Hash used to detect changes to the task or draft\\\midrule[0.25pt]
+\code{summary} & text & Yes & -- & Summary of earlier messages\\\midrule[0.25pt]
+\code{summarized_message_count} & integer & No & -- & Number of messages covered by the summary\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{\code{chat_messages}\hfill {\footnotesize\normalfont 14 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & ID used to recognize a reply on retry\\\midrule[0.25pt]
+\code{conversation_id} & uuid & No & FK-C & Conversation containing this message. See \code{chat_conversations}\\\midrule[0.25pt]
+\code{role} & text & No & -- & User or assistant\\\midrule[0.25pt]
+\code{content} & text & No & -- & Message body\\\midrule[0.25pt]
+\code{tags} & jsonb & No & -- & Edits or passages attached to the question\\\midrule[0.25pt]
+\code{status} & text & No & -- & Complete, partial or error outcome\\\midrule[0.25pt]
+\code{client_disconnected} & boolean & No & -- & Whether the browser disconnected during the reply\\\midrule[0.25pt]
+\code{input_tokens} & integer & No & -- & Provider input token count\\\midrule[0.25pt]
+\code{cached_input_tokens} & integer & No & -- & Input tokens served from cache\\\midrule[0.25pt]
+\code{output_tokens} & integer & No & -- & Generated output token count\\\midrule[0.25pt]
+\code{credits_charged} & bigint & No & -- & Amount charged for this reply\\\midrule[0.25pt]
+\code{upstream_provider} & text & Yes & -- & Provider that generated the reply\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\midrule[0.25pt]
+\code{credits_remaining} & bigint & Yes & -- & Balance after saving the reply\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{role} in \code{user}, \code{assistant}. \code{status} in \code{complete}, \code{partial}, \code{error}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Credit events}{db12}\subsubsection*{Credit events}
+
+The profile shows the current balance. Each credit transaction records an increase or decrease and its cause. A review charge refers to a job. A chat charge or manual adjustment can have no job ID.
+
+\subsubsection{\code{credit_transactions}\hfill {\footnotesize\normalfont 12 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Credit transaction ID\\\midrule[0.25pt]
+\code{user_id} & uuid & No & FK-C & Account affected. See \code{profiles}\\\midrule[0.25pt]
+\code{job_id} & uuid & Yes & FK-N & Related review job when applicable. See \code{ai_feedback_jobs}\\\midrule[0.25pt]
+\code{amount} & bigint & No & -- & Credits added or deducted\\\midrule[0.25pt]
+\code{type} & text & No & -- & Reason the balance changed\\\midrule[0.25pt]
+\code{status} & text & No & -- & Whether the transaction succeeded\\\midrule[0.25pt]
+\code{user_incurred_input} & integer & No & -- & Input tokens charged to the learner\\\midrule[0.25pt]
+\code{user_incurred_output} & integer & No & -- & Output tokens charged to the learner\\\midrule[0.25pt]
+\code{app_incurred_input} & integer & No & -- & Input tokens paid for by Aieo\\\midrule[0.25pt]
+\code{app_incurred_output} & integer & No & -- & Output tokens paid for by Aieo\\\midrule[0.25pt]
+\code{notes} & text & Yes & -- & Explanation of the transaction\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{status} in \code{success}, \code{error}. \code{type} in \code{usage}, \code{chat_usage}, \code{topup}, \code{bonus}, \code{adjustment}, \code{refund}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Publication and welcome policy}{db13}\subsubsection*{Publication and welcome policy}
+
+Each recipient receives a notification for the same announcement. Changing the welcome message for new users leaves earlier announcements intact.
+
+\subsubsection{\code{announcements}\hfill {\footnotesize\normalfont 7 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Announcement ID\\\midrule[0.25pt]
+\code{author_id} & uuid & Yes & FK-N & Publishing administrator. See \code{profiles}\\\midrule[0.25pt]
+\code{title} & text & No & -- & Heading shown to recipients\\\midrule[0.25pt]
+\code{body} & text & No & -- & Shared announcement content\\\midrule[0.25pt]
+\code{audience} & text & No & -- & All users, selected users or welcome\\\midrule[0.25pt]
+\code{recipient_count} & integer & No & -- & Number of recipients\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{audience} in \code{all}, \code{users}, \code{welcome}. \code{body} length 1--10,000 after trimming. \code{title} length 1--120 after trimming.\par}
+
+\subsubsection{\code{special_messages}\hfill {\footnotesize\normalfont 5 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{key} & text & No & PK & Name of the automatic message\\\midrule[0.25pt]
+\code{enabled} & boolean & No & -- & Whether delivery is enabled\\\midrule[0.25pt]
+\code{announcement_id} & uuid & Yes & FK-N & Announcement to send to new users. See \code{announcements}\\\midrule[0.25pt]
+\code{starts_at} & timestamptz & No & -- & Date from which new users qualify\\\midrule[0.25pt]
+\code{updated_at} & timestamptz & No & -- & Last recorded modification\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} \code{key} in \code{welcome}.\par}
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{Recipient inbox}{db14}\subsubsection*{Recipient inbox}
+
+A notification links its recipient to an announcement, workspace or task. Aieo records when the recipient opens it. A null read time means the notice is still unread.
+
+\subsubsection{\code{notifications}\hfill {\footnotesize\normalfont 11 fields}}
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}L{4.16cm}L{1.98cm}L{.72cm}L{1.44cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Field} & \thead{SQL type} & \thead{Null} & \thead{Key} & \thead{Meaning and reference}\\\midrule
+\arrayrulecolor{Rule}
+\code{id} & uuid & No & PK & Notification ID\\\midrule[0.25pt]
+\code{recipient_id} & uuid & No & FK-C & Account receiving this notice. See \code{profiles}\\\midrule[0.25pt]
+\code{kind} & text & No & -- & Type of notice\\\midrule[0.25pt]
+\code{actor_id} & uuid & Yes & FK-N & Person whose action triggered the notice. See \code{profiles}\\\midrule[0.25pt]
+\code{announcement_id} & uuid & Yes & FK-C & Referenced announcement. See \code{announcements}\\\midrule[0.25pt]
+\code{project_id} & uuid & Yes & FK-C & Workspace the recipient was invited to. See \code{projects}\\\midrule[0.25pt]
+\code{task_id} & uuid & Yes & FK-C & Affected question. See \code{tasks}\\\midrule[0.25pt]
+\code{contribution_id} & uuid & Yes & FK-C & Associated revision proposal. See \code{task_contributions}\\\midrule[0.25pt]
+\code{data} & jsonb & No & -- & Details shown with the notice\\\midrule[0.25pt]
+\code{read_at} & timestamptz & Yes & -- & Time the recipient read the notice\\\midrule[0.25pt]
+\code{created_at} & timestamptz & No & -- & Record creation time\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\footnotesize\textbf{Constraints.} Unique \code{(announcement_id, recipient_id)}. \code{kind} in \code{announcement}, \code{workspace_invite}, \code{update_request}, \code{request_reviewed}.\par}

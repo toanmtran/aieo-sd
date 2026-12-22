@@ -1,0 +1,30 @@
+\begin{swimlane}{Learner/6.3,Aieo/8.8}{S6\quad Collect and study vocabulary}{The learner has opened the personal vocabulary form.}{Aieo saves the phrase and tags together or keeps the old entry.}
+\node[start] (zero) at (3.15,-0.30) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.98) {Select a useful expression};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.75) {Check the selected phrase};
+\node[decision] (gate) at (10.7,-3.86) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.86) {Enter a phrase};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.97) {Present tags and details};
+\node[act,text width=4.25cm,minimum height=7mm] (input) at (3.15,-6.50) {Submit note and tags};
+\node[act,text width=4.25cm,minimum height=7mm] (process) at (10.7,-7.27) {Save the phrase and tags};
+\node[decision] (outcome) at (10.7,-8.38) {};
+\node[act,text width=4.25cm,minimum height=7mm] (alternative) at (3.15,-8.38) {Correct the selection};
+\node[act,text width=4.25cm,minimum height=7mm] (result) at (10.7,-9.49) {Refresh personal vocabulary};
+\node[end] (final) at (10.7,-10.48) {};
+\node[decision,minimum size=4.1mm] (retryTop) at (3.15,-1.00) {};
+\draw[flow] (zero)--(retryTop);\draw[flow] (retryTop)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[empty text]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[phrase set]}(proceed.north);
+\node[decision,minimum size=5.7mm] (retryEntry) at (3.15,-5.39) {};
+\draw[flow] (proceed.west)--(5.75,-4.97)|-(retryEntry.east);
+\draw[flow] (retryEntry)--(input);
+\draw[flow] (input.east) -| (process.north);
+\draw[flow] (process)--(outcome);
+\draw[flow] (outcome.west)--node[guard,above=1pt]{[rejected]}(alternative.east);
+\draw[flow] (outcome.south)--node[guard,right=2pt]{[saved]}(result.north);
+\draw[flow] (result)--(final);
+\draw[flow] (fail.west) -- (.42,-3.86) |- (retryTop.west);
+\draw[flow] (alternative.west) -- (.43,-8.38) |- (retryEntry.west);
+\end{swimlane}

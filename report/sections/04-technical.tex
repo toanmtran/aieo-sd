@@ -1,0 +1,149 @@
+\section{Additional technical design}\label{sec:technical-design}
+This section records the technical decisions that the class and data design depend on. Each subsection states the problem, the decision and where it is realized; the behaviour of the stateful objects involved is specified by the state machines of Section~\ref{sec:state-machines} and the sequence diagrams of Section~\ref{sec:sequences}, which are not repeated here.
+
+\subsection{Authorization}\label{sec:td-auth}
+\paragraph{Problem.} The browser reads and writes most data directly through the Supabase data API (Section~\ref{sec:arch-style}), so a check placed only in the server or in the user interface could be bypassed by calling the API with the same token.
+
+\paragraph{Decision.} Authorization is enforced in three layers. Visitors can read the public catalogue, and the health check is anonymous.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Authentication.} Users sign in with Google through Supabase Auth (\textsf{I\_IdentityGateway}). Protected routes obtain the signed-in user from the token, and administrator actions also check the administrator role.
+  \item \textbf{Row-level security.} Every table has row-level security, and the policies follow four rules: a user reaches \emph{their own rows}; a member reaches the rows of \emph{their workspaces}; only the \emph{holder of the editing lease} may change writing and planning boxes; and \emph{administrators} may read workspace content, jobs and proposals for support. Four tables have no policy, so the browser cannot read or write them directly (Section~\ref{sec:db-normalization}). Server code that uses the service role bypasses these policies, so the route or the database function must check that the caller may perform the action.
+  \item \textbf{Functions with their own checks.} Operations that need more rights than the caller has run as privileged database functions that check the caller themselves, for example that they hold the lease, own the workspace or are an administrator; an administrator obtains AI call records this way. Functions meant only for the server cannot be executed from the browser.
+\end{enumerate}
+The user interface hides controls a user may not use (Section~\ref{sec:ui-analysis}), and access rules are enforced again by layer~2 or~3. One business rule is not: the three-member limit of a workspace is checked only in the contributors dialog, and the database checks only that the inviter owns the workspace.
+
+\subsection{Transaction management}\label{sec:td-transactions}
+\paragraph{Problem.} Several use cases change related rows that must stay consistent: a task and its version history, a review result and its charge, a chat reply and its charge, an announcement and its notifications.
+
+\paragraph{Decision.} Every such operation is one PL/pgSQL function and therefore one database transaction. Where two callers may compete for the same row, the function locks it first with \texttt{SELECT \ldots{} FOR UPDATE}, so the database serializes the competing transactions. Table~\ref{tab:td-transactions} lists the main functions.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.13}
+\begin{longtable}{@{}L{4.75cm}L{3.6cm}L{7.05cm}@{}}
+\caption{Transactional database functions}\label{tab:td-transactions}\\
+\toprule\rowcolor{LaneBlue}\thead{Function} & \thead{Model operation} & \thead{Rows changed together}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\thead{Function} & \thead{Model operation} & \thead{Rows changed together}\\\midrule\endhead
+\bottomrule\endfoot
+\code{save_task_revision()} & \textsf{M\_Task.\allowbreak saveRevision()} & Creates or updates the task, appends a numbered version, replaces the tag links and, for an accepted proposal, marks the proposal accepted.\\
+\code{create_workspace()} & \textsf{M\_Workspace.\allowbreak create()} & Checks access to the source task, then creates the workspace, the owner's membership, the first writing box and the question snapshot.\\
+\code{change_workspace_boxes()} & \textsf{M\_Workspace.\allowbreak changeBoxes()} & Adds a box or moves boxes to a new order, only for the lease holder. Renaming and deleting a box are separate writes.\\
+\code{save_and_release_workspace()} & \textsf{M\_EditingLease.\allowbreak saveAndRelease()} & Verifies the lease, writes the last pending documents and releases the lease; if any write is rejected, nothing is released.\\
+\code{start_feedback_job()} & \textsf{M\_FeedbackJob.\allowbreak start()} & Locks the lease and the writing box, rejects a second active review for the box and creates the job with a snapshot of the draft.\\
+\code{settle_feedback_job()} & \textsf{M\_FeedbackJob.\allowbreak settle()} & Locks the job; stores the result, applies it to the box, replacing all its comments and its remark, and charges the user once, or discards it without a charge if the draft or the membership changed.\\
+\code{complete_chat_turn()} & \textsf{M\_Conversation.\allowbreak completeTurn()} & Stores the reply and charges for it, and returns the reply's ID and the remaining credits; a repeated call for the same message returns the same values without a second charge.\\
+\code{adjust_credits()} & \textsf{M\_Profile.\allowbreak charge()} & Appends a ledger row and updates the balance. Account setup also writes the starting balance and bonus row directly.\\
+\code{admin_send_announcement()} & \textsf{M\_Announcement.\allowbreak send()} & Creates the announcement, one notification per recipient and the recipient count.\\
+\code{takeover_workspace_lock()} & \textsf{M\_EditingLease.\allowbreak takeOver()} & Locks the lease row, assigns the lease to the owner and returns the previous holder, whom the owner's browser then notifies with a \code{lock_takeover} broadcast.\\
+\end{longtable}}
+
+\subsection{Concurrent editing}\label{sec:td-concurrency}
+\paragraph{Problem.} The owner and up to two contributors may open the same workspace, and the editor does not merge concurrent changes to the same document.
+
+\paragraph{Decision.} An \emph{editing lease} (\textsf{M\_EditingLease}, at most one per workspace) gives one member the right to edit at a time. The holder renews it every 10\,s; a lease not renewed for 30\,s may be acquired by the next member, and the owner may take it over. The row-level policies on writing and planning boxes allow writes only by the current holder, so a member whose lease has expired cannot overwrite the holder's work even through the API. Lease changes are pushed to the other members through Realtime, which switches their view to the states of UI15. A network error during renewal only shows a connection warning; the lease counts as lost only when the database reports another holder. The lifecycles are specified in \figref{fig:sm-editing-lease} and \figref{fig:sm-lease-session}.
+
+\subsection{Save ordering and data consistency}\label{sec:td-save}
+\paragraph{Problem.} The editor saves in the background while the learner keeps typing. Saves travel over the network asynchronously, so a slow older save could arrive after a newer one and overwrite it; and the learner may leave the page while saves are still in flight.
+
+\paragraph{Decision.} The editor starts saving a response after the learner stops typing for 1.5\,s; for a plan, the delay is 1.2\,s. Each save captures the document's text at that moment, and the browser keeps a separate queue for each document, so saves reach the database in the order they were made (the Command pattern, Section~\ref{sec:pattern-command}). If the learner types again before a save finishes, the reply confirms only the earlier edit and the newer text stays unsaved until its own save succeeds (\figref{fig:sm-document-save}). A save that changes no row usually means an expired lease: the controller renews the lease once and retries, and a save that still fails stays queued for \emph{Retry saves} (UI15d).
+
+When the learner navigates elsewhere in Aieo, the workspace waits for the queued saves and then saves the rest and releases the lease in one transaction; if that fails, the error is only logged, because the editor is no longer shown, and earlier saves stay committed. When the tab is closed, the remaining writes and the release are sent as a best-effort request, so a crash or a lost request can still lose the last changes. A review never overwrites newer text, because the job keeps the draft it reviewed and is applied only if the box still contains it.
+
+\subsection{Failure recovery}\label{sec:td-recovery}
+\paragraph{Problem.} The feedback worker runs inside the web process (Section~\ref{sec:process}), the AI providers may be slow or unavailable, and a browser may lose its connection.
+
+\paragraph{Decision.}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Provider failures are retried.} Within each pass of a review, the worker retries a failed provider call and can fall back from Venice to OpenRouter, within a per-attempt and a per-job time limit (S8, NFR-R4).
+  \item \textbf{Stuck jobs are detected.} While the requester is watching, the browser asks the server to check for a stalled job after 30\,s and then every 10\,s. The server marks the requester's pending or running job as failed if it is over 60\,s old, its heartbeat is over 180\,s old and no worker in that process runs it (\figref{fig:sm-feedback-job}, NFR-A3). A restart interrupts the worker; the job record survives, but the review does not resume.
+  \item \textbf{Limits of the design.} Some request limits, such as the burst limit on task creation, and the set of running workers live in the memory of the single web process, so a restart clears them and interrupts running workers. The review and chat limits are counted from usage records in PostgreSQL over the last minute, hour and 24 hours, so they survive a restart.
+\end{itemize}
+
+\subsection{External service integration and idempotence}\label{sec:td-integration}
+\paragraph{External services.} Each external service is reached through one integration class of Section~\ref{sec:spec-I}. Replies from the AI providers are streamed, so progress and chat text appear while they are generated. Provider keys and the service-role key stay on the server (Section~\ref{sec:package-diagram}).
+
+\paragraph{Idempotence.} Atomicity (Section~\ref{sec:td-transactions}) means that related changes commit together; idempotence means that repeating a call is safe. Network calls can be repeated by retries, double clicks or reconnecting clients, so two operations are made safe to repeat:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item settling a job that has already been charged (\code{credits_used} is set) changes nothing, so a review is charged at most once;
+  \item completing a chat turn again for the same message ID returns the same reply ID and balance without a second charge.
+\end{itemize}
+Two further rules are uniqueness constraints rather than idempotence: a second active review for the same box is rejected, and the unique pair (\code{announcement_id}, \code{recipient_id}) prevents two notifications of one announcement for the same person. Sending an announcement twice still creates two announcements, which the administrator can see in the \emph{Sent} list (UI23).
+
+\subsection{Performance and security decisions}\label{sec:td-perf-sec}
+Direct database access from the browser, debounced saves, the dashboard's recent-copy cache (\textsf{C\_RecentCopyCache}) and partial indexes support NFR-P1--NFR-P5, which have not been measured. Besides authorization and the sanitizing and sandboxing of NFR-S5, the web service sends security headers, and continuous integration fails on dependencies with known high-severity vulnerabilities.
+
+\section{Design patterns}\label{sec:patterns}
+Aieo uses Command to queue saves, Adapter to call the review providers, and Observer to follow changes to a review~\cite{course,patterns}. Each is documented below with its participants, structure, interaction and realization. Other structures that resemble patterns, such as the React context that shares the session or the helper that wraps the Supabase client, are ordinary modules and are not claimed as patterns.
+
+\subsection{Command: ordered document saves}\label{sec:pattern-command}
+\paragraph{Problem.} Background saves of the same document must reach the database in the order they were made, must not be lost when one fails, and must save exactly the content that existed when the save was requested (Section~\ref{sec:td-save}).
+
+\paragraph{Reason.} Turning each save into a command that captures the content to write and knows how to execute itself lets an invoker queue, order and retry saves without knowing what they write.
+
+\paragraph{Participants.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Command}: \textsf{C\_SaveCommand}, with the frozen \textsf{UnsavedWrite}, a lasting link to its receiver (an association, captured as a function) and \texttt{execute()}.
+  \item \emph{Client}: \textsf{C\_DocumentSaveController}, which creates a command for each edit.
+  \item \emph{Invoker}: \textsf{C\_SaveQueue}, which keeps one chain per document key and decides when the unsaved marker may be cleared.
+  \item \emph{Receiver}: the document-save controller \textsf{C\_DocumentSaveController}, which writes the snapshot to \textsf{M\_WritingBox} or \textsf{M\_PlanningBox} through its \textsf{persistDocument()} method.
+\end{itemize}
+
+\begin{figure}[H]\centering\fitfig{\dfig{pattern-command-class}}
+\caption[Command pattern: structure]{Command pattern: class structure. The dashed ellipse is a UML collaboration naming the pattern roles.}
+\label{fig:pattern-command-class}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{pattern-command-seq}}
+\caption[Command pattern: interaction]{Command pattern: one save from an edit to the database.}
+\label{fig:pattern-command-seq}\end{figure}
+
+\paragraph{Realization.} In \code{save-queue.ts}, a factory function freezes the write and returns an object with \texttt{execute()}, and the queue appends it to a per-document promise chain; the document-save hook is the client. When the newest command for a document finishes, its chain entry is removed; only a successful save also clears the unsaved snapshot, so after a failure \emph{Retry saves} creates a fresh command from it (\figref{fig:pattern-command-seq}). Plain TypeScript objects and closures realize the roles; there is no class hierarchy.
+
+\paragraph{Advantages and limitations.} The queue orders saves without the editor knowing about them, retries are possible because a command can be executed again, and the receiver can change (writing or planning boxes) without changing the queue. The queue orders saves from one tab, and the lease excludes other accounts; two tabs signed in to the same account can still submit competing changes. Test TC13 (Table~\ref{tab:verification-cases}) shows why the snapshot matters: a save sends the text captured when it was queued, not later keystrokes.
+
+\subsection{Adapter: interchangeable AI providers}\label{sec:pattern-adapter}
+\paragraph{Problem.} Reviews can be produced by Venice or OpenRouter. The two services differ in request format, reasoning options and how they report token usage, but the worker must run a round, fall back to another provider and record usage in the same way for both.
+
+\paragraph{Reason.} Giving each provider an adapter that realizes one target interface lets the worker depend only on that interface.
+
+\paragraph{Participants.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Target}: the interface \textsf{I\_FeedbackProvider} with \texttt{review(request)}.
+  \item \emph{Adapters}: \textsf{I\_VeniceAdapter} (adds Venice parameters, requests high reasoning effort and estimates the reasoning share when Venice does not report it) and \textsf{I\_OpenRouterAdapter} (adds provider routing).
+  \item \emph{Adaptees}: the Venice and OpenRouter chat-completion APIs.
+  \item \emph{Client}: \textsf{C\_FeedbackWorker}, which runs, in order, the attempts that \code{feedbackAttempts()} returns for the chosen provider.
+\end{itemize}
+Both adapters use the shared utility \textsf{I\_ProviderStream} to read the event stream.
+
+\begin{figure}[H]\centering\fitfig{\dfig{pattern-adapter-class}}
+\caption[Adapter pattern: structure]{Adapter pattern: class structure.}
+\label{fig:pattern-adapter-class}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{pattern-adapter-seq}}
+\caption[Adapter pattern: interaction]{Adapter pattern: one review round through the Venice adapter.}
+\label{fig:pattern-adapter-seq}\end{figure}
+
+\paragraph{Realization.} One module of the feedback library declares the target type and the two adapter objects; a second module holds the stream reader that both adapters use.
+
+\paragraph{Advantages and limitations.} Both adapters return the same review format, so the retry loop can handle either service, and fallback between providers is a list of adapters. A third provider would also need changes to request validation, provider selection, configuration and a database constraint. Chat does not use this interface: it calls OpenRouter through \textsf{I\_ChatProviderClient}, so the two AI features are not yet interchangeable in the same way.
+
+\subsection{Observer: live updates from the database}\label{sec:pattern-observer}
+\paragraph{Problem.} Several views must react to changes made elsewhere: review progress, new notifications and the editing lease.
+
+\paragraph{Reason.} Letting each view subscribe to the changes it needs avoids polling every view and keeps the database unaware of who is watching.
+
+\paragraph{Participants.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Subject}: the Supabase Realtime channel (\textsf{I\_RealtimeChannel}), which publishes committed database row changes and broadcast messages.
+  \item \emph{Observers}: \textsf{C\_ReviewProgressObserver} (a feedback job), \textsf{C\_NotificationController} (new notifications) and \textsf{C\_EditingLeaseController} (the lease and take-over broadcasts).
+  \item \emph{Update interface}: a \textsf{ChangeCallback} registered with \texttt{on(event, filter, callback)}.
+\end{itemize}
+
+\begin{figure}[H]\centering\fitfig{\dfig{pattern-observer-class}}
+\caption[Observer pattern: structure]{Observer pattern: class structure.}
+\label{fig:pattern-observer-class}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{pattern-observer-seq}}
+\caption[Observer pattern: interaction]{Observer pattern: following the progress of a review.}
+\label{fig:pattern-observer-seq}\end{figure}
+
+\paragraph{Realization.} The subject is provided by \code{supabase-js}. Each observer opens a channel, registers its callback with \code{on()} and subscribes: \code{wait-for-job.ts} (review progress), the notifications provider and \code{lock.ts} (lease and take-over broadcast).
+
+\paragraph{Advantages and limitations.} Views update without reloading and without knowing who changed the data. Delivery is not guaranteed during a connection drop, so observers also read the current state (TC12); closing the progress view does not cancel the job.

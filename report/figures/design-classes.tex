@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\tikzset{cls/.style={rectangle split,rectangle split parts=3,draw=lineC,rectangle split uses custom fill,rectangle split part fill={LaneBlue,white,white},text width=5.65cm,align=left,every text node part/.style={align=left},inner sep=6pt}}
+\node[cls] (editor) at (0,0) {\textbf{V07\quad EditorBox}\nodepart{second}box : WritingBox\\mode : edit mode\strut\nodepart{third}+ onSave(id, html) : Promise\textless{}boolean\textgreater{}\\+ onAddAfter() : void};
+\node[cls] (plan) at (8.8,0) {\textbf{V08\quad PlanBox}\nodepart{second}box : PlanningBox\\draft : string\strut\nodepart{third}+ onSave(id, md) : void\\+ onAddAfter() : void};
+\node[cls] (hook) at (4.4,-4.4) {\textbf{C08\quad Document save hook}\nodepart{second}-- pending : number\\+ failed : boolean\nodepart{third}+ save(write) : Promise\textless{}boolean\textgreater{}\\+ retry() : Promise\textless{}void\textgreater{}};
+\node[cls] (queue) at (0,-9.2) {\textbf{C07\quad Document save queue}\nodepart{second}-- tails : Map\\-- unsaved : Map\nodepart{third}+ enqueue(command) : Promise\textless{}boolean\textgreater{}\\+ pending() : UnsavedWrite[]\\+ settled() : Promise\textless{}void\textgreater{}};
+\node[cls] (command) at (8.8,-9.2) {\guillemotleft interface\guillemotright\\\textbf{SaveCommand}\nodepart{second}+ write : UnsavedWrite \{readOnly\}\nodepart{third}+ execute() : Promise\textless{}boolean\textgreater{}};
+\draw[dep] (editor.south)--(0,-4.4)--(hook.west);
+\draw[dep] (plan.south)--(8.8,-4.4)--(hook.east);
+\node[guard,right=3pt] at (0,-2.15) {HTML via callback};
+\node[guard,left=3pt] at (8.8,-2.15) {Markdown via callback};
+\draw[dep] ([xshift=-1.1cm]hook.south)--(3.3,-6.83)--node[guard,above=2pt]{enqueues}(0,-6.83)--(queue.north);
+\draw[dep] ([xshift=1.1cm]hook.south)--(5.5,-6.83)--node[guard,above=2pt]{creates}(8.8,-6.83)--(command.north);
+\draw[dep] (queue.east)--node[guard,above=2pt]{executes}(command.west);
+\end{tikzpicture}

@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S1}\pdfbookmark[3]{S1 Browse and search tasks}{uc-S1}
+{\sffamily\large\bfseries S1\enspace Browse and search tasks\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S1} & \textbf{Browse and search tasks}\\\midrule[0.25pt]
+\thead{Actor} & Task browser\\\midrule[0.25pt]
+\thead{Usage} & Find a Task 1 visual or a Task 2 question to practice.\\\midrule[0.25pt]
+\thead{Activation event} & A visitor or signed-in learner opens the catalogue, changes a filter or searches.\\\midrule[0.25pt]
+\thead{Preconditions} & Anyone can browse public tasks. A private task is not listed; only its creator and the members of a workspace started from it can open it.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.90cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Task browser & Open the catalogue and choose all tasks, Task 1 or Task 2.\\\midrule[0.25pt]
+2 & System & List the featured tasks and the public tasks of the selected type.\\\midrule[0.25pt]
+3 & Task browser & Enter a search term or choose one or more tags.\\\midrule[0.25pt]
+4 & System & Filter the list by the chosen tags. For a search term, list the public tasks whose question contains the words or whose short ID matches.\\\midrule[0.25pt]
+5 & Task browser & Open a card to inspect the question and any diagram.\\\midrule[0.25pt]
+6 & System & Check access again. Show Start Writing to a signed-in learner or invite a visitor to sign in.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+4a & If no task matches, remove a tag or change the task type and repeat the search.\\\midrule[0.25pt]
+5a & A reader can inspect another card without opening a workspace.\\\midrule[0.25pt]
+6a & If the author has withdrawn the task, return to the results and choose another question.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The reader can inspect the selected question and any accompanying chart or diagram.\par}
+
+\smallskip{\sffamily\footnotesize FR2\hfill Activity on p.~\hyperref[act:S1]{\pageref*{act:S1}}\qquad Sequence on p.~\hyperref[seq:S1]{\pageref*{seq:S1}}\par}

@@ -1,0 +1,36 @@
+% Logical view: design packages and their dependencies (hand-drawn).
+\begin{tikzpicture}[x=1cm,y=1cm]
+\newcommand{\subpkg}[4]{% x, y(top), width, name
+  \node[draw=lineC,line width=.45pt,fill=white,anchor=north west,minimum width=#3cm,minimum height=.62cm,font=\ufont,inner sep=1pt] at (#1,#2) {#4};
+  \node[draw=lineC,line width=.45pt,fill=white,anchor=south west,minimum width=.5cm,minimum height=.18cm,inner sep=0pt] at (#1,#2) {};}
+% --- View
+\umlpackage{view}{0}{0}{11.4}{2.05}{View}
+\node[ulabel,anchor=north west,align=left] at (.2,-.15) {Pages, panels and dialogs: display state, accept input and check it before sending (22 classes, \texttt{V\_}).};
+\subpkg{0.3}{-1.1}{1.95}{Public pages}\subpkg{2.5}{-1.1}{1.85}{Task pages}\subpkg{4.6}{-1.1}{2.15}{Personal pages}
+\subpkg{7.0}{-1.1}{1.75}{Workspace}\subpkg{9.0}{-1.1}{2.1}{Administration}
+% --- Controller
+\umlpackage{ctrl}{0}{-3.2}{11.4}{2.05}{Controller}
+\node[ulabel,anchor=north west,align=left] at (.2,-3.35) {Browser hooks and server route handlers that check rules and coordinate a use case (26 classes, \texttt{C\_}).};
+\subpkg{0.3}{-4.3}{1.4}{Access}\subpkg{1.95}{-4.3}{1.3}{Tasks}\subpkg{3.5}{-4.3}{1.75}{Workspace}
+\subpkg{5.5}{-4.3}{3.05}{AI feedback and chat}\subpkg{8.8}{-4.3}{2.3}{Personal, admin}
+% --- Model
+\umlpackage{model}{0}{-6.4}{7.5}{2.05}{Model}
+\node[ulabel,anchor=north west,align=left] at (.2,-6.55) {Persistent domain classes. Their operations run in PostgreSQL\\as functions, triggers and row rules (26 classes, \texttt{M\_}).};
+\subpkg{0.3}{-7.55}{1.45}{Accounts}\subpkg{1.95}{-7.55}{1.1}{Tasks}\subpkg{3.25}{-7.55}{1.6}{Workspace}
+\subpkg{5.05}{-7.55}{.75}{AI}\subpkg{6.0}{-7.55}{1.2}{Notices}
+% --- Integration
+\umlpackage{integ}{8.3}{-6.4}{3.1}{2.05}{Integration}
+\node[ulabel,anchor=north west,align=left,text width=2.85cm] at (8.4,-6.55) {Gateways to Supabase Auth and Realtime, the AI providers and the embedding function (9 classes, \texttt{I\_}).};
+% --- Common types
+\umlpackage[PaleGray]{types}{12.25}{-1.25}{3.05}{4.85}{Common types}
+\node[ulabel,anchor=north west,align=left,text width=2.8cm] at (12.35,-1.4) {«enumeration» and «dataType» elements used by every package, such as \texttt{JobStatus}, \texttt{QuestionSnapshot} and \texttt{UnsavedWrite}.};
+% --- dependencies: from the dependent package to the package it depends on
+\draw[udep] (5.7,-2.05) -- node[ulabelbg,right=2pt]{«use»} (5.7,-2.78);
+\draw[udep] (3.7,-5.25) -- node[ulabelbg,right=2pt]{«call»} (3.7,-5.98);
+\draw[udep] (9.85,-5.25) -- node[ulabelbg,right=2pt]{«use»} (9.85,-5.98);
+\draw[udep] (0,-1.5) -- (-.5,-1.5) -- node[ulabelbg,pos=.5]{«use»\\[-1pt]read\\[-1pt]only} (-.5,-7.2) -- (0,-7.2);
+\draw[udep] (11.4,-1.6) -- (12.25,-1.6);
+\draw[udep] (11.4,-4.2) -- (12.25,-4.2);
+\draw[udep] (11.4,-7.3) -| (13.4,-6.1);
+\draw[udep] (3.75,-8.45) -- (3.75,-8.85) -| (14.7,-6.1);
+\end{tikzpicture}

@@ -1,0 +1,43 @@
+\phantomsection\label{uc:S14}\pdfbookmark[3]{S14 Save writing and leave}{uc-S14}
+{\sffamily\large\bfseries S14\enspace Save writing and leave\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S14} & \textbf{Save writing and leave}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Save the latest changes and let another member start editing.\\\midrule[0.25pt]
+\thead{Activation event} & The editor changes a draft and leaves the writing view.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner holds the workspace editing lease. Some changes may still be waiting to reach the server.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Edit the selected box.\\\midrule[0.25pt]
+2 & System & Group saves by document type and ID. Send the saves for each document in the order the learner made the edits.\\\midrule[0.25pt]
+3 & System & Record each successful save and keep any later edits in the queue.\\\midrule[0.25pt]
+4 & Learner & Check whether the changes have been saved, then leave the workspace.\\\midrule[0.25pt]
+5 & System & Collect any edits still in the editors and wait for the current saves to finish.\\\midrule[0.25pt]
+6 & System & Check the lease, save the remaining changes and release the lease in one transaction.\\\midrule[0.25pt]
+7 & System & Publish the release to the other members' browsers. A waiting member's browser then requests the lease (S4).\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & If a write fails while the editor is open, keep the latest changes in the browser and offer Retry saves.\\\midrule[0.25pt]
+6a & If any document fails to save, undo the writes of the final request; earlier saves stay committed. The editor has closed, so the failure is only logged, and the lease stays with the learner until it expires.\\\midrule[0.25pt]
+6b & If the browser closes unexpectedly, the last request may never reach the server. The learner may lose unsaved text.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} After the final save succeeds, another member can take over and see the latest saved version.\par}
+
+\smallskip{\sffamily\footnotesize FR4, FR9\hfill Activity on p.~\hyperref[act:S14]{\pageref*{act:S14}}\qquad Sequence on p.~\hyperref[seq:S14]{\pageref*{seq:S14}}\par}

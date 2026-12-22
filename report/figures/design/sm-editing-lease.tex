@@ -1,0 +1,38 @@
+% State machine of M_EditingLease (the editing lease of one workspace) -- hand-drawn.
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2.1mm,width=1.6mm]}]
+\tikzset{tr/.style={uline,->},lab/.style={tlabel,align=left}}
+% ---------------------------------------------------------------- Free
+\node[uinit] (i0) at (3.75,.95) {};
+\node[ustatebig,minimum width=4.5cm,text width=4.2cm,anchor=north west] (free) at (1.5,.05) {\textbf{Free}\nodepart{two}no lease row: no member may change\\the workspace documents};
+\draw[tr] (i0) -- node[lab,right=2pt]{workspaceCreated()} (free.north-|i0);
+% ---------------------------------------------------------------- Leased (composite)
+\node[ucomposite,minimum width=14.2cm,minimum height=7.2cm,anchor=north west] (lsd) at (.6,-2.6) {};
+\node[font=\ufont\bfseries,anchor=north west] at (.75,-2.65) {Leased};
+\draw[uline] (.6,-3.1) -- (14.8,-3.1);
+\node[font=\ufont,anchor=north west,align=left] at (.75,-3.15) {lockedBy = holder; one lease row per workspace};
+\node[ustatebig,text width=4.9cm,anchor=north west] (held) at (1.2,-4.15) {\textbf{Held}\nodepart{two}%
+renew() [caller = holder $\wedge$ member] / heartbeatAt := now\\
+acquire() [caller = holder] / heartbeatAt := now\\
+acquire() [caller $\neq$ holder] / reply holder\\
+do / holder may change the documents};
+\node[ustatebig,text width=3.9cm,anchor=north west] (stale) at (10.4,-4.15) {\textbf{Stale}\nodepart{two}%
+lease reported as free;\\holder's document changes refused\\until the lease is renewed};
+% Held <-> Stale
+\draw[tr] (held.east|-0,-4.75) -- node[lab,above=1pt,align=center]{when(now $-$ heartbeatAt $\geq$ 30\,s)} (stale.west|-0,-4.75);
+\draw[tr] (stale.west|-0,-5.3) -- node[lab,below=1pt,align=center]{acquire() [caller is a member]\\/ lockedBy, heartbeatAt := caller, now} (held.east|-0,-5.3);
+\draw[tr] (11.3,-5.62) -- (11.3,-6.75) -- node[lab,below=1pt,align=center,pos=.45]{takeOver() [caller is the owner]\\/ lockedBy, heartbeatAt := caller, now} (5.4,-6.75) -- (5.4,-6.27);
+\draw[tr] (13.4,-5.62) -- (13.4,-7.95) -- node[lab,below=1pt,align=center,pos=.45]{renew() [caller = holder $\wedge$ member] / heartbeatAt := now} (4.1,-7.95) -- (4.1,-6.27);
+% self-transition on Held
+\draw[tr] (1.75,-6.27) -- (1.75,-8.75) -- (2.75,-8.75) -- (2.75,-6.27);
+\node[lab,anchor=north west] at (1.65,-8.82) {takeOver() [caller is the owner $\wedge$ caller $\neq$ holder] / lockedBy, heartbeatAt := caller, now};
+% ---------------------------------------------------------------- Free -> Held
+\draw[tr] (2.0,-1.02) -- node[lab,right=1pt,pos=.27]{acquire()\\{}[caller is a member]\\/ lockedBy := caller} (2.0,-4.15);
+\draw[tr] (5.0,-1.02) -- node[lab,right=1pt,pos=.27]{takeOver()\\{}[caller is the owner]\\/ lockedBy := caller} (5.0,-4.15);
+% ---------------------------------------------------------------- Leased -> Free
+\draw[tr] (8.0,-2.6) -- node[lab,right=1pt,pos=.45]{release() [caller = holder]\\/ delete lease row} (8.0,-.75) -- (free.east|-0,-.75);
+\draw[tr] (12.0,-2.6) -- node[lab,right=1pt,pos=.5]{saveAndRelease(writes)\\{}[caller = holder $\wedge$ member\\$\wedge$ every write accepted]\\/ renew, apply writes,\\delete lease row} (12.0,-.25) -- (free.east|-0,-.25);
+% ---------------------------------------------------------------- final
+\node[ufinal] (fin) at (13.5,-10.9) {};
+\draw[tr] (13.5,-9.8) -- node[lab,right=1pt]{workspaceDeleted()\\/ delete lease row} (fin);
+\draw[tr] (free.west|-0,-.5) -- (.2,-.5) -- (.2,-10.9) -- node[lab,above=1pt]{workspaceDeleted()} (fin);
+\end{tikzpicture}

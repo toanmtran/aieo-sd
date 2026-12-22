@@ -1,0 +1,43 @@
+\phantomsection\label{uc:R2}\pdfbookmark[3]{R2 Take over editing}{uc-R2}
+{\sffamily\large\bfseries R2\enspace Take over editing\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{R2} & \textbf{Take over editing}\\\midrule[0.25pt]
+\thead{Actor} & Workspace owner\\\midrule[0.25pt]
+\thead{Usage} & Take back control of editing from a contributor.\\\midrule[0.25pt]
+\thead{Activation event} & The owner decides to take over editing.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner owns the workspace and has opened it while a contributor holds the editing lease.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Workspace owner & Open the workspace while a contributor is editing.\\\midrule[0.25pt]
+2 & System & Identify the current editor and offer the owner the option of taking over.\\\midrule[0.25pt]
+3 & Workspace owner & Choose to take over editing.\\\midrule[0.25pt]
+4 & System & Check that the person requesting the transfer owns the workspace, then give them the lease.\\\midrule[0.25pt]
+5 & System & Notify the other browsers so they can check who holds the lease.\\\midrule[0.25pt]
+6 & Workspace owner & Resume work from the last saved version.\\\midrule[0.25pt]
+7 & System & Reject later saves from the previous editor unless they regain the lease.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & The owner can wait until the contributor releases the lease or stops renewing it for 30 seconds.\\\midrule[0.25pt]
+4a & Reject a takeover request from anyone other than the owner. The current editor keeps the lease.\\\midrule[0.25pt]
+5a & If a browser misses the notice, the database detects the change at the next renewal or save.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The owner can edit the last version saved on the server. Any unsaved text in the contributor's browser stays there.\par}
+
+\smallskip{\sffamily\footnotesize FR9\hfill Activity on p.~\hyperref[act:R2]{\pageref*{act:R2}}\qquad Sequence on p.~\hyperref[seq:R2]{\pageref*{seq:R2}}\par}

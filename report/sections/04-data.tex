@@ -1,0 +1,118 @@
+\section{Data storage design}\label{sec:db}
+
+\subsection{Database overview}\label{sec:db-overview}
+Aieo stores its persistent data in PostgreSQL~15, hosted by Supabase. A relational database was chosen because the data is strongly connected (tasks, versions, workspaces, boxes, comments and charges refer to each other), because several operations must change related rows in one transaction, and because PostgreSQL's row-level security lets the database authorize every request that the browser sends directly~\cite{supabase-rls}. The catalogue searches public tasks with two case-insensitive pattern queries, by short ID and by the words of the question in the order entered, and puts ID matches first; a separate signed-in search endpoint uses PostgreSQL full-text search. The \code{vector} extension (pgvector) stores the 384-dimensional embeddings with which the task creation form suggests similar tasks. User identities live in Supabase's \code{auth.users} table; the application's \code{profiles} table refers to it one to one.
+
+The \emph{effective schema} described in this section is the schema built by the continuous-integration step \code{npm}\ \code{run}\ \code{db:verify}: it starts a local PostgreSQL instance with PGlite, creates the Supabase roles and authentication objects it needs, and loads \code{schema.sql}, then \code{seed.sql}, then migrations \code{001}--\code{075} in order. It was read from that database (\code{information_schema} and \code{pg_catalog}) rather than from individual migration files, so later changes such as dropped columns and replaced functions are already included. It contains 31 tables, 239 columns, 115 constraints, 89 indexes, 83 row-level security policies and 23 triggers; row-level security is enabled on every table. Nine tables are published to Supabase Realtime so that browsers can observe changes: \code{ai_feedback_jobs}, \code{comments}, \code{notifications}, \code{planning_boxes}, \code{profiles}, \code{task_contributions}, \code{workspace_locks}, \code{writing_box_remarks} and \code{writing_boxes}.
+
+The tables fall into six groups by responsibility, which are also used for the entity relationship diagrams and the table specifications: \emph{accounts and credits} (who the user is, whether they may use paid features, their credit ledger and request logs); \emph{tasks, versions and proposals} (the question bank with its history, corrections, tags and likes); \emph{workspaces and documents} (a workspace, its members, the editing lease and the documents and annotations inside it); \emph{vocabulary} (personal phrases and tags); \emph{AI feedback and chat} (review jobs, provider calls, prompt templates and chat conversations); and \emph{notifications and announcements}. Table~\ref{tab:db-tables} assigns every table to its group.
+
+\paragraph{From design classes to tables.} Table~\ref{tab:db-class-map} maps every model class of Section~\ref{sec:spec-M} to the tables that store it. The mapping is not one to one. A many-to-many association between classes becomes an association table (\code{task_tags}, \code{vocab_item_tags}); an association attribute such as a like becomes its own table (\code{task_likes}); two classes with the same structure share one class but keep separate tables (\code{ai_feedback_usage} and \code{chat_usage} for \textsf{M\_RequestLog}); and an attribute derived from a list, such as \textsf{M\_Profile.isElevated}, is stored in a separate table (\code{elevated_users}) and computed by a function.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{3.7cm}L{5.2cm}L{6.5cm}@{}}
+\caption{Model classes and the tables that store them}\label{tab:db-class-map}\\
+\toprule\rowcolor{LaneBlue}\thead{Model class} & \thead{Tables} & \thead{Notes}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\thead{Model class} & \thead{Tables} & \thead{Notes}\\\midrule\endhead
+\bottomrule\endfoot
+\textsf{M\_Profile} & \code{profiles}, \code{elevated_users} & \code{profiles.id} is also the key of \code{auth.users}; triggers on \code{auth.users} create and update the profile.\\
+\textsf{M\_Subscription} & \code{subscriptions} & \\
+\textsf{M\_CreditTransaction} & \code{credit_transactions} & Ledger; \code{profiles.credits} holds the running balance.\\
+\textsf{M\_RequestLog} & \code{ai_feedback_usage}, \code{chat_usage} & One class for two tables of the same shape.\\
+\textsf{M\_Task} & \code{tasks}, \code{task_likes} & The like is an association between a profile and a task.\\
+\textsf{M\_TaskVersion} & \code{task_versions} & \\
+\textsf{M\_TaskProposal} & \code{task_contributions} & \\
+\textsf{M\_Tag} & \code{tags}, \code{task_tags} & \code{task_tags} implements the many-to-many association with \textsf{M\_Task}.\\
+\textsf{M\_FeaturedTask} & \code{featured_tasks} & \\
+\textsf{M\_Workspace} & \code{projects} & \\
+\textsf{M\_Membership} & \code{project_contributors} & Composite primary key (\code{project_id}, \code{user_id}).\\
+\textsf{M\_EditingLease} & \code{workspace_locks} & At most one row per workspace (\code{project_id} is the primary key).\\
+\textsf{M\_WritingBox}, \textsf{M\_PlanningBox} & \code{writing_boxes}, \code{planning_boxes} & \\
+\textsf{M\_Comment}, \textsf{M\_BoxRemark} & \code{comments}, \code{writing_box_remarks} & One remark per author and box (unique pair).\\
+\textsf{M\_VocabularyEntry} & \code{vocab_items}, \code{vocab_item_tags} & \code{vocab_item_tags} implements the many-to-many association with \textsf{M\_VocabularyTag}.\\
+\textsf{M\_VocabularyTag} & \code{vocab_tags} & Unique name per user.\\
+\textsf{M\_FeedbackJob}, \textsf{M\_AICallRecord} & \code{ai_feedback_jobs}, \code{ai_feedback_calls} & \\
+\textsf{M\_Conversation}, \textsf{M\_ChatMessage} & \code{chat_conversations}, \code{chat_messages} & \\
+\textsf{M\_PromptTemplate} & \code{ai_prompts} & Readable only with the service-role key.\\
+\textsf{M\_Notification}, \textsf{M\_Announcement}, \textsf{M\_SpecialMessage} & \code{notifications}, \code{announcements}, \code{special_messages} & One notification per announcement and recipient (unique pair).\\
+\end{longtable}}
+
+\subsection{Entity relationship diagrams}\label{sec:erd}
+The diagrams use crow's-foot notation~\cite{course}. Each relationship line connects a foreign key to the key it references. The symbol at each end gives the cardinality: a bar is \emph{exactly one}, a circle and bar \emph{zero or one}, a crow's foot with a bar \emph{one or more}, and a crow's foot with a circle \emph{zero or more}. The referencing end is optional (a circle on the referenced side) when the foreign key column may be null. In the group diagrams, \textbf{PK} marks primary-key columns, \textbf{FK} marks foreign-key columns, an underlined name belongs to the primary key, and an italic name is a nullable column. Every relationship drawn is a foreign-key constraint of the effective schema; no logical-only relationship is drawn.
+
+\figref{fig:erd-overview} gives an overview of all 31 tables, coloured by group, without columns. Because almost every table refers to \code{profiles}, those relationships are omitted from the overview and the referencing tables are marked with $\dagger$; they appear in the group diagrams. The six group diagrams (\figref{fig:erd-accounts}--\figref{fig:erd-communication}) together show every table with all its columns and every foreign key of the schema. A table from another group is drawn with its key only.
+
+\begin{figure}[H]\centering\fitfig{\dfig{erd-overview}}
+\caption[ERD overview]{Overview of the database schema. Tables marked $\dagger$ also reference \code{profiles}; those relationships appear in the group diagrams.}
+\label{fig:erd-overview}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{erd-accounts}}
+\caption[ERD: accounts and credits]{Accounts and credits.}
+\label{fig:erd-accounts}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{erd-tasks}}
+\caption[ERD: tasks, versions and proposals]{Tasks, versions and proposals.}
+\label{fig:erd-tasks}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{erd-workspaces}}
+\caption[ERD: workspaces and documents]{Workspaces and documents.}
+\label{fig:erd-workspaces}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{erd-vocabulary}}
+\caption[ERD: vocabulary]{Vocabulary.}
+\label{fig:erd-vocabulary}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{erd-ai}}
+\caption[ERD: AI feedback and chat]{AI feedback and chat.}
+\label{fig:erd-ai}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{erd-communication}}
+\caption[ERD: notifications and announcements]{Notifications and announcements.}
+\label{fig:erd-communication}\end{figure}
+\FloatBarrier
+
+\subsection{Table specifications}\label{sec:db-specs}
+Table~\ref{tab:db-tables} lists every table. Each specification gives the index, field name, SQL data type, whether the field may be null, its constraints (primary and foreign keys with their referential actions, unique and check constraints, defaults, generated values) and a description. Composite keys and triggers are listed below the fields; the row-level security rules are summarized in Section~\ref{sec:td-auth}.
+
+\input{sections/04-db-inventory}
+
+\subsubsection*{Accounts and credits}
+\input{sections/db/accounts}
+\subsubsection*{Tasks, versions and proposals}
+\input{sections/db/tasks}
+\subsubsection*{Workspaces and documents}
+\input{sections/db/workspaces}
+\subsubsection*{Vocabulary}
+\input{sections/db/vocabulary}
+\subsubsection*{AI feedback and chat}
+\input{sections/db/ai}
+\subsubsection*{Notifications and announcements}
+\input{sections/db/communication}
+
+\subsection{Normalization and integrity}\label{sec:db-normalization}
+\paragraph{Normalization.} The schema follows the usual relational decomposition. Most tables have a single-column \code{uuid} key. The four association tables \code{task_tags}, \code{task_likes}, \code{vocab_item_tags} and \code{project_contributors} use the pair of foreign keys as a composite key. \code{elevated_users.email}, \code{ai_prompts.key} and \code{special_messages.key} are text keys, and \code{featured_tasks.id} is an integer. Three tables use a foreign key as their primary key: \code{profiles.id} is the authentication user's ID, \code{subscriptions.user_id} the profile's ID and \code{workspace_locks.project_id} the workspace's ID. Repeating groups are stored as rows of their own table: boxes of a workspace, versions of a task, messages of a conversation, tags of a task. Non-key facts about another entity are referenced rather than copied, with the deliberate exceptions listed below. Four columns hold JSON whose inner structure is not decomposed: \code{chat_messages.tags}, \code{comments.span_data}, \code{notifications.data} and \code{projects.question_snapshot}.
+
+\paragraph{Historical snapshots.} Some values are copied on purpose because they must not change when the source changes:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \code{task_versions} stores the full content of a task at each revision (prompt, diagram, \code{tags_snapshot}). Restoring a version copies these values back into \code{tasks}; the history itself is never updated.
+  \item \code{task_contributions} stores the proposed content in the same shape, so the owner reviews exactly what was proposed even if the task changes meanwhile.
+  \item \code{projects.question_snapshot} and \code{question_version_id} record the question that a workspace was started from. If the author later corrects the catalogue entry, the learner can still read the original question beside their draft.
+  \item \code{ai_feedback_jobs.source_content_html} stores the draft that a review was requested for. \code{settle_feedback_job} compares it with the current box and discards the review, without a charge, if the draft has changed.
+  \item \code{comments.quoted_text} keeps the passage that a comment was written about; \code{notifications.data} keeps the excerpt shown in the notice.
+\end{itemize}
+
+\paragraph{Cached and derived values.} Other copies exist for speed and are maintained by the database in the same transaction as their source:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \code{profiles.credits} is the running balance of \code{credit_transactions}. Normal charges go through \code{adjust_credits()}, which inserts the ledger row and updates the balance together; account setup also writes the starting balance and inserts the bonus row directly. The balance is therefore a cache of the ledger, not an independent fact.
+  \item \code{tasks.like_count} and \code{tags.task_count} are kept by insert and delete triggers on \code{task_likes} and \code{task_tags}. \code{tasks.workspace_count} counts workspaces ever started from the task and is increased by a trigger on \code{projects}.
+  \item \code{tasks.tags_snapshot} repeats the tag names of \code{task_tags} so that a task card can be shown without a join; \code{save_task_revision()} writes both.
+  \item \code{tasks.search_vector} is a generated column (\code{GENERATED}\ \code{ALWAYS}\ \code{AS} a text-search vector of the prompt and short ID), and after a task is created Aieo attempts to store \code{tasks.embedding}, computed by the Edge Function \code{embed}; if this fails, the task stays saved without one.
+\end{itemize}
+
+\paragraph{Integrity mechanisms.} Data integrity is enforced at four levels:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Declarative constraints}: primary keys, 7 unique constraints (for example one version number per task and one notification per announcement and recipient), check constraints on status and type columns, and foreign keys with explicit referential actions (\code{ON}\ \code{DELETE}\ \code{CASCADE} for parts that live and die with their whole, such as boxes of a workspace; \code{SET}\ \code{NULL} where a record must outlive what it refers to, such as a task whose creator's profile is deleted or a workspace whose source task is deleted). Of the 52 foreign keys, 38 cascade, 11 set null and 3 have no action, so the referenced row cannot be deleted while it is referenced.
+  \item \textbf{Row-level security}: 83 policies decide which rows each user may read and change (Section~\ref{sec:td-auth}). Four tables have no policy, so the browser cannot read or write them directly: \code{ai_feedback_calls}, \code{ai_prompts}, \code{elevated_users} and \code{special_messages}; selected rows are returned only by functions that check the caller's role.
+  \item \textbf{Transactional functions}: operations that change several rows run as one PL/pgSQL function (Table~\ref{tab:td-transactions}).
+  \item \textbf{Triggers}: 23 triggers maintain the counters above, update timestamps, create notifications when a contributor is added or a proposal is sent or reviewed, and guard the source task of a workspace (\code{guard_project_source}).
+\end{enumerate}

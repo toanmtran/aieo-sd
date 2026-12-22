@@ -1,0 +1,29 @@
+\begin{swimlane}{Learner/6.3,Aieo/8.8}{S7\quad Organize writing boxes}{The learner holds the editing lease for this workspace.}{The boxes keep their IDs when the learner changes their order.}
+\node[start] (zero) at (3.15,-0.54) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.47) {Choose Add or Move};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.24) {Check the box limit};
+\node[decision] (gate) at (10.7,-3.35) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.35) {Use an existing box};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.72) {Determine target position};
+\node[act,text width=4.25cm,minimum height=7mm] (input) at (3.15,-5.49) {Confirm the new position};
+\node[act,text width=4.25cm,minimum height=7mm] (process) at (10.7,-6.26) {Save the new order};
+\node[decision] (outcome) at (10.7,-7.37) {};
+\node[act,text width=4.25cm,minimum height=7mm] (alternative) at (3.15,-7.37) {Review the saved order};
+\node[act,text width=4.25cm,minimum height=7mm] (result) at (10.7,-8.81) {Reorder boxes by ID};
+\node[end] (final) at (10.7,-9.80) {};
+\draw[flow] (zero)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[at limit]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[allowed]}(proceed.north);
+\draw[flow] (proceed.west) -| (input.north);
+\draw[flow] (input.east) -| (process.north);
+\draw[flow] (process)--(outcome);
+\draw[flow] (outcome.west)--node[guard,above=1pt]{[rejected]}(alternative.east);
+\draw[flow] (outcome.south)--node[guard,right=2pt]{[saved]}(result.north);
+\draw[flow] (result)--(final);
+\node[end] (stop1) at (3.15,-4.34) {};
+\draw[flow] (fail)--(stop1);
+\node[end] (stop2) at (3.15,-8.36) {};
+\draw[flow] (alternative)--(stop2);
+\end{swimlane}

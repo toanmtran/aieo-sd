@@ -1,0 +1,58 @@
+\begin{tikzpicture}[sd]
+% sd U3 Sign out  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-10.600);
+\draw[sdframe,fill=white] (0,0) -- (2.168,0) -- (2.168,-0.26) -- (2.008,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace U3\enspace Sign out};
+\sdActorIcon{1.138}{-0.980}
+\node[sdname] at (1.138,-1.380) {Learner};
+\sdBoundaryIcon{4.779}{-0.980}
+\node[sdname] at (4.779,-1.380) {{\underline{:AccountMenu}}};
+\sdControlIcon{8.347}{-0.980}
+\node[sdname] at (8.347,-1.380) {{\underline{:SignIn}}\\{\underline{Control}}};
+\sdBoundaryIcon{11.916}{-0.980}
+\node[sdname] at (11.916,-1.380) {{\underline{:IdentityService}}\\{\underline{Interface}}};
+\sdActorIcon{15.484}{-0.980}
+\node[sdname] at (15.484,-1.380) {Identity\\service};
+\draw[sdlife] (1.138,-1.730) -- (1.138,-10.480);
+\draw[sdlife] (4.779,-1.730) -- (4.779,-10.480);
+\draw[sdlife] (8.347,-2.040) -- (8.347,-10.480);
+\draw[sdlife] (11.916,-2.040) -- (11.916,-10.480);
+\draw[sdlife] (15.484,-2.040) -- (15.484,-10.480);
+\draw[sdframe] (0.798,-7.710) rectangle (5.219,-10.020);
+\draw[sdsep] (0.798,-8.720) -- (5.219,-8.720);
+\draw[sdbar] (4.689,-2.570) rectangle (4.869,-3.330);
+\draw[sdbar] (8.357,-4.850) rectangle (8.537,-5.150);
+\draw[sdbar] (15.394,-6.150) rectangle (15.574,-6.600);
+\draw[sdbar] (11.826,-5.640) rectangle (12.006,-6.910);
+\draw[sdbar] (8.257,-4.330) rectangle (8.437,-7.530);
+\draw[sdbar] (4.689,-3.820) rectangle (4.869,-10.140);
+\draw[sdbar] (1.048,-2.360) rectangle (1.228,-10.250);
+\draw[sdframe,fill=white] (0.798,-7.710) -- (1.455,-7.710) -- (1.455,-7.910) -- (1.335,-8.030) -- (0.798,-8.030) -- cycle;
+\node[sdop,anchor=west] at (0.888,-7.870) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.575,-7.745) {[session ended]};
+\node[sdguard,anchor=north west,align=left] at (1.575,-8.785) {[connection failed]};
+\draw[sdsync] (1.228,-2.570) -- (4.689,-2.570);
+\draw[sdreply] (4.689,-3.330) -- (1.228,-3.330);
+\draw[sdsync] (1.228,-3.820) -- (4.689,-3.820);
+\draw[sdsync] (4.869,-4.330) -- (8.257,-4.330);
+\draw[sdsync] (8.437,-4.580) -- (8.957,-4.580) -- (8.957,-4.850) -- (8.537,-4.850);
+\draw[sdsync] (8.437,-5.640) -- (11.826,-5.640);
+\draw[sdsync] (12.006,-6.150) -- (15.394,-6.150);
+\draw[sdreply] (15.394,-6.600) -- (12.006,-6.600);
+\draw[sdreply] (11.826,-6.910) -- (8.437,-6.910);
+\draw[sdreply] (8.257,-7.530) -- (4.869,-7.530);
+\draw[sdasync] (4.689,-8.580) -- (1.228,-8.580);
+\draw[sdasync] (4.689,-9.840) -- (1.228,-9.840);
+\node[sdmsg,anchor=south] at (2.958,-2.535) {openMenu()};
+\node[sdmsg,anchor=south] at (2.958,-3.295) {account name,\\Sign out option};
+\node[sdmsg,anchor=south] at (2.958,-3.785) {signOut()};
+\node[sdmsg,anchor=south] at (6.563,-4.295) {signOut()};
+\node[sdmsg,anchor=west] at (9.037,-4.715) {clearLocalProfile()};
+\node[sdmsg,anchor=south] at (10.131,-5.605) {endSession()};
+\node[sdmsg,anchor=south] at (13.700,-6.115) {revokeSession(session)};
+\node[sdmsg,anchor=south] at (13.700,-6.565) {confirmation or error};
+\node[sdmsg,anchor=south] at (10.131,-6.875) {result};
+\node[sdmsg,anchor=south] at (6.563,-7.495) {signed out, or session\\may remain};
+\node[sdmsg,anchor=south] at (2.958,-8.545) {showPublicHome()};
+\node[sdmsg,anchor=south] at (2.958,-9.805) {showPublicHome()\\(reload to check the session)};
+\end{tikzpicture}

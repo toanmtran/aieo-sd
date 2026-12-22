@@ -1,0 +1,96 @@
+\begin{tikzpicture}[sd]
+% sd S8c Settle the review  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-17.810);
+\draw[sdframe,fill=white] (0,0) -- (3.193,0) -- (3.193,-0.26) -- (3.033,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S8c\enspace Settle the review};
+\sdActorIcon{1.138}{-0.980}
+\node[sdname] at (1.138,-1.380) {Learner};
+\sdBoundaryIcon{3.112}{-0.980}
+\node[sdname] at (3.112,-1.380) {{\underline{:Writing}}\\{\underline{Editor}}};
+\sdBoundaryIcon{4.895}{-0.980}
+\node[sdname] at (4.895,-1.380) {{\underline{:Feedback}}\\{\underline{Panel}}};
+\sdControlIcon{7.634}{-0.980}
+\node[sdname] at (7.634,-1.380) {{\underline{:Feedback}}\\{\underline{Control}}};
+\sdEntityIcon{10.756}{-0.980}
+\node[sdname] at (10.756,-1.380) {{\underline{:FeedbackJob}}};
+\sdEntityIcon{12.436}{-0.980}
+\node[sdname] at (12.436,-1.380) {{\underline{:WritingBox}}};
+\sdEntityIcon{14.054}{-0.980}
+\node[sdname] at (14.054,-1.380) {{\underline{:Membership}}};
+\sdEntityIcon{15.498}{-0.980}
+\node[sdname] at (15.498,-1.380) {{\underline{:Profile}}};
+\draw[sdlife] (1.138,-1.730) -- (1.138,-17.690);
+\draw[sdlife] (3.112,-2.040) -- (3.112,-17.690);
+\draw[sdlife] (4.895,-2.040) -- (4.895,-17.690);
+\draw[sdlife] (7.634,-2.040) -- (7.634,-17.690);
+\draw[sdlife] (10.756,-1.730) -- (10.756,-17.690);
+\draw[sdlife] (12.436,-1.730) -- (12.436,-17.690);
+\draw[sdlife] (14.054,-1.730) -- (14.054,-17.690);
+\draw[sdlife] (15.498,-1.730) -- (15.498,-17.690);
+\draw[sdframe] (0.798,-6.390) rectangle (15.920,-17.210);
+\draw[sdsep] (0.798,-13.800) -- (15.920,-13.800);
+\draw[sdsep] (0.798,-15.800) -- (15.920,-15.800);
+\draw[sdbar] (7.644,-3.090) rectangle (7.824,-3.390);
+\draw[sdbar] (10.666,-3.880) rectangle (10.846,-4.330);
+\draw[sdbar] (12.346,-4.820) rectangle (12.526,-5.270);
+\draw[sdbar] (13.964,-5.760) rectangle (14.144,-6.210);
+\draw[sdbar] (12.346,-7.570) rectangle (12.526,-7.870);
+\draw[sdbar] (10.666,-8.340) rectangle (10.846,-8.790);
+\draw[sdbar] (15.408,-9.280) rectangle (15.588,-9.730);
+\draw[sdbar] (10.666,-10.220) rectangle (10.846,-10.520);
+\draw[sdbar] (3.022,-11.970) rectangle (3.202,-12.600);
+\draw[sdbar] (4.805,-13.380) rectangle (4.985,-13.680);
+\draw[sdbar] (10.666,-14.610) rectangle (10.846,-14.910);
+\draw[sdbar] (4.805,-15.380) rectangle (4.985,-15.680);
+\draw[sdbar] (7.544,-2.570) rectangle (7.724,-17.330);
+\draw[sdframe,fill=white] (7.214,-16.320) rectangle (11.519,-16.990);
+\draw[sdframe,fill=white] (7.214,-16.320) -- (7.734,-16.320) -- (7.734,-16.520) -- (7.614,-16.640) -- (7.214,-16.640) -- cycle;
+\node[sdop] at (7.444,-16.480) {ref};
+\node[sdtext] at (9.617,-16.705) {Stop an active review (S16)};
+\draw[sdframe,fill=white] (0.798,-6.390) -- (1.455,-6.390) -- (1.455,-6.590) -- (1.335,-6.710) -- (0.798,-6.710) -- cycle;
+\node[sdop,anchor=west] at (0.888,-6.550) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.575,-6.425) {[job running, draft unchanged, requester still a member]};
+\node[sdguard,anchor=north west,align=left] at (1.575,-13.865) {[job running; draft changed or access lost]};
+\node[sdguard,anchor=north west,align=left] at (1.575,-15.865) {[job already aborted: status and draft kept]};
+\draw[sdasync] (0.000,-2.570) -- (7.544,-2.570);
+\draw[sdsync] (7.724,-2.820) -- (8.244,-2.820) -- (8.244,-3.090) -- (7.824,-3.090);
+\draw[sdsync] (7.724,-3.880) -- (10.666,-3.880);
+\draw[sdreply] (10.666,-4.330) -- (7.724,-4.330);
+\draw[sdsync] (7.724,-4.820) -- (12.346,-4.820);
+\draw[sdreply] (12.346,-5.270) -- (7.724,-5.270);
+\draw[sdsync] (7.724,-5.760) -- (13.964,-5.760);
+\draw[sdreply] (13.964,-6.210) -- (7.724,-6.210);
+\draw[sdsync] (7.724,-7.570) -- (12.346,-7.570);
+\draw[sdsync] (7.724,-8.340) -- (10.666,-8.340);
+\draw[sdreply] (10.666,-8.790) -- (7.724,-8.790);
+\draw[sdsync] (7.724,-9.280) -- (15.408,-9.280);
+\draw[sdreply] (15.408,-9.730) -- (7.724,-9.730);
+\draw[sdsync] (7.724,-10.220) -- (10.666,-10.220);
+\draw[sdasync] (7.544,-11.970) -- (3.202,-11.970);
+\draw[sdasync] (3.022,-12.480) -- (1.138,-12.480);
+\draw[sdasync] (7.544,-13.380) -- (4.985,-13.380);
+\draw[sdsync] (7.724,-14.610) -- (10.666,-14.610);
+\draw[sdasync] (7.544,-15.380) -- (4.985,-15.380);
+\draw[sdframe,fill=white] (10.996,-10.680) -- (13.791,-10.680) -- (13.951,-10.840) -- (13.951,-11.460) -- (10.996,-11.460) -- cycle;
+\draw[sdframe] (13.791,-10.680) -- (13.791,-10.840) -- (13.951,-10.840);
+\node[sdtext,anchor=west,align=left] at (11.136,-11.070) {\{checks and writes form\\one transaction\}};
+\node[sdmsg,anchor=south] at (3.772,-2.535) {settle(jobId, reply)};
+\node[sdmsg,anchor=west] at (8.324,-2.955) {parse(markedUpText)};
+\node[sdmsg,anchor=south] at (9.195,-3.845) {currentStatus()};
+\node[sdmsg,anchor=south] at (9.195,-4.295) {running or ended};
+\node[sdmsg,anchor=south] at (10.035,-4.785) {matches(snapshot)};
+\node[sdmsg,anchor=south] at (10.035,-5.235) {unchanged?};
+\node[sdmsg,anchor=south] at (10.844,-5.725) {isMember(user, workspace)};
+\node[sdmsg,anchor=south] at (10.844,-6.175) {member?};
+\node[sdmsg,anchor=south] at (10.035,-7.535) {applyReview(text,\\comments, remark)};
+\node[sdmsg,anchor=south] at (9.195,-8.305) {billableUsage()};
+\node[sdmsg,anchor=south] at (9.195,-8.755) {tokens};
+\node[sdmsg,anchor=south] at (11.566,-9.245) {charge(credits, reference)};
+\node[sdmsg,anchor=south] at (11.566,-9.695) {balance};
+\node[sdmsg,anchor=south] at (9.195,-10.185) {complete(result, credits)};
+\node[sdmsg,anchor=south] at (5.373,-11.935) {showReview(text, comments)};
+\node[sdmsg,anchor=south] at (2.080,-12.445) {displayEdits()};
+\node[sdmsg,anchor=south] at (6.265,-13.345) {showCharge(\\credits, balance)};
+\node[sdmsg,anchor=south] at (9.195,-14.575) {fail(reason)};
+\node[sdmsg,anchor=south] at (6.265,-15.345) {showFailure(reason)};
+\end{tikzpicture}

@@ -1,0 +1,28 @@
+\begin{swimlane}{Learner/6.4,Aieo/8.7}{S5\quad Time a writing session}
+{The learner has opened a workspace they belong to and can see its header.}{The countdown ends without submitting or changing the response.}
+\node[start] (start) at (3.2,-0.50) {};
+\node[decision] (again) at (3.2,-1.44) {};
+\node[act] (duration) at (3.2,-2.65) {Enter minutes\\and choose Start};
+\node[decision] (ok) at (10.75,-2.65) {};
+\node[act] (init) at (10.75,-3.81) {Start the countdown};
+\node[decision] (next) at (10.75,-4.97) {};
+\node[decision] (event) at (10.75,-6.09) {};
+\node[act] (pause) at (3.2,-6.09) {Pause and resume};
+\node[act] (tick) at (10.75,-7.25) {Subtract one second};
+\node[decision] (done) at (10.75,-8.41) {};
+\node[act] (alert) at (10.75,-9.57) {Show an alert at zero};
+\node[act] (ack) at (3.2,-9.57) {Close the alert};
+\node[end] (quit) at (3.2,-10.61) {};
+\node[end] (stop) at (13.8,-6.09) {};
+\draw[flow] (start)--(again);\draw[flow] (again)--(duration);\draw[flow] (duration)--(ok);
+\draw[flow] (ok.north)--(10.75,-1.44)--node[guard,above]{[empty or non-positive]}(again.east);
+\draw[flow] (ok)--node[guard,right]{[positive]}(init);\draw[flow] (init)--(next);\draw[flow] (next)--(event);
+\draw[flow] (event.west)--node[guard,above]{[pause]}(pause.east);
+\draw[flow] (pause.north)|-(next.west);
+\draw[flow] (event.east)--node[guard,above]{[stop]}(stop);
+\draw[flow] (event)--node[guard,left]{[tick]}(tick);
+\draw[flow] (tick)--(done);
+\draw[flow] (done.east)--(14.51,-8.41)--node[guard,rotate=90,below]{[time remains]}(14.51,-4.97)--(next.east);
+\draw[flow] (done)--node[guard,right]{[zero]}(alert);
+\draw[flow] (alert)--(ack);\draw[flow] (ack)--(quit);
+\end{swimlane}

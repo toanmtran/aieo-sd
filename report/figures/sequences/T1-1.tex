@@ -1,0 +1,87 @@
+\begin{tikzpicture}[sd]
+% sd T1a Edit a task  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-17.170);
+\draw[sdframe,fill=white] (0,0) -- (2.524,0) -- (2.524,-0.26) -- (2.364,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace T1a\enspace Edit a task};
+\sdActorIcon{1.225}{-0.980}
+\node[sdname] at (1.225,-1.380) {Task\\maintainer};
+\sdBoundaryIcon{2.770}{-0.980}
+\node[sdname] at (2.770,-1.380) {{\underline{:TaskPage}}};
+\sdBoundaryIcon{5.277}{-0.980}
+\node[sdname] at (5.277,-1.380) {{\underline{:TaskForm}}};
+\sdControlIcon{8.317}{-0.980}
+\node[sdname] at (8.317,-1.380) {{\underline{:TaskRevision}}\\{\underline{Control}}};
+\sdEntityIcon{10.811}{-0.980}
+\node[sdname] at (10.811,-1.380) {{\underline{:Task}}};
+\sdEntityIcon{13.619}{-0.980}
+\node[sdname] at (13.619,-1.380) {{\underline{:Tag}}};
+\sdEntityIcon{15.163}{-10.920}
+\node[sdname] at (15.163,-11.320) {{\underline{:TaskVersion}}};
+\draw[sdlife] (1.225,-2.040) -- (1.225,-17.050);
+\draw[sdlife] (2.770,-1.730) -- (2.770,-17.050);
+\draw[sdlife] (5.277,-1.730) -- (5.277,-17.050);
+\draw[sdlife] (8.317,-2.040) -- (8.317,-17.050);
+\draw[sdlife] (10.811,-1.730) -- (10.811,-17.050);
+\draw[sdlife] (13.619,-1.730) -- (13.619,-17.050);
+\draw[sdlife] (15.163,-11.690) -- (15.163,-17.050);
+\draw[sdframe] (7.977,-8.150) rectangle (15.920,-13.180);
+\draw[sdframe] (0.885,-13.670) rectangle (5.717,-16.590);
+\draw[sdsep] (0.885,-15.600) -- (5.717,-15.600);
+\draw[sdbar] (5.187,-3.080) rectangle (5.367,-3.710);
+\draw[sdbar] (2.680,-2.570) rectangle (2.860,-3.810);
+\draw[sdbar] (10.721,-5.920) rectangle (10.901,-6.370);
+\draw[sdbar] (8.327,-6.870) rectangle (8.507,-7.170);
+\draw[sdbar] (8.327,-7.670) rectangle (8.507,-7.970);
+\draw[sdbar] (13.529,-9.840) rectangle (13.709,-10.290);
+\draw[sdbar] (10.721,-9.330) rectangle (10.901,-12.020);
+\draw[sdbar] (8.227,-5.410) rectangle (8.407,-13.490);
+\draw[sdbar] (2.680,-14.850) rectangle (2.860,-15.480);
+\draw[sdbar] (5.187,-4.590) rectangle (5.367,-16.710);
+\draw[sdbar] (1.135,-2.360) rectangle (1.315,-16.820);
+\draw[sdframe,fill=white] (7.977,-8.150) -- (8.723,-8.150) -- (8.723,-8.350) -- (8.603,-8.470) -- (7.977,-8.470) -- cycle;
+\node[sdop,anchor=west] at (8.067,-8.310) {opt};
+\node[sdguard,anchor=north west,align=left] at (8.843,-8.185) {[permitted, valid and within the limits]};
+\draw[sdframe,fill=white] (0.885,-13.670) -- (1.543,-13.670) -- (1.543,-13.870) -- (1.423,-13.990) -- (0.885,-13.990) -- cycle;
+\node[sdop,anchor=west] at (0.975,-13.830) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.663,-13.705) {[saved]};
+\node[sdguard,anchor=north west,align=left] at (1.663,-15.665) {[refused]};
+\draw[sdsync] (1.315,-2.570) -- (2.680,-2.570);
+\draw[sdasync] (2.860,-3.080) -- (5.187,-3.080);
+\draw[sdasync] (5.187,-3.590) -- (1.315,-3.590);
+\draw[sdsync] (1.315,-4.590) -- (5.187,-4.590);
+\draw[sdsync] (5.367,-5.410) -- (8.227,-5.410);
+\draw[sdsync] (8.407,-5.920) -- (10.721,-5.920);
+\draw[sdreply] (10.721,-6.370) -- (8.407,-6.370);
+\draw[sdsync] (8.407,-6.600) -- (8.927,-6.600) -- (8.927,-6.870) -- (8.507,-6.870);
+\draw[sdsync] (8.407,-7.400) -- (8.927,-7.400) -- (8.927,-7.670) -- (8.507,-7.670);
+\draw[sdsync] (8.407,-9.330) -- (10.721,-9.330);
+\draw[sdsync] (10.901,-9.840) -- (13.529,-9.840);
+\draw[sdreply] (13.529,-10.290) -- (10.901,-10.290);
+\draw[sdcreate] (10.901,-10.920) -- (14.853,-10.920);
+\draw[sdreply] (10.721,-12.020) -- (8.407,-12.020);
+\draw[sdreply] (8.227,-13.490) -- (5.367,-13.490);
+\draw[sdasync] (5.187,-14.850) -- (2.860,-14.850);
+\draw[sdasync] (2.680,-15.360) -- (1.315,-15.360);
+\draw[sdasync] (5.187,-16.410) -- (1.315,-16.410);
+\draw[sdframe,fill=white] (13.048,-12.200) -- (15.720,-12.200) -- (15.880,-12.360) -- (15.880,-12.980) -- (13.048,-12.980) -- cycle;
+\draw[sdframe] (15.720,-12.200) -- (15.720,-12.360) -- (15.880,-12.360);
+\node[sdtext,anchor=west,align=left] at (13.188,-12.590) {\{task, tags and version\\saved together\}};
+\node[sdmsg,anchor=south] at (1.998,-2.535) {edit(task)};
+\node[sdmsg,anchor=south] at (4.023,-3.045) {open(currentTask)};
+\node[sdmsg,anchor=south] at (3.251,-3.555) {showDraft(prefilled)};
+\node[sdmsg,anchor=south] at (3.251,-4.555) {save(question, tags,\\diagram, visibility)};
+\node[sdmsg,anchor=south] at (6.797,-5.375) {reviseTask(\\task, user, draft)};
+\node[sdmsg,anchor=south] at (9.564,-5.885) {isEditableBy(user)};
+\node[sdmsg,anchor=south] at (9.564,-6.335) {author or admin?};
+\node[sdmsg,anchor=west] at (9.007,-6.735) {validate(draft)};
+\node[sdmsg,anchor=west] at (9.007,-7.535) {checkLimits(user, task)};
+\node[sdmsg,anchor=south] at (9.564,-9.295) {applyRevision(\\content, author)};
+\node[sdmsg,anchor=south] at (12.215,-9.805) {findOrCreate(names)};
+\node[sdmsg,anchor=south] at (12.215,-10.255) {tags};
+\node[sdmsg,anchor=south] at (12.877,-10.885) {«create»(number, content)};
+\node[sdmsg,anchor=south] at (9.564,-11.985) {revised task};
+\node[sdmsg,anchor=south] at (6.797,-13.455) {revised task or reasons};
+\node[sdmsg,anchor=south] at (4.023,-14.815) {showRevision(\\task, history)};
+\node[sdmsg,anchor=south] at (1.998,-15.325) {display()};
+\node[sdmsg,anchor=south] at (3.251,-16.375) {showReasons(draft kept)};
+\end{tikzpicture}

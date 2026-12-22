@@ -1,0 +1,79 @@
+% UML shapes for the hand-drawn design figures (packages, components,
+% nodes, artifacts, interfaces and state machines). Loaded by report-style.
+\providecommand{\cfont}{\fontsize{6.3}{7.4}\selectfont\sffamily}
+\newcommand{\ufont}{\fontsize{7.2}{8.4}\selectfont\sffamily}
+\tikzset{
+  uline/.style={draw=lineC,line width=.5pt},
+  udep/.style={uline,dashed,-{Straight Barb[length=2mm,width=1.9mm]}},
+  uflow/.style={uline,-{Stealth[length=2.2mm,width=1.7mm]}},
+  ulabel/.style={font=\ufont,inner sep=1.2pt,align=center},
+  ulabelbg/.style={ulabel,fill=white},
+  tlabel/.style={font=\ufont,inner sep=1.4pt,align=center,fill=white},
+  ustate/.style={draw=lineC,line width=.5pt,fill=LaneBlue,rounded corners=5pt,align=center,font=\ufont,inner sep=3pt,minimum height=7mm},
+  ustatebig/.style={draw=lineC,line width=.5pt,fill=LaneBlue,rounded corners=5pt,font=\ufont,inner sep=3pt,
+    rectangle split,rectangle split parts=2,rectangle split part fill={LaneBlue,white},align=left},
+  ucomposite/.style={draw=lineC,line width=.55pt,fill=PaleBlue!55,rounded corners=8pt},
+  uinit/.style={circle,fill=black,minimum size=2.8mm,inner sep=0pt},
+  ufinal/.style={circle,draw=black,line width=.6pt,minimum size=3.6mm,inner sep=0pt,path picture={\fill[black] (path picture bounding box.center) circle (1.05mm);}},
+  uchoice/.style={diamond,draw=lineC,fill=white,line width=.5pt,minimum width=4.2mm,minimum height=4.2mm,inner sep=0pt},
+  ucomp/.style={draw=lineC,line width=.5pt,fill=LaneBlue,align=center,font=\ufont,inner sep=3pt},
+  unode/.style={draw=lineC,line width=.55pt,fill=PaleBlue!70},
+  uartifact/.style={draw=lineC,line width=.5pt,fill=white,align=center,font=\ufont,inner sep=3pt},
+  unote/.style={draw=lineC,fill=PaleAmber,font=\ufont,inner sep=3pt,align=left,line width=.4pt},
+}
+% \umlpackage[fill]{id}{x}{y}{w}{h}{name}: package with the name in the tab
+\newcommand{\umlpackage}[7][LaneBlue]{%
+  \node[draw=lineC,line width=.55pt,fill=#1,minimum width=#5cm,minimum height=#6cm,anchor=north west,inner sep=0pt] (#2) at (#3,#4) {};
+  \node[draw=lineC,line width=.55pt,fill=#1,anchor=south west,minimum height=.42cm,inner xsep=5pt,font=\ufont\bfseries] (#2-tab) at (#2.north west) {#7};}
+% \umlcomponent[fill]{id}{x}{y}{w}{h}{stereotype}{name}
+\newcommand{\umlcomponent}[8][LaneBlue]{%
+  \node[ucomp,fill=#1,minimum width=#5cm,minimum height=#6cm,anchor=north west] (#2) at (#3,#4) {\guillemotleft #7\guillemotright\\\bfseries #8};
+  \begin{scope}[shift={($(#2.north east)+(-.42,-.14)$)}]
+    \draw[uline,fill=white] (0,0) rectangle (.28,-.34);
+    \draw[uline,fill=white] (-.06,-.07) rectangle (.06,-.13);
+    \draw[uline,fill=white] (-.06,-.21) rectangle (.06,-.27);
+  \end{scope}}
+% \umlnode[fill]{id}{x}{y}{w}{h}{label}: three-dimensional node, label at the top left
+\newcommand{\umlnode}[7][PaleBlue!70]{%
+  \node[unode,fill=#1,minimum width=#5cm,minimum height=#6cm,anchor=north west,inner sep=0pt] (#2) at (#3,#4) {};
+  \draw[uline,fill=white!35!#1] (#2.north west) -- ++(.28,.28) -- ($(#2.north east)+(.28,.28)$) -- (#2.north east) -- cycle;
+  \draw[uline,fill=black!12!#1] (#2.north east) -- ++(.28,.28) -- ($(#2.south east)+(.28,.28)$) -- (#2.south east) -- cycle;
+  \node[anchor=north west,font=\ufont,align=left,inner sep=4pt] at (#2.north west) {#7};}
+% \umlartifact{id}{x}{y}{w}{name}
+\newcommand{\umlartifact}[5]{%
+  \node[uartifact,minimum width=#4cm,anchor=north west,minimum height=.95cm] (#1) at (#2,#3) {\guillemotleft artifact\guillemotright\\\textbf{#5}};
+  \begin{scope}[shift={($(#1.north east)+(-.36,-.12)$)}]
+    \draw[uline,fill=white] (0,0) -- (.16,0) -- (.24,-.08) -- (.24,-.3) -- (0,-.3) -- cycle;
+    \draw[uline] (.16,0) -- (.16,-.08) -- (.24,-.08);
+  \end{scope}}
+% \lollipop{point}{angle}{label}{label anchor}: provided interface at a point, pointing outwards
+\newcommand{\lollipop}[4]{%
+  \coordinate (lpA) at (#1);
+  \draw[uline] (lpA) -- ($(lpA)+(#2:.42)$);
+  \draw[uline,fill=white] ($(lpA)+(#2:.54)$) circle (.12);
+  \node[ulabel,anchor=#4] at ($(lpA)+(#2:.72)$) {#3};}
+% \socket{point}{angle}{label}{label anchor}: required interface at a point
+\newcommand{\socket}[4]{%
+  \coordinate (skA) at (#1);
+  \draw[uline] (skA) -- ($(skA)+(#2:.47)$);
+  \draw[uline] ($(skA)+(#2:.66)+(#2+90:.19)$) arc[start angle=#2+90,end angle=#2+270,radius=.19];
+  \node[ulabel,anchor=#4] at ($(skA)+(#2:.86)$) {#3};}
+% \assembly{requirer point}{provider point}{label}{label anchor}: ball-and-socket connector
+\newcommand{\assembly}[4]{%
+  \coordinate (asmA) at (#1); \coordinate (asmB) at (#2);
+  \coordinate (asm) at ($(asmA)!.5!(asmB)$);
+  \draw[uline] (asmA) -- ($(asm)!.2cm!(asmA)$);
+  \draw[uline] (asmB) -- ($(asm)!.12cm!(asmB)$);
+  \draw[uline,fill=white] (asm) circle (.12);
+  \pgfmathanglebetweenpoints{\pgfpointanchor{asm}{center}}{\pgfpointanchor{asmA}{center}}\let\asmang\pgfmathresult
+  \draw[uline] ($(asm)+(\asmang+90:.2)$) arc[start angle=\asmang+90,end angle=\asmang-90,radius=.2];
+  \ifx\relax#3\relax\else
+  \node[ulabel,anchor=#4] at ($(asm)+(\csname asmoff@#4\endcsname)$) {#3};\fi}
+\expandafter\def\csname asmoff@north\endcsname{0,-.24}
+\expandafter\def\csname asmoff@south\endcsname{0,.24}
+\expandafter\def\csname asmoff@west\endcsname{.26,0}
+\expandafter\def\csname asmoff@east\endcsname{-.26,0}
+\expandafter\def\csname asmoff@south west\endcsname{.12,.22}
+\expandafter\def\csname asmoff@south east\endcsname{-.12,.22}
+\expandafter\def\csname asmoff@north west\endcsname{.12,-.22}
+\expandafter\def\csname asmoff@north east\endcsname{-.12,-.22}

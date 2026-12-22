@@ -1,0 +1,50 @@
+\begin{tikzpicture}[sd]
+% sd U1b Grant entitlements and welcome notice  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-12.240);
+\draw[sdframe,fill=white] (0,0) -- (5.651,0) -- (5.651,-0.26) -- (5.491,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace U1b\enspace Grant entitlements and welcome notice};
+\sdControlIcon{3.022}{-0.980}
+\node[sdname] at (3.022,-1.380) {{\underline{:AccountSetup}}\\{\underline{Control}}};
+\sdEntityIcon{6.527}{-4.340}
+\node[sdname] at (6.527,-4.740) {{\underline{:Subscription}}};
+\sdEntityIcon{9.144}{-0.980}
+\node[sdname] at (9.144,-1.380) {{\underline{:Profile}}};
+\sdEntityIcon{12.621}{-6.270}
+\node[sdname] at (12.621,-6.670) {{\underline{:Credit}}\\{\underline{Transaction}}};
+\sdEntityIcon{15.238}{-9.820}
+\node[sdname] at (15.238,-10.220) {{\underline{:Notification}}};
+\draw[sdlife] (3.022,-2.040) -- (3.022,-12.120);
+\draw[sdlife] (6.527,-5.110) -- (6.527,-12.120);
+\draw[sdlife] (9.144,-1.730) -- (9.144,-12.120);
+\draw[sdlife] (12.621,-7.350) -- (12.621,-12.120);
+\draw[sdlife] (15.238,-10.590) -- (15.238,-12.120);
+\draw[sdframe] (2.682,-3.330) rectangle (13.483,-7.860);
+\draw[sdframe] (2.682,-8.500) rectangle (15.800,-10.790);
+\draw[sdframe] (2.462,-2.770) rectangle (15.920,-10.970);
+\draw[sdsep] (2.462,-8.000) -- (15.920,-8.000);
+\draw[sdbar] (9.054,-5.620) rectangle (9.234,-7.680);
+\draw[sdbar] (2.932,-2.570) rectangle (3.112,-11.760);
+\draw[sdframe,fill=white] (2.682,-3.330) -- (3.427,-3.330) -- (3.427,-3.530) -- (3.307,-3.650) -- (2.682,-3.650) -- cycle;
+\node[sdop,anchor=west] at (2.772,-3.490) {opt};
+\node[sdguard,anchor=north west,align=left] at (3.547,-3.365) {[the account has no subscription yet]};
+\draw[sdframe,fill=white] (2.682,-8.500) -- (3.427,-8.500) -- (3.427,-8.700) -- (3.307,-8.820) -- (2.682,-8.820) -- cycle;
+\node[sdop,anchor=west] at (2.772,-8.660) {opt};
+\node[sdguard,anchor=north west,align=left] at (3.547,-8.535) {[welcome message active, account newer\\than the message, no welcome notice yet]};
+\draw[sdframe,fill=white] (2.462,-2.770) -- (3.222,-2.770) -- (3.222,-2.970) -- (3.102,-3.090) -- (2.462,-3.090) -- cycle;
+\node[sdop,anchor=west] at (2.552,-2.930) {par};
+\draw[sdasync] (0.000,-2.570) -- (2.932,-2.570);
+\draw[sdcreate] (3.112,-4.340) -- (6.217,-4.340);
+\draw[sdsync] (3.112,-5.620) -- (9.054,-5.620);
+\draw[sdcreate] (9.234,-6.270) -- (12.311,-6.270);
+\draw[sdreply] (9.054,-7.680) -- (3.112,-7.680);
+\draw[sdcreate] (3.112,-9.820) -- (14.928,-9.820);
+\draw[sdframe,fill=white] (3.262,-11.150) -- (9.622,-11.150) -- (9.782,-11.310) -- (9.782,-11.620) -- (3.262,-11.620) -- cycle;
+\draw[sdframe] (9.622,-11.150) -- (9.622,-11.310) -- (9.782,-11.310);
+\node[sdtext,anchor=west,align=left] at (3.402,-11.385) {\{runs at every sign-in; each grant happens at most once\}};
+\node[sdmsg,anchor=south] at (1.466,-2.535) {setUpAccount(identity)};
+\node[sdmsg,anchor=south] at (4.664,-4.305) {«create»(permanent)};
+\node[sdmsg,anchor=south] at (6.083,-5.585) {addCredits(startingCredits)};
+\node[sdmsg,anchor=south] at (10.772,-6.235) {«create»(bonus, 500)};
+\node[sdmsg,anchor=south] at (6.083,-7.645) {balance};
+\node[sdmsg,anchor=south] at (9.020,-9.785) {«create»(welcome, learner)};
+\end{tikzpicture}

@@ -1,0 +1,17 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper,oneside]{report}
+\input{metadata}
+\input{report-style}
+\input{figure-cache}
+\begin{document}
+\input{sections/00-frontmatter}
+\input{sections/01-introduction}
+\input{sections/02-planning}
+\input{sections/03-analysis}
+\input{sections/04-design}
+\input{sections/06-conclusion}
+\appendix
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+\input{sections/05-verification}
+\input{references}
+\end{document}

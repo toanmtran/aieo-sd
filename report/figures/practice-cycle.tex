@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\node[box,text width=3.5cm] (task) at (2.3,0) {Choose a task};
+\node[box,text width=3.5cm] (write) at (7.65,0) {Plan and write};
+\node[box,text width=3.5cm] (review) at (13,0) {Request a review};
+\node[box,text width=3.5cm] (revise) at (2.3,-2.5) {Revise the draft};
+\node[box,text width=3.5cm] (chat) at (7.65,-2.5) {Ask for clarification};
+\node[box,text width=3.5cm] (inspect) at (13,-2.5) {Inspect suggestions};
+\draw[flow] (task)--(write);\draw[flow] (write)--(review);\draw[flow] (review)--(inspect);
+\draw[flow] (inspect)--node[labeltext,above]{if unclear}(chat);\draw[flow] (chat)--(revise);
+\draw[flow] (inspect.south)--(13,-4.1)--(2.3,-4.1)--(revise.south);
+\node[labeltext,above] at (7.65,-4.1) {revise directly};
+\draw[flow] (revise.north)--(write.south);
+\node[labeltext,above,rotate=25] at (4.9,-1.2) {next attempt};
+\end{tikzpicture}

@@ -1,0 +1,99 @@
+% An edited drawing is typeset from its TikZ source. Unchanged drawings use the vector PDF.
+\ExplSyntaxOn
+\cs_new_protected:Npn \aieofigure #1#2#3
+  {
+    \str_if_eq:eeTF { \file_mdfive_hash:n {#1.tex} } {#3}
+      { \includegraphics[page=#2]{figures/rendered.pdf} }
+      { \input{#1} }
+  }
+\cs_new_protected:Npn \reportfigure #1
+  { \use:c {aieo-#1} }
+\cs_new_protected:cpn {aieo-figures/activities/P1} { \aieofigure{figures/activities/P1}{1}{7FC4EF52FF2D203458C60ABEAA6843F6} }
+\cs_new_protected:cpn {aieo-figures/activities/P2} { \aieofigure{figures/activities/P2}{2}{0858FCD05A9633D635314D9F03349D16} }
+\cs_new_protected:cpn {aieo-figures/activities/P3} { \aieofigure{figures/activities/P3}{3}{6CA01E649301D69495C564BE2AA7606B} }
+\cs_new_protected:cpn {aieo-figures/activities/R1} { \aieofigure{figures/activities/R1}{4}{E158CA8D7E77E7007E98E5CA14113601} }
+\cs_new_protected:cpn {aieo-figures/activities/R2} { \aieofigure{figures/activities/R2}{5}{A12FA01D3E34AAA48A0E03C95DD4BBE8} }
+\cs_new_protected:cpn {aieo-figures/activities/S1} { \aieofigure{figures/activities/S1}{6}{1325BFE4577CED492432803A3BFD4703} }
+\cs_new_protected:cpn {aieo-figures/activities/S10} { \aieofigure{figures/activities/S10}{7}{54D356C50DD85D6FEB110E415DD17BBB} }
+\cs_new_protected:cpn {aieo-figures/activities/S11} { \aieofigure{figures/activities/S11}{8}{DF0C0EAF975FD25FC90203CBC1FACA7D} }
+\cs_new_protected:cpn {aieo-figures/activities/S12} { \aieofigure{figures/activities/S12}{9}{16593372BBA647E8A8909951298CE64F} }
+\cs_new_protected:cpn {aieo-figures/activities/S13} { \aieofigure{figures/activities/S13}{10}{674E3A2043E37D88A74A684AC8E36001} }
+\cs_new_protected:cpn {aieo-figures/activities/S14} { \aieofigure{figures/activities/S14}{11}{C749A02F088587698B356A3226416DCC} }
+\cs_new_protected:cpn {aieo-figures/activities/S15} { \aieofigure{figures/activities/S15}{12}{0F7C990D5C46FCC0DF5440DFC5D20EFE} }
+\cs_new_protected:cpn {aieo-figures/activities/S16} { \aieofigure{figures/activities/S16}{13}{E908FDEEAF271E88AA42E4F56FE0D026} }
+\cs_new_protected:cpn {aieo-figures/activities/S2} { \aieofigure{figures/activities/S2}{14}{FDBF8B3E4E1D7351C0EEDC62F302666F} }
+\cs_new_protected:cpn {aieo-figures/activities/S3} { \aieofigure{figures/activities/S3}{15}{5E85AF808ADAA6457E441F6F081400EE} }
+\cs_new_protected:cpn {aieo-figures/activities/S4} { \aieofigure{figures/activities/S4}{16}{C5C7949E32D14A1BF2610DFF6446B705} }
+\cs_new_protected:cpn {aieo-figures/activities/S5} { \aieofigure{figures/activities/S5}{17}{B0D259D97A95731B494E30C342D3D113} }
+\cs_new_protected:cpn {aieo-figures/activities/S6} { \aieofigure{figures/activities/S6}{18}{D9C1C8AA8529DC66F60D374F54C3FB18} }
+\cs_new_protected:cpn {aieo-figures/activities/S7} { \aieofigure{figures/activities/S7}{19}{537E9E9CA4851DA0718BCF851E1AA95C} }
+\cs_new_protected:cpn {aieo-figures/activities/S9} { \aieofigure{figures/activities/S9}{20}{58B24098D7DFD520F083479E9E7A3A1F} }
+\cs_new_protected:cpn {aieo-figures/activities/T1} { \aieofigure{figures/activities/T1}{21}{4ED1AB411C0B4479C6EFB007F447C56D} }
+\cs_new_protected:cpn {aieo-figures/activities/T2} { \aieofigure{figures/activities/T2}{22}{7A497BB5A9D5BD1139FC8088FD8273EA} }
+\cs_new_protected:cpn {aieo-figures/activities/U1} { \aieofigure{figures/activities/U1}{23}{BD6B314A40D790EAF8F1F5E1D78908F7} }
+\cs_new_protected:cpn {aieo-figures/activities/U2} { \aieofigure{figures/activities/U2}{24}{BE68E811E9BB066897B309D92DB575C8} }
+\cs_new_protected:cpn {aieo-figures/activities/U3} { \aieofigure{figures/activities/U3}{25}{E7DB94D2D8B18F9D598F484F3F501FDB} }
+\cs_new_protected:cpn {aieo-figures/activities/U4} { \aieofigure{figures/activities/U4}{26}{A5518FDC62FDC61F06FC7808A97FEAA9} }
+\cs_new_protected:cpn {aieo-figures/activity-review} { \aieofigure{figures/activity-review}{27}{9245E8CF0B24ED9F7905BF2EE6D8A813} }
+\cs_new_protected:cpn {aieo-figures/activity-task-revision} { \aieofigure{figures/activity-task-revision}{28}{FA08DB41CC4C71FBBA8FBD0A06AF8F95} }
+\cs_new_protected:cpn {aieo-figures/architecture-runtime} { \aieofigure{figures/architecture-runtime}{29}{7A9349E370671992793716EC80C229E4} }
+\cs_new_protected:cpn {aieo-figures/control-package} { \aieofigure{figures/control-package}{30}{0E1012B51982AED98827D60B5F0362D3} }
+\cs_new_protected:cpn {aieo-figures/data-ai} { \aieofigure{figures/data-ai}{31}{690E9322568770D34459DC7B718E0127} }
+\cs_new_protected:cpn {aieo-figures/data-notices} { \aieofigure{figures/data-notices}{32}{DA22921306AF9194EF35F55CFDA1DD6F} }
+\cs_new_protected:cpn {aieo-figures/data-personal} { \aieofigure{figures/data-personal}{33}{67C0EB70C7A4ED78BC463AC14C3E7725} }
+\cs_new_protected:cpn {aieo-figures/data-workspace} { \aieofigure{figures/data-workspace}{34}{3BFC4BFA80C17CE325FA64013CF54309} }
+\cs_new_protected:cpn {aieo-figures/deployment} { \aieofigure{figures/deployment}{35}{4789CCAA2A1C3AA04CBDC063CC8EEB03} }
+\cs_new_protected:cpn {aieo-figures/design-classes} { \aieofigure{figures/design-classes}{36}{C107A2252E7DABE776D3B700AB73761B} }
+\cs_new_protected:cpn {aieo-figures/actor-model} { \aieofigure{figures/actor-model}{0}{0} }
+\cs_new_protected:cpn {aieo-figures/general-cases} { \aieofigure{figures/general-cases}{37}{6D22A841F094DC300CB4AB34B63D34AE} }
+\cs_new_protected:cpn {aieo-figures/interface-structure} { \aieofigure{figures/interface-structure}{38}{6F99399160A90A21943640398FED35E6} }
+\cs_new_protected:cpn {aieo-figures/loading} { \aieofigure{figures/loading}{39}{1B36ADDF29CC7DD8A0CEEB7E92FDAAB1} }
+\cs_new_protected:cpn {aieo-figures/model-package} { \aieofigure{figures/model-package}{40}{F3DCFB86CED951D249F7ABF837569AB1} }
+\cs_new_protected:cpn {aieo-figures/modules} { \aieofigure{figures/modules}{41}{499FEA7C09DA2DAE8B0B40CB03AD01D8} }
+\cs_new_protected:cpn {aieo-figures/observer-order} { \aieofigure{figures/observer-order}{42}{DB8E20F3CA1F0AD0C9B80DA872CEE437} }
+\cs_new_protected:cpn {aieo-figures/practice-cycle} { \aieofigure{figures/practice-cycle}{43}{08118D9AC5B32311BD216B031787273B} }
+\cs_new_protected:cpn {aieo-figures/provider-adapters} { \aieofigure{figures/provider-adapters}{44}{2B09ECED2DEBA500615D18598EAF5F25} }
+\cs_new_protected:cpn {aieo-figures/screen-flow} { \aieofigure{figures/screen-flow}{45}{89DA4BA66A17DD126156CF25116B6476} }
+\cs_new_protected:cpn {aieo-figures/screen-roles} { \aieofigure{figures/screen-roles}{46}{0F377348D381AD37304B49A794A9A828} }
+\cs_new_protected:cpn {aieo-figures/screen-states} { \aieofigure{figures/screen-states}{47}{6B2791D3002ADD36DB3C208AD3FC8391} }
+\cs_new_protected:cpn {aieo-figures/sequence-chat} { \aieofigure{figures/sequence-chat}{48}{4C8EF581FD5E6291F02F09CE3DF0583D} }
+\cs_new_protected:cpn {aieo-figures/sequence-feedback} { \aieofigure{figures/sequence-feedback}{49}{622D5F1A387496521E267997825C02E7} }
+\cs_new_protected:cpn {aieo-figures/sequence-workspace} { \aieofigure{figures/sequence-workspace}{50}{BB66BEB3212376D872DBA11794915B69} }
+\cs_new_protected:cpn {aieo-figures/sequences/P1} { \aieofigure{figures/sequences/P1}{51}{55176238B55C0D1D46034F19B0F5CFF3} }
+\cs_new_protected:cpn {aieo-figures/sequences/P2} { \aieofigure{figures/sequences/P2}{52}{80AC8EA5C224C292D6592129C94A280B} }
+\cs_new_protected:cpn {aieo-figures/sequences/P3} { \aieofigure{figures/sequences/P3}{53}{BA5A8299478E91A6E08A3F0ADD4B955F} }
+\cs_new_protected:cpn {aieo-figures/sequences/R1} { \aieofigure{figures/sequences/R1}{54}{B4A26C09D777E51DE56AB10B87A19FF5} }
+\cs_new_protected:cpn {aieo-figures/sequences/R2} { \aieofigure{figures/sequences/R2}{55}{A4824D65BBEAED53B3DD19181E21C8A4} }
+\cs_new_protected:cpn {aieo-figures/sequences/S1} { \aieofigure{figures/sequences/S1}{56}{CDBEE10E5BECF41F1512DE2871CD5F03} }
+\cs_new_protected:cpn {aieo-figures/sequences/S11} { \aieofigure{figures/sequences/S11}{57}{BCF5B7242F22B029523B2F3539B5D38C} }
+\cs_new_protected:cpn {aieo-figures/sequences/S12} { \aieofigure{figures/sequences/S12}{58}{98C3262AA042CFD3A252CE96D0C7E6C0} }
+\cs_new_protected:cpn {aieo-figures/sequences/S13} { \aieofigure{figures/sequences/S13}{59}{AAB8C0F2C095991FEA58F3840563E8B5} }
+\cs_new_protected:cpn {aieo-figures/sequences/S15} { \aieofigure{figures/sequences/S15}{60}{1163DA43E8768FF5DE15D9086992BEA0} }
+\cs_new_protected:cpn {aieo-figures/sequences/S16} { \aieofigure{figures/sequences/S16}{61}{7AC87A5386D076AB65D4AB64E8B3B256} }
+\cs_new_protected:cpn {aieo-figures/sequences/S2} { \aieofigure{figures/sequences/S2}{62}{0032771B283D5E977AA067E7BFA906E1} }
+\cs_new_protected:cpn {aieo-figures/sequences/S3} { \aieofigure{figures/sequences/S3}{63}{647C0FA82A17F36F3428724DA221F4B9} }
+\cs_new_protected:cpn {aieo-figures/sequences/S4} { \aieofigure{figures/sequences/S4}{64}{175B8D626E2AE394848B547B7F36130F} }
+\cs_new_protected:cpn {aieo-figures/sequences/S5} { \aieofigure{figures/sequences/S5}{65}{BBCF04DDF0285E972BF9F29537CFBF0E} }
+\cs_new_protected:cpn {aieo-figures/sequences/S6} { \aieofigure{figures/sequences/S6}{66}{A19B9374BB572B00EF842948F3FF2F39} }
+\cs_new_protected:cpn {aieo-figures/sequences/S7} { \aieofigure{figures/sequences/S7}{67}{8BDD55CD0C805C30CB2AE50E7ACD1430} }
+\cs_new_protected:cpn {aieo-figures/sequences/S9} { \aieofigure{figures/sequences/S9}{68}{50712B8F13216F4447FDD8670B211428} }
+\cs_new_protected:cpn {aieo-figures/sequences/T1} { \aieofigure{figures/sequences/T1}{69}{543314F881D51B959A190D4E0D453324} }
+\cs_new_protected:cpn {aieo-figures/sequences/T2} { \aieofigure{figures/sequences/T2}{70}{62F31F82821AE38D2BC2C4ABAF03005C} }
+\cs_new_protected:cpn {aieo-figures/sequences/T3} { \aieofigure{figures/sequences/T3}{71}{E878E11042A4E7520A8BE7ED2F29EE36} }
+\cs_new_protected:cpn {aieo-figures/sequences/U1} { \aieofigure{figures/sequences/U1}{72}{6C38E70583A7EA7798B07672C67BA925} }
+\cs_new_protected:cpn {aieo-figures/sequences/U2} { \aieofigure{figures/sequences/U2}{73}{D9A9AC6D8D7575D5065A6E0232AB00B8} }
+\cs_new_protected:cpn {aieo-figures/sequences/U3} { \aieofigure{figures/sequences/U3}{74}{966155DB653CEB3C4CE8A882B407F491} }
+\cs_new_protected:cpn {aieo-figures/sequences/U4} { \aieofigure{figures/sequences/U4}{75}{D390C69C981C3E30BE737C8D455C9D39} }
+\cs_new_protected:cpn {aieo-figures/state-feedback} { \aieofigure{figures/state-feedback}{76}{30E68DE3E50DA858BADE000A147C0A39} }
+\cs_new_protected:cpn {aieo-figures/state-lock} { \aieofigure{figures/state-lock}{77}{33E15A5DC8BE2047462F4808B7BD32E8} }
+\cs_new_protected:cpn {aieo-figures/use-cases} { \aieofigure{figures/use-cases}{78}{54FA83CF8C495FB81C2854FF5B956095} }
+\cs_new_protected:cpn {aieo-figures/use-practice} { \aieofigure{figures/use-practice}{79}{38D95FF9CEE1C3CD3F8A28BCFDE7BCC4} }
+\cs_new_protected:cpn {aieo-figures/use-tasks} { \aieofigure{figures/use-tasks}{80}{5FB7D4771B10FB372551E83021CED64A} }
+\cs_new_protected:cpn {aieo-figures/use-team} { \aieofigure{figures/use-team}{81}{0F41B4A8C1754FE6A52A64C25DF8858D} }
+\cs_new_protected:cpn {aieo-figures/view-package} { \aieofigure{figures/view-package}{82}{14B529F81848B2AD2C1FDA59E0D4E180} }
+\cs_new_protected:Npn \aieofullfigures
+  { \cs_set_protected:Npn \reportfigure ##1 { \input{##1} } }
+\file_if_exist:nF {figures/rendered.pdf}{\aieofullfigures}
+\str_if_eq:eeF {\file_mdfive_hash:n {diagram-style.tex}} {C6FFF1B4CB9020E57CEB938123B8FDD5} {\aieofullfigures}
+\str_if_eq:eeF {\file_mdfive_hash:n {report-style.tex}} {531011FB41CDAE25EFE0ED424594648B} {\aieofullfigures}
+\ExplSyntaxOff

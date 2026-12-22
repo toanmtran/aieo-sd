@@ -1,0 +1,29 @@
+\begin{tikzpicture}
+\tikzset{route/.style={box,text width=3.62cm,minimum height=1.1cm}}
+\node[route] (public) at (2.15,0) {01 Catalogue\\02 Task detail};
+\node[route] (gate) at (7.6,0) {Account navigation};
+\node[route] (admin) at (13.05,0) {15 Usage reports};
+\node[route] (create) at (2.15,-2.65) {03 Create\\04 Propose or review};
+\node[route] (dash) at (7.6,-2.65) {12 Dashboard};
+\node[route] (ann) at (13.05,-2.65) {16 Announcements};
+\node[route] (usage) at (2.15,-5.42) {13 Usage};
+\node[route] (work) at (7.6,-5.42) {05 Workspace};
+\node[route] (inbox) at (13.05,-5.42) {14 Inbox};
+\node[route] (study) at (2.15,-8.2) {06 Plan and timer\\10 Vocabulary};
+\node[route] (ai) at (7.6,-8.2) {07 Review\\08 Tray and 09 Chat};
+\node[route] (mem) at (13.05,-8.2) {11 Members};
+\draw[flow] (public)--node[guard,above]{sign in}(gate);
+\draw[flow] (gate)--node[guard,above]{admin}(admin);
+\draw[flow] (public)--node[guard,right]{signed in}(create);
+\draw[flow] (gate)--node[guard,right]{my work}(dash);
+\draw[flow] (admin)--node[guard,right]{publish}(ann);
+\draw[flow] (gate.south west)--(5.01,-1.12)--(5.01,-5.42)--(usage.east);
+\node[guard,rotate=90] at (5.01,-3.42) {account history};
+\draw[flow] (dash)--node[guard,right]{open project}(work);
+\draw[flow] (gate.south east)--(10.29,-1.12)--(10.29,-4.2)--(13.05,-4.2)--(inbox.north);
+\node[guard,rotate=90] at (10.29,-2.61) {notifications};
+\draw[flow] (inbox.west)--node[guard,above]{invite}(work.east);
+\draw[flow] (work.south west)--(5.65,-6.75)--(2.15,-6.75)--(study.north);
+\draw[flow] (work)--node[guard,right]{box}(ai);
+\draw[flow] (work.south east)--(9.54,-6.75)--(13.05,-6.75)--(mem.north);
+\end{tikzpicture}

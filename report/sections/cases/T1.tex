@@ -1,0 +1,42 @@
+\phantomsection\label{uc:T1}\pdfbookmark[3]{T1 Edit or restore a task version}{uc-T1}
+{\sffamily\large\bfseries T1\enspace Edit or restore a task version\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{T1} & \textbf{Edit or restore a task version}\\\midrule[0.25pt]
+\thead{Actor} & Task maintainer\\\midrule[0.25pt]
+\thead{Usage} & Correct a question and keep the history of earlier versions.\\\midrule[0.25pt]
+\thead{Activation event} & The task author or an administrator selects Edit or an earlier version.\\\midrule[0.25pt]
+\thead{Preconditions} & The task is not a built-in task. The user is its author or an administrator.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Task maintainer & Open the current task and inspect its version history.\\\midrule[0.25pt]
+2 & System & Read the selected task and the available revisions.\\\midrule[0.25pt]
+3 & Task maintainer & Change the wording, tags or visual and confirm the revision.\\\midrule[0.25pt]
+4 & System & Check the user's permissions, the proposed fields and the limits on revisions.\\\midrule[0.25pt]
+5 & System & Lock the task row. Save the new content and tags and add a version to the history.\\\midrule[0.25pt]
+6 & System & Show the revised question and its updated history.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & The author or administrator selects an earlier version. Check that it belongs to this task and load its saved content for the new revision.\\\midrule[0.25pt]
+4a & If the task is protected or the user lacks permission, refuse the edit.\\\midrule[0.25pt]
+5a & If Aieo cannot add a version to the history, undo the changes to the question and tags.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The task has a new version. Restoring earlier wording keeps the intervening versions in the history. Existing workspaces retain their copy of the question.\par}
+
+\smallskip{\sffamily\footnotesize FR3\hfill Activity on p.~\hyperref[act:T1]{\pageref*{act:T1}}\qquad Sequence on p.~\hyperref[seq:T1]{\pageref*{seq:T1}}\par}

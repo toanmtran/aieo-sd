@@ -1,0 +1,43 @@
+% Notation for the analysis-level sequence diagrams in Section 3.4.
+% Symbols follow UML 2.x and the robustness (BCE) icons used in L06 and the
+% example report: actor, boundary, control and entity lifelines; synchronous
+% calls with a filled arrowhead; asynchronous signals with an open arrowhead;
+% dashed replies and creation messages; combined fragments and interaction uses.
+\tikzset{
+  sd/.style={font=\sffamily\fontsize{7.6}{8.8}\selectfont,line join=miter,line cap=butt},
+  sdframe/.style={draw=black,line width=.5pt},
+  sdicon/.style={draw=black,line width=.62pt},
+  sdlife/.style={draw=black!72,line width=.42pt,dash pattern=on 2.4pt off 1.9pt},
+  sdbar/.style={draw=black,fill=white,line width=.5pt},
+  sdsync/.style={draw=black,line width=.5pt,-{Triangle[length=1.85mm,width=1.35mm]}},
+  sdasync/.style={draw=black,line width=.5pt,-{Straight Barb[length=1.75mm,width=1.65mm]}},
+  sdreply/.style={sdasync,dash pattern=on 2.6pt off 1.6pt},
+  sdcreate/.style={sdasync,dash pattern=on 2.6pt off 1.6pt},
+  sdsep/.style={draw=black,line width=.45pt,dash pattern=on 3pt off 2pt},
+  sdx/.style={draw=black,line width=.8pt},
+  sdtext/.style={inner sep=0pt,outer sep=0pt,align=center},
+  sdname/.style={sdtext,anchor=north,font=\sffamily\fontsize{7.6}{8.8}\selectfont},
+  sdmsg/.style={sdtext,fill=white,inner xsep=1.2pt,inner ysep=.5pt},
+  sdop/.style={sdtext,font=\sffamily\bfseries\fontsize{7.6}{8.8}\selectfont},
+  sdguard/.style={sdtext,fill=white,inner xsep=1pt,inner ysep=.5pt},
+}
+\providecommand{\sdActorIcon}{}
+\renewcommand{\sdActorIcon}[2]{\begin{scope}[shift={(#1,#2)}]
+  \draw[sdicon] (0,.255) circle (.105);
+  \draw[sdicon] (0,.15)--(0,-.12) (-.2,.06)--(.2,.06) (-.17,-.36)--(0,-.12)--(.17,-.36);
+  \end{scope}}
+\providecommand{\sdBoundaryIcon}{}
+\renewcommand{\sdBoundaryIcon}[2]{\begin{scope}[shift={(#1,#2)}]
+  \draw[sdicon] (0,0) circle (.25);
+  \draw[sdicon] (-.25,0)--(-.42,0) (-.42,.21)--(-.42,-.21);
+  \end{scope}}
+\providecommand{\sdControlIcon}{}
+\renewcommand{\sdControlIcon}[2]{\begin{scope}[shift={(#1,#2)}]
+  \draw[sdicon] (0,0) circle (.25);
+  \draw[sdicon] (.07,.345)--(-.035,.25)--(.07,.155);
+  \end{scope}}
+\providecommand{\sdEntityIcon}{}
+\renewcommand{\sdEntityIcon}[2]{\begin{scope}[shift={(#1,#2)}]
+  \draw[sdicon] (0,0) circle (.25);
+  \draw[sdicon] (-.29,-.25)--(.29,-.25);
+  \end{scope}}

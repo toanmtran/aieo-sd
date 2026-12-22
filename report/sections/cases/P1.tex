@@ -1,0 +1,42 @@
+\phantomsection\label{uc:P1}\pdfbookmark[3]{P1 Check AI usage and failed requests}{uc-P1}
+{\sffamily\large\bfseries P1\enspace Check AI usage and failed requests\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{P1} & \textbf{Check AI usage and failed requests}\\\midrule[0.25pt]
+\thead{Actor} & Administrator\\\midrule[0.25pt]
+\thead{Usage} & Investigate an increase in failed calls to the AI service.\\\midrule[0.25pt]
+\thead{Activation event} & The administrator opens the usage summary and selects a reporting period.\\\midrule[0.25pt]
+\thead{Preconditions} & The user is signed in as an administrator.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Administrator & Choose a preset or custom date range.\\\midrule[0.25pt]
+2 & System & Check that the user is an administrator. Retrieve the totals and the breakdown of failed calls.\\\midrule[0.25pt]
+3 & System & Show the number of calls over time, with totals for each service and user.\\\midrule[0.25pt]
+4 & Administrator & Select a provider or user to see how usage changed over the selected period.\\\midrule[0.25pt]
+5 & System & Redraw the chart for the selected provider or user.\\\midrule[0.25pt]
+6 & Administrator & Open the list of recorded AI feedback attempts and filter it by user, provider, status or duration to inspect a failed call.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If the user lacks administrator rights, refuse access to the report.\\\midrule[0.25pt]
+3a & If there were no calls during that period, select a wider date range.\\\midrule[0.25pt]
+5a & If the account has been deleted, inspect the details recorded at the time of the call.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The administrator can identify which calls failed and when the failures occurred.\par}
+
+\smallskip{\sffamily\footnotesize FR11\hfill Activity on p.~\hyperref[act:P1]{\pageref*{act:P1}}\qquad Sequence on p.~\hyperref[seq:P1]{\pageref*{seq:P1}}\par}

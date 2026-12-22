@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\node[box,rounded corners=0pt,text width=14.6cm,minimum height=1.45cm] (browser) at (7.65,0) {\textbf{Learner's browser}\\Pages, interactive editor, local draft and per-document save queue};
+\foreach \x/\right/\name in {0/6.5/{Next.js on Render},8.8/15.3/{Supabase}}{
+  \draw[assoc,fill=white] (\x,-2.8) rectangle (\right,-6.2);
+  \draw[assoc,fill=LaneBlue] (\x,-2.8) rectangle (\right,-3.5);
+  \node[font=\sffamily\footnotesize\bfseries] at ({(\x+\right)/2},-3.15) {\name};
+}
+\node[smallnote,align=center,text width=5.6cm] at (3.25,-4.8) {Serve pages and check access\\Request reviews and chat replies\\Read server settings};
+\node[smallnote,align=center,text width=5.6cm] at (12.05,-4.8) {Auth / Google OAuth\\PostgreSQL / RLS / commands\\Realtime / presence\\Protected prompt store};
+\draw[flow] (3.25,-.73)--(3.25,-2.8);
+\node[labeltext,anchor=west,align=left] at (3.4,-1.75) {HTTPS pages and\\privileged API calls};
+\draw[flow] (12.05,-.73)--(12.05,-2.8);
+\node[labeltext,anchor=west,align=left] at (12.2,-1.75) {Auth, data queries\\and Realtime};
+\draw[flow] (6.5,-4.9)--(8.8,-4.9);
+\node[labeltext,above,align=center] at (7.65,-4.85) {authorized\\commands};
+\node[box,fill=PaleBlue,text width=5.4cm,minimum height=1.4cm] (ai) at (3.25,-9) {\textbf{External AI providers}\\Feedback and chat inference};
+\draw[flow] (3.25,-6.2)--(ai.north);
+\node[labeltext,anchor=west,align=left] at (3.4,-7.25) {Server-side calls\\with private credentials};
+\node[smallnote,text width=6cm,align=left] at (12.05,-8.65) {The server checks who can request each review. For direct requests from the browser, PostgreSQL checks which records the user can read or change.};
+\end{tikzpicture}

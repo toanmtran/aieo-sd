@@ -1,0 +1,33 @@
+\begin{swimlane}{Learner/3.8,Aieo/7.3,AI provider/4.0}
+  {S8\quad Request AI feedback}
+  {The learner holds the editing lease and has a draft in the selected writing box.}
+  {The learner sees the review or an explanation of why the draft stayed unchanged.}
+\node[start] (s) at (1.9,-.55) {};
+\node[act] (request) at (1.9,-1.45) {Request AI feedback};
+\node[act,text width=3.7cm] (check) at (7.35,-1.45) {Save draft and check\\access and limits};
+\node[decision] (admit) at (7.35,-2.95) {};
+\node[act] (reject) at (1.9,-3.15) {Read the reason\\for rejection};
+\node[end] (rejectend) at (1.9,-4.25) {};
+\node[act,text width=3.7cm] (job) at (7.35,-4.5) {Send draft and, if selected,\\the question text};
+\node[act] (review) at (13.1,-5.75) {Review the saved text};
+\node[act] (result) at (13.1,-7.1) {Send review and token\\counts or report failure};
+\node[act,text width=3.7cm] (validate) at (7.35,-7.1) {Check reply, draft\\and membership};
+\node[decision] (valid) at (7.35,-8.45) {};
+\node[act] (fail) at (1.9,-8.45) {Read the error and\\keep the draft};
+\node[end] (failend) at (1.9,-9.6) {};
+\node[act,text width=3.7cm] (commit) at (7.35,-9.8) {Save the review\\and charge};
+\node[act,text width=3.7cm] (show) at (7.35,-11.1) {Display suggestions\\ and overall remark};
+\node[act] (inspect) at (1.9,-11.1) {Inspect the review};
+\node[end] (e) at (1.9,-12.3) {};
+\draw[flow] (s)--(request);\draw[flow] (request)--(check);\draw[flow] (check)--(admit);
+\draw[flow] (admit.west)--(4.4,-2.95)|-(reject.east);
+\node[guard,above] at (5.25,-2.95) {[save failed or\\ request rejected]};
+\draw[flow] (reject)--(rejectend);
+\draw[flow] (admit)--node[guard,right]{[accepted]}(job);
+\draw[flow] (job.east)--(13.1,-4.5)--(review.north);
+\draw[flow] (review)--(result);\draw[flow] (result)--(validate);\draw[flow] (validate)--(valid);
+\draw[flow] (valid.west)--node[guard,above]{[failure or conflict]}(fail.east);
+\draw[flow] (fail)--(failend);
+\draw[flow] (valid)--node[guard,right]{[valid and current]}(commit);
+\draw[flow] (commit)--(show);\draw[flow] (show)--(inspect);\draw[flow] (inspect)--(e);
+\end{swimlane}

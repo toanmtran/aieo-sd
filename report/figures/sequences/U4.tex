@@ -1,0 +1,91 @@
+\begin{tikzpicture}[sd]
+% sd U4 Check the credit balance and charges  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-16.360);
+\draw[sdframe,fill=white] (0,0) -- (5.392,0) -- (5.392,-0.26) -- (5.232,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace U4\enspace Check the credit balance and charges};
+\sdActorIcon{1.357}{-0.980}
+\node[sdname] at (1.357,-1.380) {Learner};
+\sdBoundaryIcon{5.162}{-0.980}
+\node[sdname] at (5.162,-1.380) {{\underline{:CreditUsage}}\\{\underline{View}}};
+\sdControlIcon{8.544}{-0.980}
+\node[sdname] at (8.544,-1.380) {{\underline{:CreditUsage}}\\{\underline{Control}}};
+\sdEntityIcon{11.891}{-0.980}
+\node[sdname] at (11.891,-1.380) {{\underline{:Profile}}};
+\sdEntityIcon{15.238}{-0.980}
+\node[sdname] at (15.238,-1.380) {{\underline{:Credit}}\\{\underline{Transaction}}};
+\draw[sdlife] (1.357,-1.730) -- (1.357,-16.240);
+\draw[sdlife] (5.162,-2.040) -- (5.162,-16.240);
+\draw[sdlife] (8.544,-2.040) -- (8.544,-16.240);
+\draw[sdlife] (11.891,-1.730) -- (11.891,-16.240);
+\draw[sdlife] (15.238,-2.040) -- (15.238,-16.240);
+\draw[sdframe] (8.204,-3.280) rectangle (15.678,-8.860);
+\draw[sdsep] (8.204,-4.600) -- (15.678,-4.600);
+\draw[sdframe] (1.017,-9.350) rectangle (5.892,-11.660);
+\draw[sdsep] (1.017,-10.670) -- (5.892,-10.670);
+\draw[sdframe] (1.017,-11.940) rectangle (15.678,-15.880);
+\draw[sdbar] (8.554,-4.160) rectangle (8.734,-4.460);
+\draw[sdbar] (11.801,-5.410) rectangle (11.981,-5.860);
+\draw[sdbar] (15.148,-6.350) rectangle (15.328,-6.800);
+\draw[sdbar] (15.148,-7.290) rectangle (15.328,-7.740);
+\draw[sdbar] (15.148,-8.230) rectangle (15.328,-8.680);
+\draw[sdbar] (8.454,-3.080) rectangle (8.634,-9.170);
+\draw[sdbar] (5.072,-2.570) rectangle (5.252,-11.780);
+\draw[sdbar] (15.148,-13.830) rectangle (15.328,-14.280);
+\draw[sdbar] (8.454,-13.320) rectangle (8.634,-14.590);
+\draw[sdbar] (5.172,-15.090) rectangle (5.352,-15.390);
+\draw[sdbar] (5.072,-12.810) rectangle (5.252,-15.700);
+\draw[sdbar] (1.267,-2.360) rectangle (1.447,-16.010);
+\draw[sdframe,fill=white] (8.204,-3.280) -- (8.862,-3.280) -- (8.862,-3.480) -- (8.742,-3.600) -- (8.204,-3.600) -- cycle;
+\node[sdop,anchor=west] at (8.294,-3.440) {alt};
+\node[sdguard,anchor=north west,align=left] at (8.982,-3.315) {[a copy from the last few seconds exists]};
+\node[sdguard,anchor=north west,align=left] at (8.982,-4.665) {[copy missing or out of date]};
+\draw[sdframe,fill=white] (1.017,-9.350) -- (1.675,-9.350) -- (1.675,-9.550) -- (1.555,-9.670) -- (1.017,-9.670) -- cycle;
+\node[sdop,anchor=west] at (1.107,-9.510) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.795,-9.385) {[page available]};
+\node[sdguard,anchor=north west,align=left] at (1.795,-10.735) {[first request failed, no saved copy]};
+\draw[sdframe,fill=white] (1.017,-11.940) -- (1.894,-11.940) -- (1.894,-12.140) -- (1.774,-12.260) -- (1.017,-12.260) -- cycle;
+\node[sdop,anchor=west] at (1.107,-12.100) {loop};
+\node[sdguard,anchor=north west,align=left] at (2.014,-11.975) {[learner pages through the review charges]};
+\draw[sdsync] (1.447,-2.570) -- (5.072,-2.570);
+\draw[sdsync] (5.252,-3.080) -- (8.454,-3.080);
+\draw[sdsync] (8.634,-3.890) -- (9.154,-3.890) -- (9.154,-4.160) -- (8.734,-4.160);
+\draw[sdsync] (8.634,-5.410) -- (11.801,-5.410);
+\draw[sdreply] (11.801,-5.860) -- (8.634,-5.860);
+\draw[sdsync] (8.634,-6.350) -- (15.148,-6.350);
+\draw[sdreply] (15.148,-6.800) -- (8.634,-6.800);
+\draw[sdsync] (8.634,-7.290) -- (15.148,-7.290);
+\draw[sdreply] (15.148,-7.740) -- (8.634,-7.740);
+\draw[sdsync] (8.634,-8.230) -- (15.148,-8.230);
+\draw[sdreply] (15.148,-8.680) -- (8.634,-8.680);
+\draw[sdreply] (8.454,-9.170) -- (5.252,-9.170);
+\draw[sdasync] (5.072,-10.530) -- (1.447,-10.530);
+\draw[sdasync] (5.072,-11.480) -- (1.447,-11.480);
+\draw[sdsync] (1.447,-12.810) -- (5.072,-12.810);
+\draw[sdsync] (5.252,-13.320) -- (8.454,-13.320);
+\draw[sdsync] (8.634,-13.830) -- (15.148,-13.830);
+\draw[sdreply] (15.148,-14.280) -- (8.634,-14.280);
+\draw[sdreply] (8.454,-14.590) -- (5.252,-14.590);
+\draw[sdsync] (5.252,-14.820) -- (5.772,-14.820) -- (5.772,-15.090) -- (5.352,-15.090);
+\draw[sdreply] (5.072,-15.700) -- (1.447,-15.700);
+\node[sdmsg,anchor=south] at (3.260,-2.535) {openUsage()};
+\node[sdmsg,anchor=south] at (6.853,-3.045) {getUsage(learner, page)};
+\node[sdmsg,anchor=west] at (9.234,-4.025) {reuseRecentCopy(learner)};
+\node[sdmsg,anchor=south] at (10.218,-5.375) {getBalance()};
+\node[sdmsg,anchor=south] at (10.218,-5.825) {balance};
+\node[sdmsg,anchor=south] at (11.891,-6.315) {findCharges(learner, review, page)};
+\node[sdmsg,anchor=south] at (11.891,-6.765) {≤ 50 charges};
+\node[sdmsg,anchor=south] at (11.891,-7.255) {totalsByWorkspace(learner, chat)};
+\node[sdmsg,anchor=south] at (11.891,-7.705) {chat totals};
+\node[sdmsg,anchor=south] at (11.891,-8.195) {findAdjustments(learner)};
+\node[sdmsg,anchor=south] at (11.891,-8.645) {bonuses, top-ups};
+\node[sdmsg,anchor=south] at (6.853,-9.135) {usage page or error};
+\node[sdmsg,anchor=south] at (3.260,-10.495) {showUsage(balance, charges,\\chat totals, adjustments)};
+\node[sdmsg,anchor=south] at (3.260,-11.445) {showError(try again later)};
+\node[sdmsg,anchor=south] at (3.260,-12.775) {choosePage(direction)};
+\node[sdmsg,anchor=south] at (6.853,-13.285) {getCharges(learner, page)};
+\node[sdmsg,anchor=south] at (11.891,-13.795) {findCharges(learner, review, page)};
+\node[sdmsg,anchor=south] at (11.891,-14.245) {≤ 50 charges};
+\node[sdmsg,anchor=south] at (6.853,-14.555) {charges};
+\node[sdmsg,anchor=west] at (5.852,-14.955) {updatePager(rows)};
+\node[sdmsg,anchor=south] at (3.260,-15.665) {selected page};
+\end{tikzpicture}

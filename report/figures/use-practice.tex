@@ -1,0 +1,20 @@
+% Writing and review. Conditions are UML constraints {..} on the use cases.
+\begin{tikzpicture}
+\draw[assoc] (2.22,1.55) rectangle (13.2,-15.84);
+\node[font=\sffamily\bfseries\small] at (7.71,1.07) {Aieo\quad Writing and review};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S4) at (7.71,0.0) {\textbf{S4}\enspace Start or reopen a writing workspace};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S5) at (7.71,-1.82) {\textbf{S5}\enspace Time a writing session};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S7) at (7.71,-3.64) {\textbf{S7}\enspace Organize writing boxes\\{\scriptsize\{editing lease required\}}};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S13) at (7.71,-5.46) {\textbf{S13}\enspace Draft and save a plan\\{\scriptsize\{editing lease required\}}};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S14) at (7.71,-7.28) {\textbf{S14}\enspace Save writing and leave\\{\scriptsize\{editing lease required\}}};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S9) at (7.71,-9.1) {\textbf{S9}\enspace Accept or reject suggested edits\\{\scriptsize\{editing lease required to resolve an edit\}}};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S8) at (7.71,-10.92) {\textbf{S8}\enspace Request AI feedback\\{\scriptsize\{editing lease required\}}};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S10) at (7.71,-12.74) {\textbf{S10}\enspace Ask about a correction};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S16) at (7.71,-14.56) {\textbf{S16}\enspace Stop an active review\\{\scriptsize\{only the learner who requested it\}}};
+\umlactor{learner}{1.05}{-7.58}{Learner}
+\foreach \usecase in {S4,S5,S7,S13,S14,S9,S8,S10,S16}
+  \draw[assoc] (1.37,-7.28)--(\usecase.west);
+\umlactor{actor4}{14.36}{-11.83}{AI provider}
+\draw[assoc] (14.04,-11.53)--(S8.east);
+\draw[assoc] (14.04,-11.53)--(S10.east);
+\end{tikzpicture}

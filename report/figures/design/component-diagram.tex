@@ -1,0 +1,56 @@
+% Implementation view: UML component diagram (hand-drawn).
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ------------------------------------------------------------ Aieo web application
+\node[draw=lineC,line width=.6pt,fill=PaleBlue!45,minimum width=10.5cm,minimum height=10.4cm,anchor=north west,inner sep=0pt] (app) at (0,0) {};
+\node[ulabel,anchor=north west,align=left] at (.1,-.08) {\guillemotleft executable\guillemotright\ \textbf{Aieo web application} (Next.js 15 build, one web service)};
+\begin{scope}[shift={($(app.north east)+(-.42,-.14)$)}]
+  \draw[uline,fill=white] (0,0) rectangle (.28,-.34);
+  \draw[uline,fill=white] (-.06,-.07) rectangle (.06,-.13);
+  \draw[uline,fill=white] (-.06,-.21) rectangle (.06,-.27);
+\end{scope}
+\node[ulabel,anchor=north west,text=Muted] at (.1,-.5) {client bundle --- runs in the user's browser};
+\draw[uline,dashed,draw=Muted] (0,-4.45) -- (10.5,-4.45);
+\node[ulabel,anchor=north west,text=Muted] at (.1,-4.53) {server bundle --- runs in Node.js 22};
+\umlcomponent{ui}{1.0}{-1.05}{3.4}{1.3}{component}{UI pages and\\components}
+\umlcomponent{cc}{6.2}{-1.05}{3.4}{1.3}{component}{Client controllers}
+\umlcomponent{fw}{1.0}{-5.3}{3.4}{1.2}{component}{Feedback worker}
+\umlcomponent{rh}{6.2}{-5.3}{3.4}{1.2}{component}{Route handlers}
+\umlcomponent{pa}{1.0}{-7.4}{3.4}{1.2}{component}{Provider adapters}
+\umlcomponent{mw}{6.2}{-9.0}{3.4}{1.0}{component}{Session middleware}
+% connectors inside the application (first point: requiring side)
+\assembly{4.4,-1.7}{6.2,-1.7}{ClientServices}{south}
+\assembly{7.9,-2.35}{7.9,-5.3}{HTTP routes\\\texttt{/api/*}}{west}
+\assembly{6.2,-5.9}{4.4,-5.9}{ReviewJob}{south}
+\assembly{2.7,-6.5}{2.7,-7.4}{FeedbackProvider}{west}
+\draw[uline] (6.8,-6.5) -- (6.8,-7.8);
+\assembly{6.8,-7.8}{4.4,-7.8}{ChatCompletion}{south}
+\socket{1.0,-5.9}{180}{}{east}
+\node[ulabel,anchor=north west] at (.05,-6.12) {Data API};
+\socket{9.6,-9.5}{0}{}{west}
+\node[ulabel,anchor=north] at (10.1,-9.75) {Auth API};
+% ------------------------------------------------------------ Supabase
+\node[draw=lineC,line width=.6pt,fill=PaleGray,minimum width=5.1cm,minimum height=7.5cm,anchor=north west,inner sep=0pt] (sb) at (11.1,0) {};
+\node[ulabel,anchor=north west,align=left] at (11.2,-.08) {\guillemotleft subsystem\guillemotright\ \textbf{Supabase project}};
+\umlcomponent[white]{auth}{12.35}{-.65}{3.7}{1.2}{component}{Supabase Auth}
+\umlcomponent[white]{rt}{12.35}{-2.35}{3.7}{1.2}{component}{Supabase Realtime}
+\umlcomponent[white]{db}{12.35}{-4.05}{3.7}{1.6}{database}{PostgreSQL 15: tables,\\RLS, functions}
+\umlcomponent[white]{edge}{12.35}{-6.05}{3.7}{1.2}{component}{Edge Function \texttt{embed}}
+\assembly{9.6,-1.25}{12.35,-1.25}{Auth API}{south east}
+\draw[uline] (9.6,-1.75) -- (10.85,-1.75) -- (10.85,-2.95);
+\assembly{10.85,-2.95}{12.35,-2.95}{Realtime\\API}{south}
+\draw[uline] (9.6,-2.1) -- (10.7,-2.1) -- (10.7,-4.5);
+\assembly{10.7,-4.5}{12.35,-4.5}{Data\\API}{south}
+\assembly{9.6,-5.45}{12.35,-5.45}{Data API}{south east}
+\assembly{9.6,-6.3}{12.35,-6.3}{Embedding API}{north east}
+% ------------------------------------------------------------ AI providers
+\umlcomponent[white]{ven}{12.35}{-7.85}{3.7}{1.0}{external}{Venice AI chat API}
+\umlcomponent[white]{opr}{12.35}{-9.25}{3.7}{1.0}{external}{OpenRouter chat API}
+\assembly{4.4,-8.25}{12.35,-8.25}{Venice API}{south}
+\draw[uline] (4.4,-8.5) -- (11.0,-8.5) -- (11.0,-9.75);
+\assembly{11.0,-9.75}{12.35,-9.75}{OpenRouter\\API}{south}
+% ------------------------------------------------------------ libraries
+\umlpackage[PaleGray]{libs}{0}{-11.2}{16.2}{1.3}{Third-party libraries}
+\foreach \n/\x in {React 18/0.3,Next.js 15/2.55,supabase-js 2/4.8,{@supabase\slash ssr}/7.05,DOMPurify 3/9.3,marked/11.55,Tailwind CSS 3/13.8}{
+  \node[ucomp,fill=white,anchor=north west,minimum width=2.05cm,minimum height=.75cm,inner sep=1pt] at (\x,-11.45) {\guillemotleft library\guillemotright\\\n};}
+\draw[udep] (5.25,-10.4) -- node[ulabelbg,right=2pt]{«use»} (5.25,-10.78);
+\end{tikzpicture}

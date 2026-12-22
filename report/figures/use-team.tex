@@ -1,0 +1,24 @@
+% Personal work and collaboration. Workspace owner and Workspace contributor are roles of a learner
+% (generalization with a shared triangle at Learner).
+\begin{tikzpicture}[gen/.style={draw=lineC,line width=.6pt,-{Triangle[open,length=3mm,width=2.8mm]}}]
+\draw[assoc] (2.75,1.55) rectangle (13.55,-10.38);
+\node[font=\sffamily\bfseries\small] at (8.15,1.07) {Aieo\quad Personal work and collaboration};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S6) at (8.15,0.0) {\textbf{S6}\enspace Collect and study vocabulary};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S12) at (8.15,-1.82) {\textbf{S12}\enspace Return to saved work};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S15) at (8.15,-3.64) {\textbf{S15}\enspace Read notifications};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (S11) at (8.15,-5.46) {\textbf{S11}\enspace Manage workspace contributors};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (R2) at (8.15,-7.28) {\textbf{R2}\enspace Take over editing};
+\node[uc,minimum width=6.9cm,minimum height=1.18cm,text width=5.32cm] (R1) at (8.15,-9.1) {\textbf{R1}\enspace Review a shared draft\\{\scriptsize\{editing lease required to comment\}}};
+\umlactor{learner}{1.55}{-2.12}{Learner}
+\foreach \usecase in {S6,S12,S15}
+  \draw[assoc] (1.87,-1.82)--(\usecase.west);
+\umlactor{owner}{1.55}{-6.67}{Workspace owner}
+\draw[assoc] (1.87,-6.37)--(S11.west);
+\draw[assoc] (1.87,-6.37)--(R2.west);
+\umlactor{contrib}{1.55}{-9.40}{Workspace contributor}
+\draw[assoc] (1.87,-9.10)--(R1.west);
+% generalization tree: both roles specialize Learner
+\draw[draw=lineC,line width=.6pt] (1.18,-6.37)--(0.35,-6.37);
+\draw[draw=lineC,line width=.6pt] (1.18,-9.10)--(0.35,-9.10)--(0.35,-6.37);
+\draw[gen] (0.35,-6.37)--(0.35,-1.82)--(1.16,-1.82);
+\end{tikzpicture}

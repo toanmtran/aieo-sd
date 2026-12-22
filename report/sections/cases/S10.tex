@@ -1,0 +1,44 @@
+\phantomsection\label{uc:S10}\pdfbookmark[3]{S10 Ask about a correction}{uc-S10}
+{\sffamily\large\bfseries S10\enspace Ask about a correction\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S10} & \textbf{Ask about a correction}\\\midrule[0.25pt]
+\thead{Actors} & Learner, AI provider\\\midrule[0.25pt]
+\thead{Usage} & Ask about a correction or discuss another way to express the same idea.\\\midrule[0.25pt]
+\thead{Activation event} & The learner opens Chat for a writing box or selects a suggested edit to ask about.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in, has access to the workspace and has an active subscription.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Select the response and open an earlier conversation or start a new one.\\\midrule[0.25pt]
+2 & Learner & Enter a question, optionally attach the selected change and send.\\\midrule[0.25pt]
+3 & System & Verify who owns the conversation. Check the message length, the number of learner questions (at most 30 per conversation), subscription, usage limits and credits.\\\midrule[0.25pt]
+4 & System & Save the question and record usage. Include the task, the draft and the relevant conversation history in the request.\\\midrule[0.25pt]
+5 & AI provider & Send the answer in small parts as the service generates it.\\\midrule[0.25pt]
+6 & System & Show the reply as it arrives. Save the reply, any updated summary and the charge together using the reply ID.\\\midrule[0.25pt]
+7 & System & Tell the browser that the reply is complete after the database confirms the save.\\\midrule[0.25pt]
+8 & Learner & Read the explanation and return to the draft to decide on the edit.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & Ask the learner to shorten a message over 400 words. If the conversation has reached its limit, offer to start another.\\\midrule[0.25pt]
+5a & If the provider stops partway through the answer, mark any saved text as an incomplete reply.\\\midrule[0.25pt]
+7a & If the connection drops before confirmation, reopen the thread to check whether Aieo saved the reply.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} Only the learner who asked the question can reopen this conversation. The draft stays unchanged. Retrying the save for the same reply can charge the learner only once.\par}
+
+\smallskip{\sffamily\footnotesize FR8\hfill Activity on p.~\hyperref[act:S10]{\pageref*{act:S10}}\qquad Sequence on p.~\hyperref[seq:S10]{\pageref*{seq:S10}}\par}

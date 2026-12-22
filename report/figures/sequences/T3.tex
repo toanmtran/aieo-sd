@@ -1,0 +1,97 @@
+\begin{tikzpicture}[sd]
+% sd T3 Accept or decline a task change  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-17.720);
+\draw[sdframe,fill=white] (0,0) -- (4.723,0) -- (4.723,-0.26) -- (4.563,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace T3\enspace Accept or decline a task change};
+\sdActorIcon{1.445}{-0.980}
+\node[sdname] at (1.445,-1.380) {Task\\maintainer};
+\sdBoundaryIcon{4.541}{-0.980}
+\node[sdname] at (4.541,-1.380) {{\underline{:TaskPage}}};
+\sdControlIcon{7.458}{-0.980}
+\node[sdname] at (7.458,-1.380) {{\underline{:TaskProposal}}\\{\underline{Control}}};
+\sdControlIcon{9.597}{-0.980}
+\node[sdname] at (9.597,-1.380) {{\underline{:TaskRevision}}\\{\underline{Control}}};
+\sdEntityIcon{11.739}{-0.980}
+\node[sdname] at (11.739,-1.380) {{\underline{:TaskProposal}}};
+\sdEntityIcon{13.488}{-0.980}
+\node[sdname] at (13.488,-1.380) {{\underline{:Task}}};
+\sdEntityIcon{15.238}{-14.670}
+\node[sdname] at (15.238,-15.070) {{\underline{:Notification}}};
+\draw[sdlife] (1.445,-2.040) -- (1.445,-17.600);
+\draw[sdlife] (4.541,-1.730) -- (4.541,-17.600);
+\draw[sdlife] (7.458,-2.040) -- (7.458,-17.600);
+\draw[sdlife] (9.597,-2.040) -- (9.597,-17.600);
+\draw[sdlife] (11.739,-1.730) -- (11.739,-17.600);
+\draw[sdlife] (13.488,-1.730) -- (13.488,-17.600);
+\draw[sdlife] (15.238,-15.440) -- (15.238,-17.600);
+\draw[sdframe] (7.118,-9.410) rectangle (13.928,-14.040);
+\draw[sdsep] (7.118,-12.770) -- (13.928,-12.770);
+\draw[sdframe] (6.898,-8.850) rectangle (15.920,-16.620);
+\draw[sdbar] (11.649,-3.590) rectangle (11.829,-4.040);
+\draw[sdbar] (7.368,-3.080) rectangle (7.548,-4.350);
+\draw[sdbar] (4.451,-2.570) rectangle (4.631,-4.660);
+\draw[sdbar] (13.398,-6.480) rectangle (13.578,-6.930);
+\draw[sdbar] (7.468,-7.430) rectangle (7.648,-7.730);
+\draw[sdbar] (11.649,-8.220) rectangle (11.829,-8.670);
+\draw[sdbar] (13.398,-11.100) rectangle (13.578,-11.550);
+\draw[sdbar] (9.507,-10.590) rectangle (9.687,-11.860);
+\draw[sdbar] (11.649,-12.350) rectangle (11.829,-12.650);
+\draw[sdbar] (11.649,-13.580) rectangle (11.829,-13.880);
+\draw[sdbar] (7.368,-5.970) rectangle (7.548,-16.930);
+\draw[sdbar] (4.451,-5.150) rectangle (4.631,-17.240);
+\draw[sdbar] (1.355,-2.360) rectangle (1.535,-17.370);
+\draw[sdframe,fill=white] (7.118,-9.410) -- (7.776,-9.410) -- (7.776,-9.610) -- (7.656,-9.730) -- (7.118,-9.730) -- cycle;
+\node[sdop,anchor=west] at (7.208,-9.570) {alt};
+\node[sdguard,anchor=north west,align=left] at (7.896,-9.445) {[accept]};
+\node[sdguard,anchor=north west,align=left] at (7.896,-12.835) {[decline]};
+\draw[sdframe,fill=white] (6.898,-8.850) -- (7.643,-8.850) -- (7.643,-9.050) -- (7.523,-9.170) -- (6.898,-9.170) -- cycle;
+\node[sdop,anchor=west] at (6.988,-9.010) {opt};
+\node[sdguard,anchor=north west,align=left] at (7.763,-8.885) {[permitted and still pending]};
+\draw[sdsync] (1.535,-2.570) -- (4.451,-2.570);
+\draw[sdsync] (4.631,-3.080) -- (7.368,-3.080);
+\draw[sdsync] (7.548,-3.590) -- (11.649,-3.590);
+\draw[sdreply] (11.649,-4.040) -- (7.548,-4.040);
+\draw[sdreply] (7.368,-4.350) -- (4.631,-4.350);
+\draw[sdreply] (4.451,-4.660) -- (1.535,-4.660);
+\draw[sdsync] (1.535,-5.150) -- (4.451,-5.150);
+\draw[sdsync] (4.631,-5.970) -- (7.368,-5.970);
+\draw[sdsync] (7.548,-6.480) -- (13.398,-6.480);
+\draw[sdreply] (13.398,-6.930) -- (7.548,-6.930);
+\draw[sdsync] (7.548,-7.160) -- (8.068,-7.160) -- (8.068,-7.430) -- (7.648,-7.430);
+\draw[sdsync] (7.548,-8.220) -- (11.649,-8.220);
+\draw[sdreply] (11.649,-8.670) -- (7.548,-8.670);
+\draw[sdsync] (7.548,-10.590) -- (9.507,-10.590);
+\draw[sdsync] (9.687,-11.100) -- (13.398,-11.100);
+\draw[sdreply] (13.398,-11.550) -- (9.687,-11.550);
+\draw[sdreply] (9.507,-11.860) -- (7.548,-11.860);
+\draw[sdsync] (7.548,-12.350) -- (11.649,-12.350);
+\draw[sdsync] (7.548,-13.580) -- (11.649,-13.580);
+\draw[sdcreate] (7.548,-14.670) -- (14.928,-14.670);
+\draw[sdreply] (7.368,-16.930) -- (4.631,-16.930);
+\draw[sdreply] (4.451,-17.240) -- (1.535,-17.240);
+\draw[sdframe,fill=white] (9.733,-15.640) -- (13.088,-15.640) -- (13.248,-15.800) -- (13.248,-16.420) -- (9.733,-16.420) -- cycle;
+\draw[sdframe] (13.088,-15.640) -- (13.088,-15.800) -- (13.248,-15.800);
+\node[sdtext,anchor=west,align=left] at (9.873,-16.030) {\{one transaction: a failure\\leaves the proposal pending\}};
+\node[sdmsg,anchor=south] at (2.993,-2.535) {openRequest(proposal)};
+\node[sdmsg,anchor=south] at (5.999,-3.045) {getProposal(proposal)};
+\node[sdmsg,anchor=south] at (9.598,-3.555) {details()};
+\node[sdmsg,anchor=south] at (9.598,-4.005) {content, base version};
+\node[sdmsg,anchor=south] at (5.999,-4.315) {differences};
+\node[sdmsg,anchor=south] at (2.993,-4.625) {proposed changes};
+\node[sdmsg,anchor=south] at (2.993,-5.115) {decide(decision)};
+\node[sdmsg,anchor=south] at (5.999,-5.935) {decide(proposal,\\reviewer, decision)};
+\node[sdmsg,anchor=south] at (10.473,-6.445) {isEditableBy(user)};
+\node[sdmsg,anchor=south] at (10.473,-6.895) {author or admin?};
+\node[sdmsg,anchor=west] at (8.148,-7.295) {checkLimits(user)};
+\node[sdmsg,anchor=south] at (9.598,-8.185) {isPending()};
+\node[sdmsg,anchor=south] at (9.598,-8.635) {pending?};
+\node[sdmsg,anchor=south] at (8.527,-10.555) {applyProposal(\\task, proposal)};
+\node[sdmsg,anchor=south] at (11.543,-11.065) {applyRevision(content, author)};
+\node[sdmsg,anchor=south] at (11.543,-11.515) {revised task};
+\node[sdmsg,anchor=south] at (8.527,-11.825) {revised task};
+\node[sdmsg,anchor=south] at (9.598,-12.315) {accept(reviewer)};
+\node[sdmsg,anchor=south] at (9.598,-13.545) {decline(reviewer)};
+\node[sdmsg,anchor=south] at (11.238,-14.635) {«create»(decision, proposer)};
+\node[sdmsg,anchor=south] at (5.999,-16.895) {decision or error};
+\node[sdmsg,anchor=south] at (2.993,-17.205) {decision, refreshed task};
+\end{tikzpicture}

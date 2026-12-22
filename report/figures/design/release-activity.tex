@@ -1,0 +1,55 @@
+% Release process: UML activity diagram with partitions (hand-drawn).
+\begin{tikzpicture}[x=1cm,y=1cm,
+  a/.style={act,text width=3.15cm,font=\ufont,minimum height=7mm,inner sep=2.5pt},
+  g/.style={font=\ufont,inner sep=1pt,fill=white}]
+% partitions
+\foreach \n/\x/\w in {Developer/0/3.7,GitHub Actions (\texttt{check.yml})/3.7/4.3,Owner/8.0/4.3,Render/12.3/3.85}{
+  \draw[draw=black!65,line width=.6pt] (\x,0) rectangle ++(\w,-15.75);
+  \draw[draw=black!65,line width=.6pt,fill=LaneBlue] (\x,0) rectangle ++(\w,.6);
+  \node[font=\ufont\bfseries] at (\x+\w/2,.3) {\n};}
+% developer
+\node[start] (s) at (1.85,-.55) {};
+\node[a] (push) at (1.85,-1.45) {Push a commit or open a pull request};
+\node[a] (fix) at (1.85,-7.0) {Correct the code};
+% CI
+\node[a] (ci1) at (5.85,-1.45) {Install dependencies (\texttt{npm ci})};
+\node[a] (ci2) at (5.85,-2.5) {Audit dependencies (\texttt{npm audit})};
+\node[a] (ci3) at (5.85,-3.65) {Type check, architecture rules and tests (\texttt{npm run check})};
+\node[a] (ci4) at (5.85,-4.85) {Build a fresh database from the SQL files (\texttt{db:verify})};
+\node[a] (ci5) at (5.85,-5.95) {Production build (\texttt{npm run build})};
+\node[decision] (d1) at (5.85,-7.0) {};
+% owner
+\node[a] (rev) at (10.15,-8.0) {Review the commit and merge it into \texttt{main}};
+\node[decision] (d2) at (10.15,-9.05) {};
+\node[a] (mig) at (10.15,-10.1) {Apply the missing migrations, in order, in the Supabase SQL editor};
+\node[decision,fill=white] (m2) at (10.15,-11.15) {};
+\node[a] (dep) at (10.15,-12.1) {Start a manual deploy of the reviewed commit};
+% render
+\node[a] (b) at (14.22,-12.1) {Install and build (\texttt{npm ci}, \texttt{npm run build})};
+\node[a] (h) at (14.22,-13.25) {Start the server; check \texttt{/api/health}};
+\node[decision] (d3) at (14.22,-14.2) {};
+\node[end] (e1) at (14.22,-15.3) {};
+
+% flows
+\draw[flow] (s) -- (push);
+\draw[flow] (push) -- (ci1);
+\draw[flow] (ci1) -- (ci2);
+\draw[flow] (ci2) -- (ci3);
+\draw[flow] (ci3) -- (ci4);
+\draw[flow] (ci4) -- (ci5);
+\draw[flow] (ci5) -- (d1);
+\draw[flow] (d1) -- node[g,above]{[a step failed]} (fix);
+\draw[flow] (fix) -- (push);
+\draw[flow] (d1) |- node[g,pos=.3,left]{[all passed]} (rev);
+\draw[flow] (rev) -- (d2);
+\draw[flow] (d2) -- node[g,right,pos=.4]{[new migrations]} (mig);
+\draw[flow] (d2) -- ++(-1.9,0) |- node[g,pos=.25,left,align=right]{[no new\\migrations]} (m2);
+\draw[flow] (mig) -- (m2);
+\draw[flow] (m2) -- (dep);
+\draw[flow] (dep) -- (b);
+\draw[flow] (b) -- (h);
+\draw[flow] (h) -- (d3);
+\draw[flow] (d3) -- node[g,right]{[healthy]} (e1);
+\node[end] (e2) at (10.15,-14.2) {};
+\draw[flow] (d3) -- node[g,above]{[build or check failed]} (e2);
+\end{tikzpicture}

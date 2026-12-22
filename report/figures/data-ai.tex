@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+\node[entity] (box) at (7.65,0) {\textbf{writing\_boxes}\nodepart{second}\textbf{PK} id\\\textbf{FK} project\_id\\Editable document};
+\node[entity] (job) at (2.1,-4) {\textbf{ai\_feedback\_jobs}\nodepart{second}\textbf{PK} id\\\textbf{FK} writing\_box\_id\\user\_id; status\\source\_content\_html\\result; credits\_used};
+\node[entity] (conversation) at (13.2,-4) {\textbf{chat\_conversations}\nodepart{second}\textbf{PK} id\\\textbf{FK} writing\_box\_id\\user\_id; base\_context\\summary\\\code{summarized_message_count}};
+\node[entity] (calls) at (2.1,-8.5) {\textbf{ai\_feedback\_calls}\nodepart{second}\textbf{PK} id\\\textbf{FK} job\_id?\\parent\_call\_id?; status\\Token use / diagnostics};
+\node[entity] (credit) at (7.65,-8.5) {\textbf{credit\_transactions}\nodepart{second}\textbf{PK} id\\\textbf{FK} user\_id\\\textbf{FK} job\_id?\\amount; type; status};
+\node[entity] (message) at (13.2,-8.5) {\textbf{chat\_messages}\nodepart{second}\textbf{PK} id\\\textbf{FK} conversation\_id\\role; content; status\\credits\_charged};
+\draw[assoc] (box.south west)--(5.85,-1.95)--(2.1,-1.95)--(job.north);
+\node[guard,below left] at (box.south west) {1};\node[guard,above left] at (job.north) {0..*};
+\draw[assoc] (box.south east)--(9.45,-1.95)--(13.2,-1.95)--(conversation.north);
+\node[guard,below right] at (box.south east) {1};\node[guard,above right] at (conversation.north) {0..*};
+\draw[assoc] (job.south)--(calls.north);
+\node[guard,below left] at (job.south) {0..1};\node[guard,above left] at (calls.north) {0..*};
+\draw[assoc] (conversation.south)--(message.north);
+\node[guard,below right] at (conversation.south) {1};\node[guard,above right] at (message.north) {0..*};
+\draw[assoc] (job.east)--(7.65,-4)--(credit.north);
+\node[guard,above right] at (job.east) {0..1};\node[guard,above right] at (credit.north) {0..*};
+\node[smallnote,text width=14.8cm,align=center] at (7.65,-10.7) {The arrows show foreign keys between the review, chat and billing tables.\\The database saves a chat reply and its charge together. The two records share no direct foreign key.};
+\end{tikzpicture}

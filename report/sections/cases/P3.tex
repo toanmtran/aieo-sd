@@ -1,0 +1,42 @@
+\phantomsection\label{uc:P3}\pdfbookmark[3]{P3 Observe a workspace for support}{uc-P3}
+{\sffamily\large\bfseries P3\enspace Observe a workspace for support\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{P3} & \textbf{Observe a workspace for support}\\\midrule[0.25pt]
+\thead{Actor} & Administrator\\\midrule[0.25pt]
+\thead{Usage} & Investigate a reported problem in a workspace while the learner continues writing.\\\midrule[0.25pt]
+\thead{Activation event} & The administrator opens a workspace link from a job record.\\\midrule[0.25pt]
+\thead{Preconditions} & The administrator is signed in and has a link to an existing workspace where they are not a member.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Administrator & Follow the workspace link in the list of review jobs.\\\midrule[0.25pt]
+2 & System & Look up the administrator's account and check the member list for the selected workspace.\\\midrule[0.25pt]
+3 & System & Open the workspace in read-only mode for a nonmember administrator.\\\midrule[0.25pt]
+4 & System & Load the documents and check who is editing without requesting the lease.\\\midrule[0.25pt]
+5 & System & Show the read-only notice and hide the editing controls. Update the text, plans and overall remarks as changes arrive; comments stay as loaded when the workspace opened.\\\midrule[0.25pt]
+6 & Administrator & Inspect the passage and return to the list of review jobs.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+1a & If the linked workspace is unavailable, inspect the details in the call log.\\\midrule[0.25pt]
+2a & If the administrator is also a member, open the workspace under the usual rules for members (S4).\\\midrule[0.25pt]
+3a & Deny access if the visitor is neither a member nor an administrator.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The administrator can read the shared writing. The member list, current editor and saved text stay the same.\par}
+
+\smallskip{\sffamily\footnotesize FR11\hfill Activity on p.~\hyperref[act:P3]{\pageref*{act:P3}}\qquad Sequence on p.~\hyperref[seq:P3]{\pageref*{seq:P3}}\par}

@@ -1,0 +1,84 @@
+% Visual conventions from the supplied IELTS_Partial_Report.tex and PDF.
+\definecolor{lineC}{HTML}{333333}
+\tikzset{
+  every picture/.style={font=\sffamily\footnotesize,text=black,line join=round},
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  box/.style={draw=lineC,fill=PaleBlue,rounded corners=5pt,line width=.5pt,align=center,inner sep=3pt,minimum height=8mm,text width=3cm},
+  act/.style={box},
+  whitebox/.style={box,fill=white},
+  greenbox/.style={box},
+  amberbox/.style={box,fill=PaleAmber},
+  titlebox/.style={box,fill=LaneBlue,text=black,font=\sffamily\footnotesize\bfseries},
+  flow/.style={-{Stealth[length=2.2mm,width=1.7mm]},draw=lineC,line width=.6pt},
+  async/.style={-{Straight Barb[length=2.2mm,width=1.6mm]},draw=lineC,line width=.6pt},
+  ret/.style={async,dashed},
+  dep/.style={async,dashed},
+  assoc/.style={draw=lineC,line width=.5pt},
+  labeltext/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.2pt,align=center,text=black},
+  guard/.style={labeltext},
+  smallnote/.style={font=\sffamily\footnotesize,align=left,text=black},
+  decision/.style={diamond,aspect=1.25,draw=lineC,fill=PaleAmber,line width=.5pt,minimum width=7mm,minimum height=7mm,inner sep=0pt},
+  start/.style={circle,fill=black,minimum size=3.6mm,inner sep=0pt},
+  end/.style={circle,draw=black,line width=.8pt,minimum size=4.8mm,inner sep=0pt,path picture={\fill[black] (path picture bounding box.center) circle (1.45mm);}},
+  uc/.style={ellipse,draw=lineC,fill=PaleBlue,line width=.5pt,minimum width=3.9cm,minimum height=.95cm,text width=3.5cm,inner sep=1pt,align=center,font=\sffamily\footnotesize},
+  lifeline/.style={draw=lineC,dashed,line width=.45pt},
+  activation/.style={draw=lineC,fill=PaleBlue,line width=.45pt},
+  participant/.style={draw=lineC,fill=LaneBlue,line width=.5pt,minimum height=9mm,text width=2.5cm,align=center,inner sep=3pt,font=\sffamily\footnotesize\bfseries},
+  state/.style={box,rounded corners=6pt,minimum height=10mm},
+  entity/.style={rectangle split,rectangle split parts=2,draw=lineC,line width=.5pt,fill=none,rectangle split uses custom fill,rectangle split part fill={LaneBlue,white},align=left,inner sep=5pt,text width=3.25cm,font=\sffamily\footnotesize}
+}
+\usetikzlibrary{shapes.multipart}
+\newcommand{\umlactor}[4]{%
+  \begin{scope}[shift={(#2,#3)},draw=lineC,line width=.7pt]
+    \draw (0,.62) circle (.17);\draw (0,.45)--(0,0);
+    \draw (-.32,.30)--(.32,.30);\draw (0,0)--(-.24,-.42);\draw (0,0)--(.24,-.42);
+  \end{scope}
+  \node[minimum width=.8cm,minimum height=1.35cm,inner sep=0pt] (#1) at (#2,#3+.12) {};
+  \node[font=\sffamily\scriptsize\bfseries,align=center,anchor=north,text width=1.7cm,inner sep=0pt] at (#2,#3-.5) {#4};
+}
+\newdimen\swBottom
+\newcommand{\swimlanes}[2]{%
+  \gdef\swX{0}%
+  \foreach \nm/\w in #2{%
+    \pgfmathsetmacro\swXa{\swX}\pgfmathsetmacro\swXb{\swX+\w}
+    \draw[draw=black!65,line width=.6pt] (\swXa,0) rectangle (\swXb,-#1);
+    \draw[draw=black!65,line width=.6pt,fill=LaneBlue] (\swXa,0) rectangle (\swXb,.7);
+    \node[font=\sffamily\footnotesize\bfseries] at ({(\swXa+\swXb)/2},.35) {\nm};
+    \xdef\swX{\swXb}%
+  }%
+}
+\newcommand{\swimheader}[3]{%
+  \pgfmathsetlengthmacro\swHW{\swX cm}%
+  \node[anchor=south west,inner sep=0pt,text width=\swHW,font=\sffamily\footnotesize,align=left] at (0,.82) {%
+    {\centering\small\bfseries #1\par}\vspace{2pt}%
+    \begin{tabular}{@{}l@{\hspace{6pt}}p{\dimexpr\swHW-2.75cm\relax}@{}}
+    \guillemotleft precondition\guillemotright & #2\\[0pt]
+    \guillemotleft postcondition\guillemotright & #3
+    \end{tabular}};
+}
+\newenvironment{swimlane}[4]{%
+  \gdef\swLanes{#1}\gdef\swTitle{#2}\gdef\swPre{#3}\gdef\swPost{#4}%
+  \begin{tikzpicture}
+}{%
+  \pgfextracty{\swBottom}{\pgfpointanchor{current bounding box}{south}}%
+  \pgfmathsetmacro\swDepth{-\swBottom/28.4527559+.32}%
+  \begin{pgfonlayer}{background}\swimlanes{\swDepth}{\swLanes}\end{pgfonlayer}
+  \swimheader{\swTitle}{\swPre}{\swPost}
+  \node[draw=black!55,line width=.8pt,rounded corners=12pt,fit=(current bounding box),inner sep=5pt] {};
+  \end{tikzpicture}
+}
+\newcommand{\seqframe}[2]{%
+  \draw[assoc] (0,1.05) rectangle (15.3,-#2);
+  \draw[assoc,fill=LaneBlue] (0,1.05)--(6.7,1.05)--(6.7,.55)--(6.45,.3)--(0,.3)--cycle;
+  \node[anchor=west,font=\sffamily\footnotesize\bfseries,inner sep=5pt] at (0,.69) {sd\quad #1};
+}
+\newcommand{\seqperson}[4]{\node[participant,text width=#4cm] (#1) at (#2,-.45) {#3};}
+\newcommand{\seqcall}[4]{\pgfmathsetmacro{\seqW}{abs(#2-#1)-.45}\draw[flow] (#1,#3)--node[labeltext,text width=\seqW cm,above=2pt]{#4}(#2,#3);}
+\newcommand{\seqreply}[4]{\pgfmathsetmacro{\seqW}{abs(#2-#1)-.45}\draw[ret] (#1,#3)--node[labeltext,text width=\seqW cm,above=2pt]{#4}(#2,#3);}
+\newcommand{\seqsignal}[4]{\pgfmathsetmacro{\seqW}{abs(#2-#1)-.45}\draw[async] (#1,#3)--node[labeltext,text width=\seqW cm,above=2pt]{#4}(#2,#3);}
+\newcommand{\fragment}[6]{%
+  \draw[assoc] (#1,#2) rectangle (#3,#4);
+  \draw[assoc,fill=white] (#1,#2)--++(1,0)--++(0,-.35)--++(-.18,-.18)--++(-.82,0)--cycle;
+  \node[font=\sffamily\scriptsize\bfseries,anchor=north west,inner sep=3pt] at (#1,#2) {#5};
+  \node[guard,anchor=north west] at (#1+1.2,#2-.08) {#6};
+}

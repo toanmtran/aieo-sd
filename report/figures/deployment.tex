@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\draw[assoc,rounded corners=10pt] (0,1.2) rectangle (15.3,-2.1);
+\node[smallnote,font=\sffamily\footnotesize\bfseries,anchor=west] at (.25,.85) {Release sequence};
+\node[box,text width=3.5cm,minimum height=1.2cm] (git) at (2.3,-.4) {\textbf{GitHub repository}\\Application source code};
+\node[box,text width=3.5cm,minimum height=1.2cm] (ci) at (7.65,-.4) {\textbf{GitHub Actions}\\Tests and production build};
+\node[box,text width=3.5cm,minimum height=1.2cm] (build) at (13,-.4) {\textbf{Render build}\\Build the application};
+\draw[flow] (git)--(ci);
+\draw[flow] (ci)--(build);
+\node[labeltext,above] at (10.3,-.4) {manual\\deploy};
+\node[box,text width=3.5cm,minimum height=1.65cm] (browser) at (2.3,-5) {\textbf{Learner's browser}\\aieo.space};
+\node[box,text width=3.5cm,minimum height=1.65cm] (run) at (7.65,-5) {\textbf{Render web service}\\Node.js / Next.js\\Routes and worker};
+\node[box,text width=3.5cm,minimum height=1.65cm] (sup) at (13,-5) {\textbf{Supabase project}\\Auth, DB, Realtime\\Embedding Edge Function};
+\draw[flow] (build.south)--(13,-2.9)--(7.65,-2.9)--(run.north);
+\node[labeltext,above] at (10.3,-2.9) {successful build};
+\draw[flow] (browser)--node[labeltext,above]{HTTPS}(run);
+\draw[flow] (run)--node[labeltext,above]{service calls}(sup);
+\node[box,text width=4.2cm,minimum height=1.15cm] (ai) at (7.65,-8.25) {\textbf{AI providers}\\Reviews and chat replies};
+\draw[flow] (run)--node[labeltext,right]{provider requests}(ai);
+\node[smallnote,align=left,text width=3.7cm] at (2.3,-8.2) {Server settings are configured in Render.};
+\node[smallnote,align=left,text width=3.7cm] at (13,-8.2) {Database migrations are applied before a compatible application release.};
+\end{tikzpicture}

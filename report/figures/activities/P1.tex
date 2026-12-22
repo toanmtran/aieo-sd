@@ -1,0 +1,30 @@
+\begin{swimlane}{Administrator/6.3,Aieo/8.8}{P1\quad Check AI usage and failed requests}{A signed-in user opens the protected reporting area.}{The administrator sees totals and the calls behind them.}
+\node[start] (zero) at (3.15,-0.54) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.47) {Choose a date range};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.24) {Check administrative rights};
+\node[decision] (gate) at (10.7,-3.35) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.35) {Return to dashboard};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.72) {Show totals by service};
+\node[act,text width=4.25cm,minimum height=7mm] (input) at (3.15,-6.25) {Select a user or provider};
+\node[act,text width=4.25cm,minimum height=7mm] (process) at (10.7,-7.02) {Load usage of the selection};
+\node[decision] (outcome) at (10.7,-8.13) {};
+\node[act,text width=4.25cm,minimum height=7mm] (alternative) at (3.15,-8.13) {Change reporting period};
+\node[act,text width=4.25cm,minimum height=7mm] (result) at (10.7,-9.24) {Redraw the usage chart};
+\node[end] (final) at (10.7,-10.23) {};
+\draw[flow] (zero)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[denied]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[permitted]}(proceed.north);
+\node[decision,minimum size=5.7mm] (retryEntry) at (3.15,-5.14) {};
+\draw[flow] (proceed.west)--(5.75,-4.72)|-(retryEntry.east);
+\draw[flow] (retryEntry)--(input);
+\draw[flow] (input.east) -| (process.north);
+\draw[flow] (process)--(outcome);
+\draw[flow] (outcome.west)--node[guard,above=1pt]{[no calls]}(alternative.east);
+\draw[flow] (outcome.south)--node[guard,right=2pt]{[rows]}(result.north);
+\draw[flow] (result)--(final);
+\node[end] (stop1) at (3.15,-4.34) {};
+\draw[flow] (fail)--(stop1);
+\draw[flow] (alternative.west) -- (.43,-8.13) |- (retryEntry.west);
+\end{swimlane}

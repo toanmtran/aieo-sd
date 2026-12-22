@@ -1,0 +1,31 @@
+% State machine of C_ReviewProgressObserver (one browser's view of one review job) -- hand-drawn.
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2.1mm,width=1.6mm]}]
+\tikzset{tr/.style={uline,->},lab/.style={tlabel,align=left}}
+\node[uinit] (i0) at (.6,0) {};
+\node[ucomposite,minimum width=9.7cm,minimum height=7.0cm,anchor=north west] (wat) at (.3,-.9) {};
+\draw[tr] (i0) -- node[lab,right=2pt]{waitForJob(job, onProgress) / subscribe to changes of this job} (.6,-.9);
+\node[font=\ufont\bfseries,anchor=north west] at (.45,-.95) {Watching};
+\draw[uline] (.3,-1.4) -- (10.0,-1.4);
+\node[font=\ufont,anchor=north west,align=left] at (.45,-1.45) {%
+after(0.6\,s) / read the job once\\
+after(5\,s) / read the job again (repeats)\\
+rowSeen(row) [row not finished $\wedge$ phase or attempt changed] / report progress\\
+polled(row) [an update arrived during the read $\wedge$ row not finished] / ignore the row};
+% decomposition compartment: stuck check
+\draw[uline] (.3,-2.95) -- (10.0,-2.95);
+\node[font=\ufont\itshape,anchor=north west] at (.45,-3.0) {stuck check};
+\node[uinit] (i1) at (1.0,-4.7) {};
+\node[ustate,minimum width=2.3cm] (dly) at (3.0,-4.7) {Delaying};
+\node[ustatebig,text width=3.0cm,anchor=west] (chk) at (6.1,-4.7) {\textbf{Checking}\nodepart{two}after(10\,s) / checkStuck(job)};
+\draw[tr] (i1) -- (dly);
+\draw[tr] (dly) -- node[lab,above=1pt,align=center]{after(30\,s)\\/ checkStuck(job)} (chk.west);
+\node[lab,anchor=north west,fill=none,text=Muted,text width=9.2cm] at (.45,-6.1) {checkStuck asks the server to check the job. The server marks the requester's pending or running job as failed if it is over 60\,s old, its heartbeat is older than 180\,s and no worker in that process runs it; the change then reaches this observer as a row update.};
+% ---------------------------------------------------------------- end states
+\node[ustatebig,text width=3.55cm,anchor=north west] (res) at (12.05,-1.6) {\textbf{Resolved}\nodepart{two}entry / stop timers;\\unsubscribe; return status,\\review and credits};
+\node[ustatebig,text width=3.55cm,anchor=north west] (det) at (12.05,-5.1) {\textbf{Detached}\nodepart{two}entry / stop timers;\\unsubscribe; return detached\\(the job keeps running\\on the server)};
+\draw[tr] (10.0,-2.05) -- node[lab,below=1pt,align=center,pos=.45]{rowSeen(row)\\{}[row.status $\in$\\\{done, error,\\aborted\}]} (res.west|-0,-2.05);
+\draw[tr] (10.0,-5.55) -- node[lab,below=1pt,align=center,pos=.45]{detach()} (det.west|-0,-5.55);
+\node[ufinal] (f1) at (13.9,-7.5) {};
+\draw[tr] (res.east|-0,-2.05) -- (16.0,-2.05) |- (f1);
+\draw[tr] (det.south-|f1) -- (f1);
+\end{tikzpicture}

@@ -1,0 +1,29 @@
+\begin{swimlane}{Learner/6.3,Aieo/8.8}{T2\quad Propose a task correction}{The learner is viewing another author's community task.}{The published question stays the same until a reviewer accepts the change.}
+\node[start] (zero) at (3.15,-0.54) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.47) {Propose a change};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.24) {Load the current task};
+\node[decision] (gate) at (10.7,-3.35) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.35) {Return to task};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.72) {Copy content into form};
+\node[act,text width=4.25cm,minimum height=7mm] (input) at (3.15,-5.49) {Edit and submit changes};
+\node[act,text width=4.25cm,minimum height=7mm] (process) at (10.7,-6.26) {Validate type and limits};
+\node[decision] (outcome) at (10.7,-7.37) {};
+\node[act,text width=4.25cm,minimum height=7mm] (alternative) at (3.15,-7.37) {Check earlier proposal};
+\node[act,text width=4.25cm,minimum height=7mm] (result) at (10.7,-8.81) {Save proposal for review};
+\node[end] (final) at (10.7,-9.80) {};
+\draw[flow] (zero)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[ineligible]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[eligible]}(proceed.north);
+\draw[flow] (proceed.west) -| (input.north);
+\draw[flow] (input.east) -| (process.north);
+\draw[flow] (process)--(outcome);
+\draw[flow] (outcome.west)--node[guard,above=1pt]{[pending exists]}(alternative.east);
+\draw[flow] (outcome.south)--node[guard,right=2pt]{[allowed]}(result.north);
+\draw[flow] (result)--(final);
+\node[end] (stop1) at (3.15,-4.34) {};
+\draw[flow] (fail)--(stop1);
+\node[end] (stop2) at (3.15,-8.36) {};
+\draw[flow] (alternative)--(stop2);
+\end{swimlane}

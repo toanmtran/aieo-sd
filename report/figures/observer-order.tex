@@ -1,0 +1,29 @@
+\begin{tikzpicture}
+\seqframe{Review progress and a delayed read}{11.25}
+\seqperson{view}{1.8}{Feedback view}{2.64}
+\seqperson{observer}{5.7}{C10\\Job observer}{2.72}
+\seqperson{live}{9.6}{Supabase\\Realtime}{2.62}
+\seqperson{store}{13.5}{Database\\Job row}{2.58}
+\foreach \x in {1.8,5.7,9.6,13.5}\draw[lifeline] (\x,-.95)--(\x,-10.93);
+\draw[activation] (5.59,-1.7) rectangle (5.81,-10.55);
+\draw[activation] (13.39,-3.36) rectangle (13.61,-5.92);
+\draw[activation] (13.39,-7.92) rectangle (13.61,-8.83);
+\seqcall{1.8}{5.59}{-1.7}{waitForAiJob(id, \ldots)}
+\seqsignal{5.81}{9.6}{-2.53}{subscribe by job ID}
+\draw[async] (5.81,-3.36)--(13.39,-3.36);
+\node[labeltext,above=2pt] at (7.7,-3.36) {read job (counter = 0)};
+\seqsignal{9.6}{5.81}{-4.23}{phase = writing}
+\seqsignal{5.59}{1.8}{-5.07}{show writing}
+\draw[ret] (13.39,-5.92)--(5.81,-5.92);
+\node[labeltext,above=2pt] at (11.51,-5.92) {phase = starting};
+\draw[assoc,fill=PaleAmber] (6.37,-6.30)--(12.7,-6.30)--(13.00,-6.60)--(13.00,-7.14)--(6.37,-7.14)--cycle;
+\draw[assoc] (12.7,-6.30)--(12.7,-6.60)--(13.00,-6.60);
+\draw[assoc,dashed] (5.81,-6.72)--(6.37,-6.72);
+\node[align=center,font=\sffamily\scriptsize] at (9.62,-6.72) {The update raised the counter to 1.\\Ignore the earlier progress value.};
+\draw[async] (5.81,-7.92)--(13.39,-7.92);
+\node[labeltext,above=2pt] at (7.67,-7.92) {read job again};
+\draw[ret] (13.39,-8.83)--(5.81,-8.83);
+\node[labeltext,above=2pt] at (11.53,-8.83) {done, review HTML};
+\seqsignal{5.81}{9.6}{-9.70}{unsubscribe}
+\seqreply{5.59}{1.8}{-10.55}{completed review}
+\end{tikzpicture}

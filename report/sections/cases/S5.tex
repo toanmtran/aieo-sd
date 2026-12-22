@@ -1,0 +1,43 @@
+\phantomsection\label{uc:S5}\pdfbookmark[3]{S5 Time a writing session}{uc-S5}
+{\sffamily\large\bfseries S5\enspace Time a writing session\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S5} & \textbf{Time a writing session}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Time a practice session and continue writing if more time is needed.\\\midrule[0.25pt]
+\thead{Activation event} & The learner enters the number of minutes on the workspace timer and chooses Start.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner has opened a workspace they belong to. The timer does not require the editing lease.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Enter the number of minutes to allow for this attempt.\\\midrule[0.25pt]
+2 & System & Start only if the learner entered a positive number of minutes.\\\midrule[0.25pt]
+3 & System & Start the countdown and show how much time remains.\\\midrule[0.25pt]
+4 & Learner & Pause the countdown to interrupt practice, then resume it.\\\midrule[0.25pt]
+5 & System & Update the remaining time every second while the timer runs.\\\midrule[0.25pt]
+6 & System & When the countdown reaches zero, display an alert.\\\midrule[0.25pt]
+7 & Learner & Acknowledge the dialog and decide whether to continue writing.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If the duration is empty or not positive, ignore the request and leave the input open.\\\midrule[0.25pt]
+4a & Choose Stop to return to the duration input immediately.\\\midrule[0.25pt]
+5a & If the learner leaves the page, the timer may stop. Start a new countdown on return.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} When the timer stops, the learner can start another countdown or continue writing. The draft stays open.\par}
+
+\smallskip{\sffamily\footnotesize FR6\hfill Activity on p.~\hyperref[act:S5]{\pageref*{act:S5}}\qquad Sequence on p.~\hyperref[seq:S5]{\pageref*{seq:S5}}\par}

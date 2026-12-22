@@ -1,0 +1,13 @@
+% Screen-flow styles (tools/design-model/screenflow.py)
+\tikzset{
+  sfscreen/.style={draw=lineC,line width=.6pt,inner sep=0pt,outer sep=0pt},
+  sftitle/.style={font=\cfont,inner sep=0pt,anchor=south,align=center},
+  sfref/.style={draw=lineC,dashed,line width=.6pt,rounded corners=2pt,font=\cfont,align=center,inner sep=3pt,minimum height=.62cm},
+  sfflow/.style={draw=Navy,line width=.7pt,-{Stealth[length=2.2mm,width=1.7mm]},rounded corners=2pt},
+  sfback/.style={sfflow,dashed},
+  sflab/.style={font=\cfont,fill=white,inner sep=1.2pt,align=center},
+}
+\makeatletter
+\@ifundefined{sfbox@a}{\newsavebox\sfboxa\newsavebox\sfboxb\newsavebox\sfboxc\newsavebox\sfboxd\newsavebox\sfboxe
+  \newsavebox\sfboxf\newsavebox\sfboxg\newsavebox\sfboxh\newsavebox\sfboxi\newsavebox\sfboxj\def\sfbox@a{}}{}
+\makeatother

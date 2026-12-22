@@ -1,0 +1,14 @@
+\section{From analysis classes to design classes}\label{sec:design-trace}
+The analysis model consists of boundary, control and entity classes that are free of technology; design turns them into classes for a chosen platform~\cite{course}. One analysis class can describe work that runs in several places: for a review, the browser follows progress, while the server checks the request, runs the review and parses the result. A class may therefore be split when it gathers unrelated responsibilities, merged when two classes are realized by the same module, renamed to match the implementation, or supplemented by classes that exist only because of a technical decision. Table~\ref{tab:trace-analysis} traces every analysis class of Tables~\ref{tab:seq-boundaries}--\ref{tab:seq-entities} to the design classes that realize it and names the transformation.
+
+The transformations follow four rules:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Boundary classes become \code{V_} classes} when they present information to a learner or an administrator, and \code{I_} classes when they stand for an external system. The analysis class \textsf{IdentityServiceInterface}, for example, is split into \textsf{I\_SupabaseClients}, which creates the clients and refreshes the session, and \textsf{I\_IdentityGateway}, which signs in and out.
+  \item \textbf{Control classes become \code{C_} classes} and are split where part of the work runs in the browser and part on the server. \textsf{FeedbackControl} becomes \textsf{C\_FeedbackRequestHandler} (admission and cancellation, server), \textsf{C\_FeedbackWorker} (review rounds, server), \textsf{C\_ReviewParser} (parsing the reply) and \textsf{C\_ReviewProgressObserver} (following progress, browser). \textsf{DocumentSaveControl} becomes \textsf{C\_DocumentSaveController} with the queue and command classes of the Command pattern (Section~\ref{sec:pattern-command}).
+  \item \textbf{Entity classes become \code{M_} classes.} Each is realized by one or more tables and by the functions that change them, so an entity whose rule spans several rows keeps that rule as an operation, such as \texttt{saveRevision()} of \textsf{M\_Task}.
+  \item \textbf{Classes introduced in design} have no analysis counterpart because they exist only for a technical reason; the only such class is \textsf{I\_RealtimeChannel}, which carries change notifications to the browser.
+\end{itemize}
+
+\input{sections/04-trace}
+
+The design classes are related to the implementation in two further tables: Table~\ref{tab:components} gives the component that realizes each package, and Table~\ref{tab:db-class-map} the tables that store each model class. The \emph{Realized by} note that ends each class description in Section~\ref{sec:classspec} names the modules.

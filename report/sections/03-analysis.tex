@@ -1,0 +1,284 @@
+\chapter{Analysis}\label{ch:analysis}
+\section{General use case diagram}\label{sec:actors}
+The use case model has eight concrete actors and two generalized actors. Visitors, learners and administrators use Aieo directly; a learner can also act as a task author, a workspace owner or a workspace contributor. The identity service handles sign-in and sessions, and the AI provider generates feedback and chat replies.
+
+\subsection{Actors and responsibilities}
+\begingroup\small\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}L{2.6cm}L{2.1cm}L{7.4cm}L{2.8cm}@{}}
+\caption{Actors and their responsibilities}\label{tab:actors}\\
+\toprule\rowcolor{LaneBlue}\thead{Actor} & \thead{Kind} & \thead{Participation and limits} & \thead{Use cases}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\thead{Actor} & \thead{Kind} & \thead{Participation and limits} & \thead{Use cases}\\\midrule\endhead
+\arrayrulecolor{Rule}
+Visitor & Person & Is not signed in. Browses public questions as a task browser and uses Google to sign up or sign in again. & U1, U2; S1 as task browser\\\midrule[0.25pt]
+Learner & Person & Is signed in. Browses and creates tasks, writes responses, uses AI feedback and chat, keeps a vocabulary list and proposes corrections to other authors' tasks. & U3, U4, S2--S10, S12--S16, T2; S1 as task browser\\\midrule[0.25pt]
+Task author & Learner role & Learner who created a task. As a task maintainer, revises or restores it and decides on proposals for it. & T1, T3 as task maintainer\\\midrule[0.25pt]
+Workspace owner & Learner role & Learner who created a workspace. Changes its membership and can take over the editing lease. & S11, R2\\\midrule[0.25pt]
+Workspace contributor & Learner role & Learner invited to a workspace. Reviews the shared draft and comments on it while holding the lease. & R1\\\midrule[0.25pt]
+Administrator & Learner with rights & Signed-in account with administrator rights. Inspects usage, publishes announcements and observes workspaces; as a task maintainer, edits or restores community tasks and decides on proposals for them. Has read-only access to workspaces they have not joined. & P1--P3; T1, T3 as task maintainer\\\midrule[0.25pt]
+\emph{Task browser} & Generalized & Anyone reading the catalogue: a visitor or a learner. & S1\\\midrule[0.25pt]
+\emph{Task maintainer} & Generalized & Anyone who may change a task: its author or an administrator. & T1, T3\\\midrule[0.25pt]
+Identity service & External system & Google and Supabase Auth authenticate a visitor. Supabase Auth manages the session and sign-out. & U1--U3\\\midrule[0.25pt]
+AI provider & External system & Returns suggested edits, comments, overall assessments and chat replies. & S8, S10\\\arrayrulecolor{black}\bottomrule
+\end{longtable}\endgroup
+
+\subsubsection{Associations and actor generalization}
+The diagrams follow the association rule set for this course. \textbf{Joint participation:} when two actors are associated with the same use case, both take part in every performance of it. In U1, for example, the visitor and the identity service act together, and in S8 the learner and the AI provider do. \textbf{Alternative participation:} when either of several actors can perform a use case alone, the use case is associated with one generalized actor, and the actors that may perform it specialize that actor. A generalization is drawn as a solid line with a hollow triangle at the general actor; abstract actors, which no person plays directly, are named in italics.
+
+Figure~\ref{fig:actor-model} shows the hierarchy. A visitor and a learner are both \emph{task browsers} (S1). A task author and an administrator are both \emph{task maintainers} (T1, T3). Task author, workspace owner and workspace contributor are roles that a learner takes on for a particular task or workspace, so each specializes Learner and inherits the learner's use cases. An administrator signs in like any learner and can also write, so Administrator specializes Learner as well. The visitor is deliberately not a learner: a signed-in learner does not sign up (U1) or sign in (U2).
+
+\begin{figure}[H]\centering\reportfigure{figures/actor-model}
+\caption{Actor generalization. Abstract actors are in italics.}\label{fig:actor-model}
+\end{figure}
+
+\subsubsection{When a learner can act}
+\textbf{Task authorship.} A signed-in learner can propose a correction to a community task they can open (T2); authors and administrators use \emph{Edit task} instead, and built-in tasks accept neither. Only a task maintainer, that is the author or an administrator, can revise or restore the task (T1) and decide on a proposal (T3).
+
+\textbf{Workspace membership.} The workspace owner and invited contributors are members of the workspace. Only the owner can change membership (S11) or take over from an active editor (R2). A contributor needs the editing lease to add a comment (R1).
+
+\textbf{Editing and feedback.} The member holding the lease can write, plan and request feedback. Aieo also checks the subscription, credits and request limits for AI services. Only the learner who started a review (S8) can stop it (S16), even after another member takes over. Conditions such as these are written as UML constraints in braces on the use cases in Figures~\ref{fig:use-practice}--\ref{fig:use-tasks}.
+
+\needfor{\reportfigure{figures/general-cases}}
+\subsection{System overview}
+
+\begin{figure}[H]\centering\reportfigure{figures/general-cases}
+\caption[General use case diagram]{General use case diagram with all 28 use cases. The generalizations between actors are shown in Figure~\ref{fig:actor-model}.}\label{fig:general-cases}
+\end{figure}
+
+Every oval is a use case with its own specification in Section~\ref{app:usecases}. The detailed diagrams that follow divide the same use cases into four areas and add the constraints and actor generalizations that apply in each area. Suppose Mai publishes a Task~1 question and Linh writes a response. Mai, as its task author, can correct the question. Linh, as the workspace owner, decides which classmates may review the response. Publishing the question gives Mai no access to Linh's writing.
+
+\needfor{\reportfigure{figures/use-cases}}
+\subsection{Access, discovery and creation}
+
+\begin{figure}[H]\centering\reportfigure{figures/use-cases}
+\caption[Access, task discovery and creation]{Access and task discovery. A visitor and a learner are both task browsers. A learner can preview a Task~1 diagram during task creation.}\label{fig:usecases}
+\end{figure}
+
+A task browser, that is a visitor or a learner, can search the public catalogue and inspect a question (S1). Aieo creates a profile on the first Google sign-in (U1). Later sign-ins reopen the same account (U2). In both, the visitor and the identity service take part together. A learner can check the credit balance and charges (U4) and sign out (U3).
+
+A learner creating a Task~1 question (S2) can preview an image or chart before submitting it (S3). The preview is optional, which is why S3 extends S2~\cite{uml}.
+
+\needfor{\reportfigure{figures/use-practice}}
+\subsection{Writing, feedback and follow-up}
+
+\begin{figure}[H]\centering\reportfigure{figures/use-practice}
+\caption{Writing and review. Constraints in braces state when the learner can perform a use case.}\label{fig:use-practice}
+\end{figure}
+
+Aieo checks the editing lease when a learner opens a workspace (S4). The learner holding the lease can organize boxes, plan, save, request feedback and resolve suggested edits (S7, S13, S14, S8, S9). The timer (S5) works without the lease. Members share the comments and keep their chats private (S10). If the owner takes over during a review, only the learner who started it can stop it (S16). In S8 and S10 the learner and the AI provider take part together.
+
+\needfor{\reportfigure{figures/use-team}}
+\subsection{Personal work and shared writing}
+
+\begin{figure}[H]\centering\reportfigure{figures/use-team}
+\caption{Personal work and collaboration. The workspace owner and the workspace contributor are roles of a learner.}\label{fig:use-team}
+\end{figure}
+
+Linh, as the workspace owner, invites a classmate to review her essay (S11). The classmate opens the invitation (S15) and follows the link to the workspace (S4). If Linh is still editing, the classmate waits. After Linh releases the lease, the classmate, now a workspace contributor, can acquire it and comment on a sentence (R1). As the owner, Linh can take back the lease (R2).
+
+Removing a contributor also removes the invitation notice, and an ordinary former contributor can no longer open the workspace from a saved link; an administrator keeps read-only access (P3). The contributors dialog lets the owner add up to two contributors; the database checks who may invite people but does not enforce this three-member limit.
+
+\needfor{\reportfigure{figures/use-tasks}}
+\subsection{Task revisions and administration}
+
+\begin{figure}[H]\centering\reportfigure{figures/use-tasks}
+\caption[Task revisions and administration]{Task changes and administration. A task author and an administrator are both task maintainers.}\label{fig:use-tasks}
+\end{figure}
+
+Suppose a learner spots an incorrect unit in a community chart. The learner submits a correction (T2). A task maintainer, either the task author or an administrator, can accept or decline it later (T3). Accepting the change creates a revision, just as editing the task directly does (T1). Because each of them can do this alone, T1 and T3 are associated with the generalized actor and not with Task author and Administrator separately.
+
+Administrators can examine usage records (P1) and publish announcements (P2). An administrator investigating a problem can observe the workspace without interrupting the current editor (P3). An administrator who is already a member follows the usual editing rules.
+
+\Needspace{14\baselineskip}
+
+\subsection{Functional requirements}
+
+The use case index in Section~\ref{app:usecases} links each requirement to the actions that implement it.
+{\small\begin{longtable}{@{}L{.9cm}L{3.7cm}L{10.1cm}@{}}
+\caption{Functional requirements}\label{tab:functional}\\
+\toprule\thead{ID} & \thead{Capability} & \thead{Acceptance outcome}\\\midrule\endfirsthead
+\toprule\thead{ID} & \thead{Capability} & \thead{Acceptance outcome (continued)}\\\midrule\endhead
+\bottomrule\endfoot
+FR1 & Sign-in and profile & On first sign-in, Aieo creates a profile and grants the initial subscription and credits once. Later sign-ins reopen the same account. Signing out clears the profile from the browser.\\
+FR2 & Finding a question & Task browsers, that is visitors and learners, can search public tasks by text, type and tag. Aieo checks access again when someone opens a task.\\
+FR3 & Creating, previewing and revising a task & A learner can create a task and, for a Task~1 question, preview its chart before saving. Aieo saves the question, tags and history together for a new task, a direct edit, an accepted proposal or a restored version. Declining a proposal leaves the task unchanged.\\
+FR4 & Writing and planning & A workspace keeps the original question, responses and plans in the order the learner chose. If a save fails, the learner can try again.\\
+FR5 & Reviewing a response & Learners can read comments about individual passages or the response as a whole. They can accept or reject each proposed change.\\
+FR6 & Practice aids & Learners can time a session in the browser and organize personal vocabulary by tag. Vocabulary remains available across workspaces.\\
+FR7 & AI feedback & The current editor can submit a saved response and follow the review. Only one review can run per box. A review must never overwrite a newer draft.\\
+FR8 & Chat about a response & Each learner can keep private conversations for a writing box. Aieo shows each reply as it arrives and saves it together with the charge.\\
+FR9 & Workspace collaboration & Owners can invite registered users and revoke access. Members can see who holds the lease. Only one account can edit at a time.\\
+FR10 & Dashboard, notices and usage & Learners can find their work, questions, vocabulary and notices. The dashboard tells them when a list failed to load and when it is empty. The usage page shows the credit balance, review charges by page, chat totals by workspace and recent adjustments.\\
+FR11 & Administration & Administrators can accept or decline proposals, send announcements, inspect usage and view workspaces as observers.\\
+\end{longtable}}
+
+\clearpage
+\input{sections/03-cases}
+\clearpage
+\input{sections/03-activities}
+\clearpage
+\input{sections/03-sequences}
+\clearpage
+\section{Nonfunctional requirements}\label{sec:nfr}
+The functional requirements in Table~\ref{tab:functional} say \emph{what} Aieo does. This section states \emph{how well} it must do it, following the quality categories of the course. Each requirement has an identifier, a measurable acceptance criterion and a basis. The basis column separates three kinds of statement:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \textbf{Target}: a proposed level of service. Targets have not been measured; no performance, availability or usability test has been run.
+\item \textbf{Constraint}: a rule the implementation enforces today, for example a database check or a fixed limit. Where an automated test in Appendix~\ref{ch:verification} exercises it, the test case is named (TC1--TC13).
+\item \textbf{Decision}: a technical design choice that serves the requirement. It is explained in Chapter~\ref{ch:design}.
+\end{itemize}
+Business rules that are part of the behaviour, such as the three-member limit or the price of a review, belong to the use cases and are not repeated here.
+
+\newcommand{\nfrtable}[2]{%
+\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}\begin{longtable}{@{}L{1.05cm}L{4.1cm}L{7.0cm}L{3.05cm}@{}}
+\caption{#1}\label{#2}\\
+\toprule\rowcolor{LaneBlue}\thead{ID} & \thead{Requirement} & \thead{Acceptance criterion} & \thead{Basis}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\thead{ID} & \thead{Requirement} & \thead{Acceptance criterion} & \thead{Basis}\\\midrule\endhead
+\bottomrule\endfoot}
+\newcommand{\nfrend}{\end{longtable}\endgroup}
+
+\Needspace{11\baselineskip}\subsection{Performance and responsiveness}
+\nfrtable{Performance and responsiveness requirements}{tab:nfr-perf}
+NFR-P1 & Pages respond quickly while the service is running. & The first tab of the dashboard and the task page can be used within 3\,s in at least 95\% of trials on a warm service. The first request after the service has been idle is measured and reported separately. & Target.\\
+NFR-P2 & A review finishes in reasonable time. & The median time from Submit to a displayed review is at most 2\,minutes for each task type; the 95th percentile and the number of failures are reported. & Target.\\
+NFR-P3 & A review cannot run indefinitely. & The worker limits each provider attempt to at most 10\,minutes and uses a 30-minute budget for the job. A pass with several attempts can take longer than 10\,minutes. & Constraint (service configuration).\\
+NFR-P4 & The learner sees progress while waiting. & Progress appears within 1\,s of submitting in at least 95\% of trials. The browser schedules its first read of the job 0.6\,s after it starts observing and then reads it every 5\,s, in addition to live updates; network time is not bounded by these timers. & Target (not measured).\\
+NFR-P5 & Typing is never blocked by saving. & A save starts in the background after a pause that depends on the document type (1.5\,s for a response, 1.2\,s for a plan); the editor stays usable while a save is in progress. & Decision (Section~\ref{sec:td-save}).\\
+NFR-P6 & Requests that cost money are limited per account. & Reviews: at most 10 per minute, 50 per hour and 80 per day. Chat messages: at most 12 per minute, 80 per hour and 200 per day. Excess requests receive HTTP 429. All three windows are counted from usage records in the database, so a restart does not reset them. & Constraint (route handlers).\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Availability and reliability}
+\nfrtable{Availability and reliability requirements}{tab:nfr-avail}
+NFR-A1 & The service reports whether it is alive. & \code{GET}\ \code{/api/health} answers with success while the web service runs; the hosting platform uses it as its health check. & Constraint (\code{render.yaml}).\\
+NFR-A2 & Writing does not depend on the AI providers. & With both providers unreachable, a learner can still open a workspace, edit, save, plan and use the timer; only reviews and chat report an error. & Target (fault injection).\\
+NFR-A3 & A review interrupted by a restart does not stay \emph{running}. & When the requester's browser asks the server to check the job, a pending or running job of that requester that is more than 60\,s old, has a heartbeat older than 180\,s and has no worker in the process is marked as failed. & Constraint (\code{check-stuck} route).\\
+NFR-A4 & A failed review does not damage the draft. & A failed, rejected or discarded review leaves the latest saved draft intact. A result for a draft that changed meanwhile is discarded without a charge; a stopped review may still be charged for provider work already recorded. & Constraint (\code{settle\_feedback\_job}); TC4, TC5.\\
+NFR-A5 & Availability of the hosted service. & The production service is reachable in at least 99\% of hourly probes over 30 days, excluding planned deployments. Render's free plan suspends idle services, so this target needs a paid plan to be realistic. & Target.\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Operational requirements}
+\nfrtable{Operational requirements}{tab:nfr-ops}
+NFR-O1 & The system runs in a browser without installation. & Current desktop and mobile browsers can use every function; no plug-in or local software is needed. & Decision.\\
+NFR-O2 & Deployments are deliberate. & Production deploys are started manually from the \code{main} branch (\code{autoDeploy:}\ \code{false}). Waiting for the CI checks to pass before deploying is a team procedure; the platform does not enforce it. & Constraint and procedure (Section~\ref{sec:deployment}).\\
+NFR-O3 & The database schema is reproducible. & The database check starts a local PostgreSQL instance with PGlite, creates the Supabase roles and authentication objects it needs, loads \code{schema.sql} and \code{seed.sql}, then runs migrations \code{001}--\code{075} in order and exercises the core flows (\code{npm}\ \code{run}\ \code{db:verify}). & Constraint.\\
+NFR-O4 & Secrets never reach the browser. & No server secret (service-role key, provider keys, credit rates) appears in the client bundle; the architecture check rejects client modules that import server modules or read private environment variables. & Constraint (\code{check:architecture}).\\
+NFR-O5 & Administrators can follow AI usage and cost. & The administrator can filter recorded AI feedback attempts by date and inspect their usage, duration, status and failure reason; chat has its own usage records. A logging failure does not stop the review. & Constraint.\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Security and authorization}
+\nfrtable{Security and authorization requirements}{tab:nfr-sec}
+NFR-S1 & Users are authenticated by a trusted identity provider. & Sign-in uses Google through Supabase Auth; Aieo never stores a password. & Decision.\\
+NFR-S2 & Every read and write is authorized. & Row-level security is enabled on all 31 application tables. Tables without a policy (for example \code{ai\_feedback\_calls}) cannot be read directly from the browser; selected rows are returned only by functions that check the caller's role. Server code that uses the service role bypasses these policies, so the route or function checks the caller. An ordinary former member can no longer read the workspace. & Constraint (Section~\ref{sec:td-auth}).\\
+NFR-S3 & Only the holder of the editing lease changes workspace documents. & An insert, update or delete of a writing or planning box by a member who does not hold a fresh lease (heartbeat younger than 30\,s) is refused. & Constraint.\\
+NFR-S4 & Administrator functions are restricted. & Usage reports, announcements, workspace observation, and editing or deciding proposals on other people's community tasks require \code{is\_admin}; observation is read-only. & Constraint.\\
+NFR-S5 & Untrusted content cannot run in the application. & Markdown and editor HTML are sanitized before display; chart code runs only in sandboxed frames; the site sends a Content Security Policy and \code{X-Frame-Options:}\ \code{SAMEORIGIN}. & Decision; TC10.\\
+NFR-S6 & Dependencies have no known serious vulnerabilities. & The CI job fails if \code{npm}\ \code{audit}\ \code{--audit-level=high} reports a high or critical finding. & Constraint.\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Data integrity}
+\nfrtable{Data integrity requirements}{tab:nfr-int}
+NFR-D1 & Related changes are saved together. & A final save of several boxes followed by the release of the lease is one transaction; if any write in it fails, none of its writes is kept. & Constraint; TC3.\\
+NFR-D2 & A later edit is never overwritten by an earlier one. & For one document in one browser tab, saves are sent in the order the edits were made, and the reply to an earlier save cannot mark a later edit as saved. & Decision (Section~\ref{sec:td-save}); TC7, TC13.\\
+NFR-D3 & Credits are charged at most once. & Settling the same review or chat reply twice returns the first result and creates no second transaction. & Constraint; TC5, TC6.\\
+NFR-D4 & A review applies only to the text it reviewed. & If the saved draft differs at settlement or the requester is no longer a member, the review is discarded, the draft is kept and nothing is charged. A review that is applied replaces all comments on the box and its previous overall remark. & Constraint; TC4 (changed draft).\\
+NFR-D5 & Task history is kept. & Each edit, accepted proposal or restoration adds a numbered version to the task's history; version numbers are unique per task. Deleting the task also deletes its versions. & Constraint (\code{task\_versions}).\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Usability and accessibility}
+\nfrtable{Usability and accessibility requirements}{tab:nfr-use}
+NFR-U1 & The learner knows whether work is saved. & While the editor is open, a failed save shows a banner with \emph{Retry saves}. On exit Aieo attempts a final save; if that request is lost, only previously confirmed edits are available. & Constraint.\\
+NFR-U2 & Every destructive action is confirmed. & Deleting a box, comment or plan, rejecting a suggestion, taking over a workspace, accepting or declining a proposal and sending an announcement to everyone each ask for confirmation. & Constraint.\\
+NFR-U3 & Errors are explained in the learner's terms. & Each refused review shows a named notice (for example \emph{Not enough credits for AI feedback}) with the next step. & Constraint.\\
+NFR-U4 & Interfaces can be used with a keyboard and a screen reader. & Dialogs use \code{role="dialog"} and close with Escape; icon-only buttons have labels; flashcards work with arrow keys, Space and Escape. A full WCAG~2.1 AA audit is a target, not yet performed. & Target.\\
+NFR-U5 & The workspace works on a narrow screen. & On a phone the workspace switches to a bottom tab bar (\emph{Write}, \emph{Task}) and every function stays reachable. & Decision.\\
+NFR-U6 & A first-time learner can complete the core task. & In a proposed usability test, at least 4 of 5 first-time learners open a task, write, save and request a review without help (Section~\ref{sec:ui-evaluation}). & Target (not yet tested).\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Maintainability}
+\nfrtable{Maintainability requirements}{tab:nfr-main}
+NFR-M1 & Code is type-checked. & The CI job fails if type checking (\code{tsc}\ \code{--noEmit}) reports an error. & Constraint.\\
+NFR-M2 & Layers depend in one direction. & Library modules (\code{src/lib}, \code{src/types}) never import pages or components; client modules never import server-only modules. Checked by \code{check:architecture}. & Constraint.\\
+NFR-M3 & Behaviour is protected by regression tests. & The CI job fails if an offline regression suite fails; the suites need no credentials, live database or paid AI calls. & Constraint (\code{npm}\ \code{test}).\\
+NFR-M4 & The retry loop is independent of the provider. & Both feedback adapters realize \textsf{I\_FeedbackProvider} and return the same review format, so the worker handles either service. A third provider would also need changes to request validation, selection, configuration and a database constraint (Section~\ref{sec:pattern-adapter}). & Decision.\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Recovery and fault tolerance}
+\nfrtable{Recovery and fault tolerance requirements}{tab:nfr-rec}
+NFR-R1 & Aieo attempts to save pending edits on exit. & Hiding the tab flushes pending edits. On \emph{pagehide}, the remaining writes are sent with the lease release as a best-effort request. A crash or a lost request can still lose changes; on return, the last confirmed text is shown. & Constraint.\\
+NFR-R2 & A lost lease can be regained. & When the database reports that the account no longer holds the lease, the browser retries acquisition every 2\,s; a network error during renewal only shows a connection warning. A lease not renewed for 30\,s can be taken by another member. & Constraint (Figure~\ref{fig:sm-lease-session}).\\
+NFR-R3 & A broken connection during a review can be recovered. & After reconnecting, the learner sees the job's final state (done, error or aborted) and, if done, the review. & Constraint (Figure~\ref{fig:sm-review-observer}).\\
+NFR-R4 & Provider failures are retried. & Within a pass, a failed attempt is retried: a Venice request is tried up to twice on Venice, and the worker may then try OpenRouter up to twice if it is configured; a direct OpenRouter request is tried up to twice. A retry needs at least 60\,s left in the job budget. A usable answer ends the pass; a refusal ends the job. & Decision; TC11.\\
+\nfrend
+
+\Needspace{11\baselineskip}\subsection{Legal, cultural and localization requirements}
+\nfrtable{Legal, cultural and localization requirements}{tab:nfr-legal}
+NFR-L1 & Personal data is minimal. & Aieo stores only the Google name, e-mail address and photo, the learner's own content and usage records. & Constraint.\\
+NFR-L2 & Users can see what they were charged for. & The usage page shows review charges by page, chat totals by workspace and recent balance adjustments with their time and amount. & Constraint.\\
+NFR-L3 & Text in any language is preserved. & English essays and notes containing Vietnamese diacritics reopen unchanged (text is stored as UTF-8). & Target (test).\\
+NFR-L4 & The interface language is English. & All labels are in English, which is the language of the IELTS test; a translated interface is out of scope. & Decision.\\
+NFR-L5 & Third-party terms are respected. & Use of the Google, Supabase, Render, Venice and OpenRouter services follows their terms; task prompts are user-created rather than copied from published tests. & Target (review).\\
+\nfrend
+
+\clearpage
+\section{State machine diagrams}\label{sec:state-machines}
+\input{figures/design/uml-styles}\providecommand{\dfig}[1]{\input{figures/design/#1}}
+Only the six objects of Aieo whose response to a request depends on their history are modelled \cite{uml}; objects whose state is a plain attribute, such as a task's visibility, are not. Transitions are labelled \textsf{event [guard] / effect}, with time events written \textsf{after(5\,s)} and change events \textsf{when(\dots)}.
+
+\subsection{Feedback job}\label{sec:sm-job}
+A \textsf{M\_FeedbackJob} can be charged at most once, and a late result must not overwrite a stopped job. It is created when a learner submits a review (\textsf{start}). The worker claims a pending job, runs one, two or three review passes, and settles it. The editor always requests high thinking, so a review from the workspace runs two passes for Task~1 and three for Task~2; \textsf{passCount = 1} applies only to requests without high thinking.
+
+\begin{figure}[H]\centering\dfig{sm-feedback-job}
+\caption[State machine of M\_FeedbackJob]{State machine of \textsf{M\_FeedbackJob}. \emph{Running} is a composite state whose substates are the progress phases stored in \textsf{progressPhase}.}\label{fig:sm-feedback-job}
+\end{figure}
+
+Three properties of the design are visible in the diagram. First, the end states \emph{Done}, \emph{Error} and \emph{Aborted} have no outgoing transitions. They are ordinary states rather than UML final states because the job record is kept. A result that arrives after \textsf{abort} finds the job in \emph{Aborted}, where \textsf{settle(done, \dots)} has no transition, so the draft is untouched; only the charge for calls already made, \textsf{settle(aborted, credits)}, is accepted. Second, the guard on \textsf{settle} discards a review whose draft or requester changed while it ran; the job then ends in \emph{Error} without a charge. Third, \textsf{flagStuck} ends a pending or running job whose worker stopped reporting; it is triggered when the requester's browser asks the server to check the job and the server's conditions hold (NFR-A3). The heartbeat every 10\,s is an internal transition of \emph{Running}: it changes \textsf{heartbeatAt} but not the state.
+
+\needfor{\dfig{sm-review-observer}}
+\subsection{Review progress observer}\label{sec:sm-observer}
+The browser watches a job through a \textsf{C\_ReviewProgressObserver}, which must stop exactly once, whether the result arrives live, by polling or not at all. It receives live row changes and also polls, because a live message can be lost. The observer is a separate object from the job: closing the panel ends the observer (\emph{Detached}) but not the job.
+
+\begin{figure}[H]\centering\dfig{sm-review-observer}
+\caption[State machine of C\_ReviewProgressObserver]{State machine of \textsf{C\_ReviewProgressObserver}. The stuck check is a decomposition compartment of \emph{Watching}; it runs alongside the polling timers.}\label{fig:sm-review-observer}
+\end{figure}
+
+Both a live update and a poll result are the same event, \textsf{rowSeen(row)}. A row that arrived during a poll is newer than the poll result, so the guard on \textsf{polled(row)} ignores the older row if it is unfinished (test TC12); a finished result still ends the wait. The entry behaviour of \emph{Resolved} stops all timers and unsubscribes, so the cleanup runs exactly once however the observer reaches that state.
+
+\needfor{\dfig{sm-editing-lease}}
+\subsection{Editing lease}\label{sec:sm-lease}
+One \textsf{M\_EditingLease} row exists per workspace while someone holds it, and the same \textsf{acquire()} succeeds or fails depending on the holder and the age of the heartbeat. The database functions \textsf{acquire}, \textsf{renew}, \textsf{takeOver}, \textsf{release} and \textsf{saveAndRelease} are its operations.
+
+\begin{figure}[H]\centering\dfig{sm-editing-lease}
+\caption[State machine of M\_EditingLease]{State machine of \textsf{M\_EditingLease}. \emph{Held} and \emph{Stale} differ only in the age of the heartbeat; the change event moves the lease to \emph{Stale} without any request.}\label{fig:sm-editing-lease}
+\end{figure}
+
+The diagram explains why a member can lose the right to save without being told: when the heartbeat is 30\,s old the lease becomes \emph{Stale}, and the row-level security policy on the documents (\textsf{caller\_holds\_workspace\_lock}) refuses the holder's writes until a renewal succeeds. \textsf{renew()} does not check freshness, so the holder can return from \emph{Stale} to \emph{Held} if nobody else has acquired the lease. \textsf{takeOver()} is reserved for the owner and replaces any holder, fresh or stale.
+
+\needfor{\dfig{sm-lease-session}}
+\subsection{Lease session in the browser}\label{sec:sm-lease-session}
+Each open workspace page has one \textsf{C\_EditingLeaseController}, which must stop editing when the lease is lost and try to get it back. Its \textsf{status} (\emph{loading}, \emph{acquired}, \emph{blocked}, \emph{kicked}) decides what the page shows (Figure~\ref{fig:ui-occupied}).
+
+\begin{figure}[H]\centering\dfig{sm-lease-session}
+\caption[State machine of C\_EditingLeaseController]{State machine of \textsf{C\_EditingLeaseController}. The internal transitions of \emph{Lease session} apply in every substate; \emph{Observing} is the administrator's read-only mode.}\label{fig:sm-lease-session}
+\end{figure}
+
+\emph{Kicked} and \emph{Blocked} behave alike: both retry every 2\,s and on every release or change signal. They are different states because the page shows different messages: a kicked member is told that the owner took over (UI15). A member stays in \emph{Kicked} after further refusals so that the message does not change to \emph{Workspace occupied}. When the learner leaves the page, the controller saves the remaining writes and releases the lease in one call (Section~\ref{sec:td-save}).
+
+\needfor{\dfig{sm-document-save}}
+\subsection{Document autosave}\label{sec:sm-save}
+Each writing box and planning box is saved through an entry of \textsf{C\_SaveQueue}, where the reply to an older save must not mark a newer edit as saved. The composite state has two orthogonal regions: the editor's save timer and the queue entry. They run concurrently, and an event in one region (\textsf{save(snapshot)}) is received by the other.
+
+\begin{figure}[H]\centering\dfig{sm-document-save}
+\caption[State machine of a document's autosave]{Autosave of one document, where the pause $d$ is 1.5\,s for a writing box and 1.2\,s for a planning box: the editor's debounce timer and the \textsf{C\_SaveQueue} entry for the key \textsf{kind:id}, as two orthogonal regions.}\label{fig:sm-document-save}
+\end{figure}
+
+The guard \textsf{[latest]} implements NFR-D2. Every save is chained after the previous command for the same key, so writes reach the database in order. Only the reply to the newest command may clear the unsaved copy; a reply to an older command is ignored (\textsf{completed(c) [not latest]}), so a newer edit cannot be marked saved by mistake (tests TC7 and TC13). If the newest command fails, the entry stays \emph{Unsaved}; the write is kept for a retry and for the final save when the learner leaves.
+
+\needfor{\dfig{sm-task-proposal}}
+\subsection{Task proposal}\label{sec:sm-proposal}
+A \textsf{M\_TaskProposal} is a learner's suggested change to someone else's task; it can be decided once only.
+
+\begin{figure}[H]\centering\dfig{sm-task-proposal}
+\caption[State machine of M\_TaskProposal]{State machine of \textsf{M\_TaskProposal}. There is no withdraw transition: a proposal stays \emph{Pending} until the task creator or an administrator decides it.}\label{fig:sm-task-proposal}
+\end{figure}
+
+The guard of the creation transition is enforced in three places. The task page offers \emph{Propose an update} only on a community task and only to a signed-in learner who is neither its author nor an administrator. The proposal route checks that the caller is not the task creator, the per-task limits (one pending proposal, 20 in total, a 60\,s cooldown), the request rate limits and that the task type is unchanged. The insert policy also requires the caller to be the contributor and excludes the caller's own tasks and built-in tasks. \emph{Accepted} and \emph{Declined} have no outgoing transitions except deletion, so a decision cannot be repeated or reversed; the database function \textsf{save\_task\_revision} enforces this by requiring a pending proposal.
+\FloatBarrier
+

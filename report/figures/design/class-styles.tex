@@ -1,0 +1,19 @@
+% Styles for the generated design class diagrams (tools/design-model/classgen.py)
+\providecommand{\cfont}{\fontsize{6.3}{7.4}\selectfont\sffamily}
+\providecommand{\cfontc}{\fontsize{7.2}{8.5}\selectfont\sffamily}
+\tikzset{
+  cbox/.style={draw=lineC,line width=.45pt},
+  cline/.style={anchor=north west,inner sep=0pt,font=\cfont,text height=1.55mm,text depth=.45mm},
+  clinec/.style={anchor=north west,inner sep=0pt,font=\cfontc,text height=1.77mm,text depth=.51mm},
+  mult/.style={font=\cfont,inner sep=.6pt},
+  rlabel/.style={font=\cfont\itshape,inner sep=1.2pt,align=center},
+  cnote/.style={draw=lineC,fill=PaleAmber,font=\cfont,inner sep=3pt,align=left,line width=.4pt},
+  rassoc/.style={draw=lineC,line width=.5pt},
+  rnav/.style={rassoc,-{Straight Barb[length=1.9mm,width=1.8mm]}},
+  rcomp/.style={rassoc,{Diamond[fill=lineC,length=2.6mm,width=1.7mm]}-},
+  raggr/.style={rassoc,{Diamond[fill=white,length=2.6mm,width=1.7mm]}-},
+  rgen/.style={rassoc,-{Triangle[open,fill=white,length=2.4mm,width=2.4mm]}},
+  rreal/.style={rassoc,dashed,-{Triangle[open,fill=white,length=2.4mm,width=2.4mm]}},
+  raclass/.style={rassoc,dashed},
+  rdep/.style={rassoc,dashed,-{Straight Barb[length=1.9mm,width=1.8mm]}},
+}

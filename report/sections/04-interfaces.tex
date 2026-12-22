@@ -1,0 +1,315 @@
+\section{User interface design}\label{sec:interface}
+\subsection{Interface prototype and information structure}
+While revising a Task~1 response, a student may need to check a chart, read a comment and ask about a correction. The workspace keeps the current response open while the student switches between these activities.
+
+\begin{figure}[H]\centering\reportfigure{figures/interface-structure}
+\caption{The main pane holds the draft or plan. The other pane shows the material the learner chooses to consult.}\label{fig:interface-structure}
+\end{figure}
+
+On a wide screen, Write and Plan share the main pane. The other pane has four tabs. Task shows the question and chart, Vocab opens the personal vocabulary list, Tray lists comments and proposed changes, and Chat opens the discussion. On a narrow screen the learner switches between panes.
+
+The question belongs to the workspace. Each draft has its own comments and conversations. When the learner selects a second writing box, Aieo changes the draft, the comment list and the available conversations together. The question stays in view.
+
+Appendix~\ref{app:screens} shows the catalogue, task page and writing workspace.
+
+\clearpage
+
+\subsection{Interface specifications}
+
+The complexity rating reflects how much the screen has to coordinate. A medium rating covers a single form or list. A high rating indicates that the screen also handles changing permissions, several sources of data or updates that can arrive while the student works.
+
+\phantomsection\pdfbookmark[3]{01 Catalogue and search}{screen01}\label{screen:01}{\sffamily\large\bfseries 01\quad Catalogue and search\hfill{\small S1}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/}\\\midrule[0.25pt]
+Role and scope & Reader\enspace $\cdot$ \enspace Medium complexity\enspace $\cdot$ \enspace M02\\\midrule[0.25pt]
+Content & Featured questions, community tasks, type selection, text search, tags, result count and page controls.\\\midrule[0.25pt]
+Input and response & Readers can choose either task type or both. The list updates when they change the search, filters or page size.\\\midrule[0.25pt]
+Validation & Show only tasks the reader can open. Count featured tasks toward the page size.\\\midrule[0.25pt]
+Outcome and recovery & If there are no matches, broaden the search. If the request fails, try again. Selecting a card opens screen 02.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{02 Task detail}{screen02}\label{screen:02}{\sffamily\large\bfseries 02\quad Task detail\hfill{\small S1, S4, T1--T3}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/task/[id]}\\\midrule[0.25pt]
+Role and scope & Reader\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V03, M02\\\midrule[0.25pt]
+Content & The question, chart or diagram, tags, author, likes and actions available to this reader.\\\midrule[0.25pt]
+Input and response & Choose Start Writing to create a workspace. Authors can also inspect proposals and revision history.\\\midrule[0.25pt]
+Validation & Require sign-in for likes and practice. Hide Edit for system tasks. Show the review queue to the author and administrators.\\\midrule[0.25pt]
+Outcome and recovery & Start Writing opens screen 05. If the task is no longer available, the reader can return to the catalogue. A rejected edit leaves the current question unchanged.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{03 Create and preview a task}{screen03}\label{screen:03}{\sffamily\large\bfseries 03\quad Create and preview a task\hfill{\small S2, S3}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/task/create}\\\midrule[0.25pt]
+Role and scope & Learner\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V02, V04\\\midrule[0.25pt]
+Content & Task type, visibility, question, tags, similar tasks and a preview with an optional Task 1 visual.\\\midrule[0.25pt]
+Input and response & The list of similar tasks changes as the author types. The author can preview an image link or chart code before submitting the question.\\\midrule[0.25pt]
+Validation & The question must contain 20 to 5,000 characters after trimming and at most 120 words. The author supplies one to ten tags of one to three words each. The server checks these limits.\\\midrule[0.25pt]
+Outcome and recovery & Correct invalid fields in the draft. Reuse a similar task or open the published question in 02 after a successful save.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{04 Task changes and review}{screen04}\label{screen:04}{\sffamily\large\bfseries 04\quad Task changes and review\hfill{\small T1--T3}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & Task detail dialog\\\midrule[0.25pt]
+Role and scope & Proposer or maintainer\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace M03, M04, C03\\\midrule[0.25pt]
+Content & Current and proposed versions of the question, tags and diagram, with the revision history and status of the proposal.\\\midrule[0.25pt]
+Input and response & A learner suggests a correction. The author or an administrator can edit the question, restore a version or accept or decline a proposal.\\\midrule[0.25pt]
+Validation & A proposal must keep the task type. The server checks that the proposal belongs to this task. Each learner may have one pending proposal per task.\\\midrule[0.25pt]
+Outcome and recovery & Refresh the task after acceptance. If another reviewer has already decided, show an error and keep that decision.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{05 Writing workspace}{screen05}\label{screen:05}{\sffamily\large\bfseries 05\quad Writing workspace\hfill{\small S4, S7, S14}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/write/[projectId]}\\\midrule[0.25pt]
+Role and scope & Member\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V05, V07, C05\\\midrule[0.25pt]
+Content & The workspace shows the saved question and the responses in order. The header displays members, save progress and the credit balance.\\\midrule[0.25pt]
+Input and response & The writer selects a box, changes editing mode, writes a response or moves it. Aieo saves changes to each box in order.\\\midrule[0.25pt]
+Validation & Only the member who holds the lease may change the draft. A workspace can contain up to 30 writing boxes.\\\midrule[0.25pt]
+Outcome and recovery & If another member is editing, show their name. If loading fails, offer a retry. If saving fails, keep the unsaved draft in the browser.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{06 Plan and timer}{screen06}\label{screen:06}{\sffamily\large\bfseries 06\quad Plan and timer\hfill{\small S5, S13}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & Workspace timer and Plan tab\\\midrule[0.25pt]
+Role and scope & Editor\enspace $\cdot$ \enspace Medium complexity\enspace $\cdot$ \enspace V06, V08\\\midrule[0.25pt]
+Content & The plan shows editable Markdown or a formatted outline. The timer shows the duration and the time left.\\\midrule[0.25pt]
+Input and response & The learner can pause, resume or stop the timer. Selecting a note opens the editor. Leaving the field displays the formatted note.\\\midrule[0.25pt]
+Validation & The countdown requires a positive duration. A workspace can have up to ten planning boxes. Each plan has its own save queue.\\\midrule[0.25pt]
+Outcome and recovery & The learner can retry a failed save. When the timer reaches zero, an alert appears and the learner can continue writing.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{07 AI review and progress}{screen07}\label{screen:07}{\sffamily\large\bfseries 07\quad AI review and progress\hfill{\small S8, S16}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & Writing box dialog\\\midrule[0.25pt]
+Role and scope & Editor or requester\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V10, C10, C11\\\midrule[0.25pt]
+Content & Review options, word count, account limits, progress, the Stop button and the final result.\\\midrule[0.25pt]
+Input and response & When the writer confirms, save the draft and request feedback. Use the job ID to follow the review and to stop it if requested.\\\midrule[0.25pt]
+Validation & Check the lease, subscription, credits and usage limits. Accept at most 380 words for Task 1 and 400 for Task 2.\\\midrule[0.25pt]
+Outcome and recovery & If the writer changes the draft during a review, keep the newer text. When the writer returns, check whether the review finished. Show suggestions on screen 08.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{08 Comments and tracked edits}{screen08}\label{screen:08}{\sffamily\large\bfseries 08\quad Comments and tracked edits\hfill{\small S9, R1}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & Tray and inline controls\\\midrule[0.25pt]
+Role and scope & Editor\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V09, M09, C09\\\midrule[0.25pt]
+Content & The tray lists comments, insertions and deletions in the order they appear in the response. A filter selects the writing box.\\\midrule[0.25pt]
+Input and response & The writer can select a passage, accept or reject a change, edit a comment or send a question about the change to Chat.\\\midrule[0.25pt]
+Validation & Use the box and change IDs to distinguish repeated phrases. Confirm a change that would remove text.\\\midrule[0.25pt]
+Outcome and recovery & The learner can cancel the decision, retry a failed save or ask about the passage on screen 09.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{09 Contextual chat}{screen09}\label{screen:09}{\sffamily\large\bfseries 09\quad Contextual chat\hfill{\small S10}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & Workspace Chat\\\midrule[0.25pt]
+Role and scope & Learner\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V11, M11, C12\\\midrule[0.25pt]
+Content & Writing box selector, private conversations, earlier messages, attached edits, a question field and the status of the reply.\\\midrule[0.25pt]
+Input and response & The learner chooses a response and a conversation. Aieo shows the reply as it arrives and confirms when it has been saved.\\\midrule[0.25pt]
+Validation & Check access, credits and how many questions the learner can still ask in this conversation. A message must contain 1 to 400 words.\\\midrule[0.25pt]
+Outcome and recovery & Mark an incomplete answer as partial. If the connection drops, the learner can reopen the conversation to check what was saved.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{10 Personal vocabulary}{screen10}\label{screen:10}{\sffamily\large\bfseries 10\quad Personal vocabulary\hfill{\small S6}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & Vocab panel and modal\\\midrule[0.25pt]
+Role and scope & Learner\enspace $\cdot$ \enspace Medium complexity\enspace $\cdot$ \enspace V12, M10\\\midrule[0.25pt]
+Content & Expression, example, note, tags and a choice of whether to study this expression.\\\midrule[0.25pt]
+Input and response & Create an entry from selected text or edit an existing item. Filter or study expressions from the dashboard.\\\midrule[0.25pt]
+Validation & Require a phrase and check that each tag belongs to the learner. Save the entry and tags together.\\\midrule[0.25pt]
+Outcome and recovery & If the update fails, the entry keeps its previous tags. The learner can try again or return to the response.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{11 Members and editing authority}{screen11}\label{screen:11}{\sffamily\large\bfseries 11\quad Members and editing authority\hfill{\small S11, R1, R2}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & Contributors dialog\\\midrule[0.25pt]
+Role and scope & Member\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V13, M06, C05\\\midrule[0.25pt]
+Content & Owner, current contributors, people selected for invitation and the number of places left. Waiting members can see who is editing.\\\midrule[0.25pt]
+Input and response & Members can view the list. The owner can add or remove contributors and take over editing.\\\midrule[0.25pt]
+Validation & Include the owner in the three-person limit. Exclude duplicate accounts. Verify ownership before a takeover.\\\midrule[0.25pt]
+Outcome and recovery & If only some invitations succeed, refresh the member list. A contributor who loses the lease waits until editing becomes available again.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{12 Personal dashboard}{screen12}\label{screen:12}{\sffamily\large\bfseries 12\quad Personal dashboard\hfill{\small S12}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/dashboard}\\\midrule[0.25pt]
+Role and scope & Learner\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V14, C02\\\midrule[0.25pt]
+Content & The learner's workspaces, shared drafts, questions, proposals, vocabulary and study options.\\\midrule[0.25pt]
+Input and response & Switch tabs, sort items or reopen saved work. When deleting a workspace, decide whether to keep its vocabulary.\\\midrule[0.25pt]
+Validation & Keep each learner's lists separate. If a learner deletes an item while a list is loading, ignore the older reply.\\\midrule[0.25pt]
+Outcome and recovery & Offer a retry if the first load fails. If a refresh fails, keep the previous list. Show an empty list only after a successful read.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{13 Usage history}{screen13}\label{screen:13}{\sffamily\large\bfseries 13\quad Usage history\hfill{\small U4}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/usage}\\\midrule[0.25pt]
+Role and scope & Learner\enspace $\cdot$ \enspace Medium complexity\enspace $\cdot$ \enspace C02, C14\\\midrule[0.25pt]
+Content & Current balance, review transactions, chat grouped by workspace and billing history.\\\midrule[0.25pt]
+Input and response & Choose Next or Previous to change the page of feedback charges. The browser keeps a copy of the first page for the current account.\\\midrule[0.25pt]
+Validation & Use the signed-in account. Load up to 50 feedback transactions per page. Disable Next if a page has fewer entries.\\\midrule[0.25pt]
+Outcome and recovery & If the balance has never loaded, show that it is unavailable. When the first request fails, ask the learner to try again.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{14 Inbox and announcement}{screen14}\label{screen:14}{\sffamily\large\bfseries 14\quad Inbox and announcement\hfill{\small S15}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/notifications}\\\midrule[0.25pt]
+Role and scope & Learner\enspace $\cdot$ \enspace Medium complexity\enspace $\cdot$ \enspace C13\\\midrule[0.25pt]
+Content & The bell shows recent notices and the unread count. The inbox lists announcements, invitations and decisions about tasks.\\\midrule[0.25pt]
+Input and response & Open a notice or mark it as read. The type of notice determines which task, project or announcement opens.\\\midrule[0.25pt]
+Validation & Only the recipient can mark a notice as read. Check the user's current access before opening the destination.\\\midrule[0.25pt]
+Outcome and recovery & If a linked item has been deleted or access has expired, return to the inbox.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\phantomsection\pdfbookmark[3]{15 Operational reporting}{screen15}\label{screen:15}{\sffamily\large\bfseries 15\quad Operational reporting\hfill{\small P1, P3}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/admin}\\\midrule[0.25pt]
+Role and scope & Administrator\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V15, C14\\\midrule[0.25pt]
+Content & Calls and failures over time, totals by provider and user, date filters and links to the relevant workspaces.\\\midrule[0.25pt]
+Input and response & Select a service or account and a reporting period. Follow a job link to inspect the relevant workspace.\\\midrule[0.25pt]
+Validation & Only administrators can open the reports. They have read-only access to workspaces they have not joined.\\\midrule[0.25pt]
+Outcome and recovery & Change the reporting period if there are no results. If the workspace is unavailable, inspect the call history.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\vspace{5mm}
+
+\phantomsection\pdfbookmark[3]{16 Announcement editor}{screen16}\label{screen:16}{\sffamily\large\bfseries 16\quad Announcement editor\hfill{\small P2}\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.29cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Interface element} & \thead{Specification}\\\midrule
+\arrayrulecolor{Rule}
+Location & \code{/admin/announcements}\\\midrule[0.25pt]
+Role and scope & Administrator\enspace $\cdot$ \enspace High complexity\enspace $\cdot$ \enspace V16, C13\\\midrule[0.25pt]
+Content & Message title and body, list of recipients, preview, sent messages and settings for the welcome message.\\\midrule[0.25pt]
+Input and response & Preview the message, choose everyone or specific accounts, check the number of recipients and confirm publication.\\\midrule[0.25pt]
+Validation & After trimming spaces, require a title of 1--120 characters and a body of 1--10,000 characters. A targeted message needs at least one registered recipient.\\\midrule[0.25pt]
+Outcome and recovery & Cancel to revise the audience. If the connection fails during publication, check the sent history before trying again. Recipients read notices on screen 14.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\clearpage
+
+\subsection{Screen flow}
+
+Start Writing opens a new workspace for the selected question. My Writing reopens a previous attempt. Both routes lead to the same editor on screen 05.
+
+\begin{figure}[H]\centering\reportfigure{figures/screen-flow}
+\caption{Entry routes from discovery and saved work to the writing workspace.}\label{fig:screenflow}
+\end{figure}
+
+\textbf{Correcting a task.} The author can open the revision dialog (04) from the task page (02). Learners starting a new response see the correction. Those reopening an earlier response see their original copy.
+
+\textbf{Reviewing a sentence.} The learner writes a response (05), requests feedback (07) and selects a suggested change (08). After asking about the correction in Chat (09), the learner returns to the passage to accept or reject it.
+
+\textbf{Switching accounts.} When a second learner signs in on the same device, the dashboard (12) checks the account ID before displaying any saved lists.
+
+\clearpage
+
+\begin{figure}[H]\centering\reportfigure{figures/screen-roles}
+\caption{Members follow invitations to a workspace. Administrators can open the same workspace from a review record.}\label{fig:screen-roles}
+\end{figure}
+
+\textbf{Joining a workspace.} The contributor can follow an invitation from the inbox (14) to the workspace (05). Aieo checks that the contributor is still a member. Everyone in the workspace can view the member list (11), and the owner can change it.
+
+\textbf{Investigating a review.} An administrator can follow a job link from the usage report (15) to the workspace (05). Aieo shows a read-only banner to an administrator who is outside the member list. An administrator who has joined the workspace follows the usual lease rules.
+
+\textbf{Publishing a notice.} The administrator checks the audience and confirms the announcement on screen 16. Each recipient can open the message in the inbox (14). Aieo checks the recipient even when the user follows a bookmarked link.
+
+\clearpage
+
+\subsection{Opening, saving and leaving a workspace}
+
+\begin{figure}[H]\centering\reportfigure{figures/screen-states}
+\caption{How the editor handles a failed load or save and checks for unsaved work before the student leaves.}\label{fig:screen-states}
+\end{figure}
+
+When Aieo opens a workspace, it checks whether the learner already has a plan. It creates a blank plan only when the database confirms that none exists. If the request fails, the learner can try again without risking a second, empty plan.
+
+The header shows that a save is in progress until the last request finishes. If a save fails, the browser keeps the most recent text and offers a retry. Closing the browser at that point can lose the unsaved changes.
+
+Closing the review panel lets the student return to the draft while a review continues. The Stop button asks the server to cancel the review.

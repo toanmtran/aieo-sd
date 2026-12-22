@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a00) at (0.0,0.0) {\textbf{vocab\_tags}\nodepart{second}PK id\\FK user\_id};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a01) at (5.64,0.0) {\textbf{profiles}\nodepart{second}PK id\\email};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a02) at (11.28,0.0) {\textbf{subscriptions}\nodepart{second}PK,FK user\_id\\expires\_at};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a10) at (0.0,-3.94) {\textbf{vocab\_item\_tags}\nodepart{second}PK,FK vocab\_tag\_id\\PK,FK vocab\_item\_id};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a11) at (5.64,-3.94) {\textbf{vocab\_items}\nodepart{second}PK id\\FK user\_id};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a12) at (11.28,-3.94) {\textbf{projects}\nodepart{second}PK id\\FK creator\_id};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a21) at (5.64,-7.88) {\textbf{writing\_boxes}\nodepart{second}PK id\\FK project\_id};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a22) at (11.28,-7.88) {\textbf{planning\_boxes}\nodepart{second}PK id\\FK project\_id};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a30) at (0.0,-11.82) {\textbf{comments}\nodepart{second}PK id\\FK writing\_box\_id\\FK author\_id};
+\node[entity,text width=3.75cm,minimum height=1.72cm] (a31) at (5.64,-11.82) {\textbf{writing\_box\_remarks}\nodepart{second}PK id\\FK writing\_box\_id\\FK author\_id};
+\draw[assoc] (a00)--node[guard,pos=.16,above]{0..*}node[guard,pos=.84,above]{1}(a01);
+\draw[assoc] (a01)--node[guard,pos=.16,above]{1}node[guard,pos=.84,above]{0..1}(a02);
+\draw[assoc] (a00)--node[guard,pos=.16,right]{1}node[guard,pos=.84,right]{0..*}(a10);
+\draw[assoc] (a10)--node[guard,pos=.16,above]{0..*}node[guard,pos=.84,above]{1}(a11);
+\draw[assoc] (a01)--node[guard,pos=.16,right]{1}node[guard,pos=.84,right]{0..*}(a11);
+\draw[assoc] (a11)--node[guard,pos=.16,above]{0..*}node[guard,pos=.84,above]{0..1}(a12);
+\draw[assoc] (a12)--node[guard,pos=.16,right]{1}node[guard,pos=.84,right]{0..*}(a22);
+\draw[assoc] (a21)--node[guard,pos=.16,right]{1}node[guard,pos=.84,right]{0..*}(a31);
+\draw[assoc] (a12.south west)--(9.2,-5.94)--(5.64,-5.94)--(a21.north);
+\node[guard,below right] at (a12.south west) {1};\node[guard,above right] at (a21.north) {0..*};
+\draw[assoc] (a21.west)--(0,-7.88)--(a30.north);
+\node[guard,above left] at (a21.west) {1};\node[guard,above right] at (a30.north) {0..*};
+\end{tikzpicture}

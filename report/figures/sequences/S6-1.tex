@@ -1,0 +1,87 @@
+\begin{tikzpicture}[sd]
+% sd S6a Collect an expression  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-18.520);
+\draw[sdframe,fill=white] (0,0) -- (3.739,0) -- (3.739,-0.26) -- (3.579,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S6a\enspace Collect an expression};
+\sdActorIcon{1.225}{-0.980}
+\node[sdname] at (1.225,-1.380) {Learner};
+\sdBoundaryIcon{3.822}{-0.980}
+\node[sdname] at (3.822,-1.380) {{\underline{:Writing}}\\{\underline{Editor}}};
+\sdBoundaryIcon{6.712}{-0.980}
+\node[sdname] at (6.712,-1.380) {{\underline{:Vocabulary}}\\{\underline{Form}}};
+\sdControlIcon{9.342}{-0.980}
+\node[sdname] at (9.342,-1.380) {{\underline{:Vocabulary}}\\{\underline{Control}}};
+\sdEntityIcon{12.635}{-11.330}
+\node[sdname] at (12.635,-11.730) {{\underline{:Vocabulary}}\\{\underline{Entry}}};
+\sdEntityIcon{15.231}{-0.980}
+\node[sdname] at (15.231,-1.380) {{\underline{:Vocabulary}}\\{\underline{Tag}}};
+\draw[sdlife] (1.225,-1.730) -- (1.225,-18.400);
+\draw[sdlife] (3.822,-2.040) -- (3.822,-18.400);
+\draw[sdlife] (6.712,-2.040) -- (6.712,-18.400);
+\draw[sdlife] (9.342,-2.040) -- (9.342,-18.400);
+\draw[sdlife] (12.635,-12.410) -- (12.635,-18.400);
+\draw[sdlife] (15.231,-2.040) -- (15.231,-18.400);
+\draw[sdframe] (0.885,-4.430) rectangle (15.671,-7.880);
+\draw[sdframe] (9.002,-10.010) rectangle (15.920,-15.450);
+\draw[sdframe] (0.885,-15.940) rectangle (7.152,-17.940);
+\draw[sdsep] (0.885,-16.950) -- (7.152,-16.950);
+\draw[sdbar] (6.622,-3.390) rectangle (6.802,-4.150);
+\draw[sdbar] (3.732,-2.880) rectangle (3.912,-4.270);
+\draw[sdbar] (15.141,-6.630) rectangle (15.321,-7.080);
+\draw[sdbar] (9.252,-6.120) rectangle (9.432,-7.390);
+\draw[sdbar] (6.622,-5.300) rectangle (6.802,-7.700);
+\draw[sdbar] (15.141,-13.740) rectangle (15.321,-14.190);
+\draw[sdbar] (12.545,-12.920) rectangle (12.725,-14.310);
+\draw[sdbar] (9.252,-9.810) rectangle (9.432,-15.760);
+\draw[sdbar] (6.622,-8.370) rectangle (6.802,-18.060);
+\draw[sdbar] (1.135,-2.360) rectangle (1.315,-18.170);
+\draw[sdframe,fill=white] (0.885,-4.430) -- (1.631,-4.430) -- (1.631,-4.630) -- (1.511,-4.750) -- (0.885,-4.750) -- cycle;
+\node[sdop,anchor=west] at (0.975,-4.590) {opt};
+\node[sdguard,anchor=north west,align=left] at (1.751,-4.465) {[learner types a tag]};
+\draw[sdframe,fill=white] (9.002,-10.010) -- (9.748,-10.010) -- (9.748,-10.210) -- (9.628,-10.330) -- (9.002,-10.330) -- cycle;
+\node[sdop,anchor=west] at (9.092,-10.170) {opt};
+\node[sdguard,anchor=north west,align=left] at (9.868,-10.045) {[workspace visible and every tag belongs to the learner]};
+\draw[sdframe,fill=white] (0.885,-15.940) -- (1.543,-15.940) -- (1.543,-16.140) -- (1.423,-16.260) -- (0.885,-16.260) -- cycle;
+\node[sdop,anchor=west] at (0.975,-16.100) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.663,-15.975) {[saved]};
+\node[sdguard,anchor=north west,align=left] at (1.663,-17.015) {[rejected]};
+\draw[sdsync] (1.315,-2.880) -- (3.732,-2.880);
+\draw[sdsync] (3.912,-3.390) -- (6.622,-3.390);
+\draw[sdreply] (6.622,-4.150) -- (3.912,-4.150);
+\draw[sdsync] (1.315,-5.300) -- (6.622,-5.300);
+\draw[sdsync] (6.802,-6.120) -- (9.252,-6.120);
+\draw[sdsync] (9.432,-6.630) -- (15.141,-6.630);
+\draw[sdreply] (15.141,-7.080) -- (9.432,-7.080);
+\draw[sdreply] (9.252,-7.390) -- (6.802,-7.390);
+\draw[sdreply] (6.622,-7.700) -- (1.315,-7.700);
+\draw[sdsync] (1.315,-8.370) -- (6.622,-8.370);
+\draw[sdsync] (6.802,-9.810) -- (9.252,-9.810);
+\draw[sdcreate] (9.432,-11.330) -- (12.325,-11.330);
+\draw[sdsync] (9.432,-12.920) -- (12.545,-12.920);
+\draw[sdsync] (12.725,-13.740) -- (15.141,-13.740);
+\draw[sdreply] (15.141,-14.190) -- (12.725,-14.190);
+\draw[sdreply] (9.252,-15.760) -- (6.802,-15.760);
+\draw[sdasync] (6.622,-16.810) -- (1.315,-16.810);
+\draw[sdasync] (6.622,-17.760) -- (1.315,-17.760);
+\draw[sdframe,fill=white] (9.959,-14.470) -- (12.235,-14.470) -- (12.395,-14.630) -- (12.395,-15.250) -- (9.959,-15.250) -- cycle;
+\draw[sdframe] (12.235,-14.470) -- (12.235,-14.630) -- (12.395,-14.630);
+\node[sdtext,anchor=west,align=left] at (10.099,-14.860) {\{entry and tag links\\saved together\}};
+\node[sdmsg,anchor=south] at (2.523,-2.845) {addToVocabulary(\\selection)};
+\node[sdmsg,anchor=south] at (5.267,-3.355) {open(phrase, context)};
+\node[sdmsg,anchor=south] at (5.267,-4.115) {form with phrase\\and example};
+\node[sdmsg,anchor=south] at (3.969,-5.265) {typeTag(text)};
+\node[sdmsg,anchor=south] at (8.027,-6.085) {suggestTags(\\learner, text)};
+\node[sdmsg,anchor=south] at (12.287,-6.595) {findOwn(learner, text)};
+\node[sdmsg,anchor=south] at (12.287,-7.045) {own tags};
+\node[sdmsg,anchor=south] at (8.027,-7.355) {suggestions};
+\node[sdmsg,anchor=south] at (3.969,-7.665) {suggestions};
+\node[sdmsg,anchor=south] at (3.969,-8.335) {save(example, note, tags, active)};
+\node[sdmsg,anchor=south] at (8.027,-9.775) {saveEntry(\\workspace, phrase,\\example, note,\\tags, active)};
+\node[sdmsg,anchor=south] at (10.879,-11.295) {«create»(learner,\\workspace, phrase)};
+\node[sdmsg,anchor=south] at (10.989,-12.885) {linkTags(tags)};
+\node[sdmsg,anchor=south] at (13.933,-13.705) {findOrCreate(\\learner, names)};
+\node[sdmsg,anchor=south] at (13.933,-14.155) {tags};
+\node[sdmsg,anchor=south] at (8.027,-15.725) {entry or error};
+\node[sdmsg,anchor=south] at (3.969,-16.775) {close(entry)};
+\node[sdmsg,anchor=south] at (3.969,-17.725) {showError(draft still open)};
+\end{tikzpicture}

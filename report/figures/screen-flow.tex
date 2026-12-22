@@ -1,0 +1,17 @@
+\begin{tikzpicture}[y=.88cm]
+\node[box,text width=4.0cm] (home) at (3.1,0) {\textbf{Public catalogue}\\\code{/}};
+\node[box,text width=4.0cm] (task) at (11.7,0) {\textbf{Task detail}\\\code{/task/[id]}};
+\node[box,text width=4.0cm] (dash) at (3.1,-3.2) {\textbf{Dashboard}\\\code{/dashboard}};
+\node[box,text width=4.0cm] (work) at (11.7,-3.2) {\textbf{Writing workspace}\\\code{/write/[projectId]}};
+\node[box,text width=4.0cm] (create) at (3.1,-6.4) {\textbf{Create task}\\\code{/task/create}};
+\node[whitebox,text width=4.0cm] (tabs) at (11.7,-6.4) {Write / Plan\\Task / Vocab / Tray / Chat};
+\draw[flow] (home)--node[labeltext,above]{open a task}(task);
+\draw[flow] (home)--node[labeltext,left]{your work}(dash);
+\draw[flow] (task)--node[labeltext,right]{start practice}(work);
+\draw[flow] (dash)--node[labeltext,above]{resume saved work}(work);
+\draw[flow] (dash)--node[labeltext,left]{create task}(create);
+\draw[flow] (create.west)--(0,-6.4)--(0,1.7)--(11.7,1.7)--(task.north);
+\node[labeltext,above] at (7.4,1.7) {save and open the task};
+\draw[assoc] (work)--(tabs);
+\node[smallnote,align=center,text width=14.2cm] at (7.4,-8.2) {After signing in, the learner returns to the page they requested.};
+\end{tikzpicture}

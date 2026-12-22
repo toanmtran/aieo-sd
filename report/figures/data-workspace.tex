@@ -1,0 +1,25 @@
+\begin{tikzpicture}
+\node[entity] (tasks) at (2.1,0) {\textbf{tasks}\nodepart{second}\textbf{PK} id\\creator\_id?\\prompt / chart\\visibility};
+\node[entity] (versions) at (7.65,0) {\textbf{task\_versions}\nodepart{second}\textbf{PK} id\\\textbf{FK} task\_id\\version\_number\\question / tags snapshot};
+\node[entity] (proposals) at (13.2,0) {\textbf{task\_contributions}\nodepart{second}\textbf{PK} id\\\textbf{FK} task\_id\\contributor\_id\\status; proposed content};
+\node[entity] (project) at (7.65,-4.2) {\textbf{projects}\nodepart{second}\textbf{PK} id\\\textbf{FK} source\_task\_id?\\\textbf{FK} question\_version\_id?\\question\_snapshot};
+\node[entity] (lock) at (13.2,-4.2) {\textbf{workspace\_locks}\nodepart{second}\textbf{PK, FK} project\_id\\locked\_by\\heartbeat};
+\node[entity] (writing) at (2.1,-8.5) {\textbf{writing\_boxes}\nodepart{second}\textbf{PK} id\\\textbf{FK} project\_id\\box\_order; content\_html\\mode; review flags};
+\node[entity] (planning) at (7.65,-8.5) {\textbf{planning\_boxes}\nodepart{second}\textbf{PK} id\\\textbf{FK} project\_id\\box\_order\\content\_md};
+\node[entity] (members) at (13.2,-8.5) {\textbf{project\_contributors}\nodepart{second}\textbf{PK, FK} project\_id\\\textbf{PK, FK} user\_id\\role: owner / contributor};
+\draw[assoc] (tasks.east)--node[guard,above,pos=.12]{1}node[guard,above,pos=.88]{0..*}(versions.west);
+\draw[assoc] (tasks.north)--(2.1,2.1)--(13.2,2.1)--(proposals.north);
+\node[guard,above left] at (tasks.north) {1};\node[guard,above right] at (proposals.north) {0..*};
+\draw[assoc] (tasks.south)--(2.1,-4.2)--(project.west);
+\node[guard,below left] at (tasks.south) {0..1};\node[guard,above left] at (project.west) {0..*};
+\draw[assoc] (versions.south)--(project.north);
+\node[guard,below right] at (versions.south) {0..1};\node[guard,above right] at (project.north) {0..*};
+\draw[assoc] (project.east)--node[guard,above,pos=.12]{1}node[guard,above,pos=.88]{0..1}(lock.west);
+\draw[assoc] (project.south west)--(5.85,-6.4)--(2.1,-6.4)--(writing.north);
+\node[guard,below left] at (project.south west) {1};\node[guard,above left] at (writing.north) {0..*};
+\draw[assoc] (project.south)--(planning.north);
+\node[guard,below right] at (project.south) {1};\node[guard,above right] at (planning.north) {0..*};
+\draw[assoc] (project.south east)--(9.45,-6.4)--(13.2,-6.4)--(members.north);
+\node[guard,below right] at (project.south east) {1};\node[guard,above right] at (members.north) {0..*};
+\node[smallnote,text width=14.8cm,align=center] at (7.65,-10.7) {PK: primary key.\quad FK: foreign key.\quad ?: nullable.\\Each end gives the number of rows related to one row at the opposite end.};
+\end{tikzpicture}

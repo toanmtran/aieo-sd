@@ -1,0 +1,47 @@
+% Process view: active objects and the asynchronous tasks they run (hand-drawn).
+\begin{tikzpicture}[x=1cm,y=1cm,
+  task/.style={draw=lineC,line width=.45pt,fill=white,rounded corners=3pt,font=\ufont,align=left,inner sep=3pt,anchor=north west,text width=#1},
+  task/.default=4.2cm]
+% active object frames (double vertical borders = active class)
+\providecommand{\activeobject}{}\renewcommand{\activeobject}[6]{%
+  \node[draw=lineC,line width=.6pt,fill=PaleBlue!55,minimum width=#4cm,minimum height=#5cm,anchor=north west,inner sep=0pt] (#1) at (#2,#3) {};
+  \draw[uline] ($(#1.north west)+(.12,0)$) -- ($(#1.south west)+(.12,0)$);
+  \draw[uline] ($(#1.north east)+(-.12,0)$) -- ($(#1.south east)+(-.12,0)$);
+  \node[ulabel,anchor=north,align=center] at ($(#1.north)+(0,-.06)$) {#6};}
+% ---------------------------------------------------------------- browser
+\activeobject{brw}{0}{0}{5.0}{9.3}{\guillemotleft process\guillemotright\\\textbf{Browser tab} (one JavaScript event loop)}
+\node[task] (t1) at (.3,-.95) {\textbf{UI rendering and input}\\React updates views on each state change};
+\node[task] (t2) at (.3,-2.1) {\textbf{Editing lease timers}\\retry every 2\,s while not holding the lease;\\renew every 10\,s while holding it};
+\node[task] (t3) at (.3,-3.55) {\textbf{Save chains}\\one promise chain per document;\\chains of different documents overlap};
+\node[task] (t4) at (.3,-4.95) {\textbf{Review observer}\\Realtime events + a read every 5\,s;\\stuck check every 10\,s after 30\,s};
+\node[task] (t5) at (.3,-6.4) {\textbf{Realtime subscriptions}\\lease, documents, comments, notices};
+\node[task] (t6) at (.3,-7.5) {\textbf{Chat stream reader}\\reads reply events as they arrive};
+\node[ulabel,anchor=south,text=Muted] at (2.5,-9.25) {chart previews run in sandboxed frames};
+% ---------------------------------------------------------------- render
+\activeobject{srv}{5.9}{0}{5.0}{9.3}{\guillemotleft process\guillemotright\\\textbf{Node.js server} (one instance, one event loop)}
+\node[task] (s1) at (6.2,-.95) {\textbf{Request handlers}\\pages and \texttt{/api/*}; many requests\\are in progress at the same time};
+\node[task] (s2) at (6.2,-2.4) {\textbf{Feedback job tasks}\\one asynchronous task per job, started\\without waiting and kept in \texttt{inFlight}};
+\node[task] (s3) at (6.2,-3.85) {\textbf{Job heartbeat}\\every 10\,s per running job;\\stops work when the job is not active};
+\node[task] (s4) at (6.2,-5.3) {\textbf{Provider streams}\\one HTTPS stream per attempt; limits\\of 600\,s per attempt and 1\,800\,s per job};
+\node[task] (s5) at (6.2,-6.75) {\textbf{Chat turn streams}\\the reply continues after the browser\\disconnects and is then saved};
+\node[ulabel,anchor=south,text=Muted,align=center] at (8.4,-9.25) {a restart ends every task in this process};
+% ---------------------------------------------------------------- supabase
+\activeobject{api}{11.8}{0}{4.35}{1.55}{\guillemotleft process\guillemotright\\\textbf{PostgREST} (Data API)}
+\node[ulabel,anchor=north,align=center] at (13.975,-.78) {turns HTTPS requests into SQL};
+\activeobject{db}{11.8}{-1.95}{4.35}{3.55}{\guillemotleft process\guillemotright\\\textbf{PostgreSQL server}}
+\node[task=3.6cm] (p1) at (12.1,-2.7) {\textbf{Transactions}\\each function call runs in one transaction; row locks order writes to the same row};
+\node[task=3.6cm] (p2) at (12.1,-4.3) {\textbf{Triggers}\\run inside the transaction that changes the row};
+\activeobject{rtp}{11.8}{-7.55}{4.35}{1.75}{\guillemotleft process\guillemotright\\\textbf{Realtime server}}
+\node[ulabel,anchor=north,align=center,text width=3.6cm] at (14.0,-8.3) {sends committed changes and broadcasts over WebSockets};
+\activeobject{edp}{11.8}{-5.85}{3.2}{1.4}{\guillemotleft process\guillemotright\\\textbf{Edge Function worker}}
+\node[ulabel,anchor=north,align=center] at (13.4,-6.5) {one invocation\\per embedding};
+% ---------------------------------------------------------------- communication
+\draw[uflow] (5.0,-1.4) -- node[ulabelbg,above]{HTTPS} (5.9,-1.4);
+\draw[uflow] (s1.south) -- node[ulabel,right=1pt]{start} (s1.south|-s2.north);
+\draw[uflow] (10.9,-1.1) -- node[ulabelbg,above]{HTTPS} (11.8,-1.1);
+\draw[uflow] (2.5,0) -- (2.5,.45) -- node[ulabelbg,above,pos=.5]{HTTPS: Data API with the user's token} (13.975,.45) -- (13.975,0);
+\draw[uflow] (13.975,-1.55) -- node[ulabel,right=1pt]{SQL} (13.975,-1.95);
+\draw[uflow] (14.0,-9.3) -- (14.0,-9.75) -- node[ulabelbg,above,pos=.5]{WSS: committed changes and broadcasts} (2.5,-9.75) -- (2.5,-9.3);
+\draw[uflow] (10.9,-6.6) -- node[ulabelbg,above]{HTTPS} (11.8,-6.6);
+\draw[uflow] (15.6,-5.5) -- node[ulabelbg,left,pos=.12]{changes} (15.6,-7.55);
+\end{tikzpicture}

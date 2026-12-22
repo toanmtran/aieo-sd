@@ -1,0 +1,16 @@
+\chapter{Conclusion and future work}\label{ch:conclusion}
+\section{Conclusion}
+
+Aieo lets a student choose an IELTS question, write several responses and ask for feedback on each one. The student can see which passage a comment refers to, discuss a suggested change in chat and decide whether to accept it. A classmate can review the shared draft. Each student's chats are private. Vocabulary entries saved in a shared workspace can be read by its members, but only their author can change them.
+
+The design keeps the question, response and feedback together even when they change at different times. When an author corrects a question in the catalogue, an existing workspace keeps the version the student answered. When a student saves a revised paragraph during an AI review, the database checks the saved draft before applying any corrections. If the saved draft differs at settlement, the student keeps the newer paragraph and pays no charge for that review.
+
+The tests in Appendix~\ref{ch:verification} reproduced delayed saves, changes in access and interrupted requests. They showed that the application preserved newer writing in these cases and avoided charging twice when a save was repeated. Whether the feedback helps students improve their next response remains an open question.
+
+\section{Future work}
+
+\textbf{Evaluate the feedback with students and teachers.} Teachers could review a sample of Task~1 reports and Task~2 essays and identify inaccurate or unclear suggestions. A follow-up exercise could ask students to apply the same correction to a new passage. The team could also record how long students wait and what each completed review costs, including follow-up questions.
+
+\textbf{Recover work after an interruption.} A browser crash can erase text that has yet to reach the server. Keeping a local copy would let a student compare it with the saved draft on return. A separate worker could also resume pending reviews after a service restart.
+
+\textbf{Reduce the wait for the dashboard.} Measure the time spent starting the service, signing in, fetching records and drawing the first tab. Comparing first visits with repeat visits would show which part of the delay to address first.

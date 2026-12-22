@@ -1,0 +1,36 @@
+% Deployment view: UML deployment diagram (hand-drawn).
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ------------------------------------------------------------ user device
+\umlnode{dev}{0}{-.6}{4.6}{3.3}{\guillemotleft device\guillemotright\\\textbf{User's computer or phone}}
+\umlnode[white]{brw}{.3}{-1.75}{3.7}{1.85}{\guillemotleft executionEnvironment\guillemotright\\\textbf{Web browser}}
+\umlartifact{cb}{.6}{-2.55}{3.1}{client bundle (JS, CSS)}
+% ------------------------------------------------------------ Render
+\umlnode{rnd}{0}{-5.7}{4.6}{4.3}{\guillemotleft node\guillemotright\\\textbf{Render web service}}
+\umlnode[white]{node}{.3}{-6.65}{3.7}{3.05}{\guillemotleft executionEnvironment\guillemotright\\\textbf{Node.js 22}}
+\umlartifact{nb}{.6}{-7.45}{3.1}{Next.js build (\texttt{.next})}
+\node[ulabel,anchor=north west,align=left,text=black] at (.6,-8.5) {start: \texttt{npm run start}\\health check: \texttt{/api/health}};
+% ------------------------------------------------------------ Google
+\umlnode[PaleGray]{ggl}{6.0}{-.6}{3.25}{1.35}{\guillemotleft node\guillemotright\\\textbf{Google identity service}}
+% ------------------------------------------------------------ AI providers
+\umlnode[PaleGray]{ven}{6.0}{-7.15}{3.25}{1.1}{\guillemotleft node\guillemotright\\\textbf{Venice AI API}}
+\umlnode[PaleGray]{opr}{6.0}{-8.75}{3.25}{1.1}{\guillemotleft node\guillemotright\\\textbf{OpenRouter API}}
+% ------------------------------------------------------------ Supabase
+\umlnode{sb}{10.75}{-.6}{5.15}{8.15}{\guillemotleft node\guillemotright\\\textbf{Supabase cloud project}}
+\umlnode[white]{auth}{11.0}{-1.6}{1.45}{1.05}{\guillemotleft EE\guillemotright\\\textbf{Auth}}
+\umlnode[white]{rest}{12.7}{-1.6}{1.5}{1.05}{\guillemotleft EE\guillemotright\\\textbf{PostgREST}}
+\umlnode[white]{rt}{14.45}{-1.6}{1.2}{1.05}{\guillemotleft EE\guillemotright\\\textbf{Realtime}}
+\umlnode[white]{pg}{11.0}{-3.55}{4.6}{2.0}{\guillemotleft executionEnvironment\guillemotright\\\textbf{PostgreSQL 15}}
+\umlartifact{sch}{11.3}{-4.3}{4.0}{schema and migrations 001--075}
+\umlnode[white]{edge}{11.0}{-6.0}{4.6}{1.95}{\guillemotleft executionEnvironment\guillemotright\\\textbf{Edge runtime (Deno)}}
+\umlartifact{emb}{11.3}{-6.75}{4.0}{function \texttt{embed} (gte-small)}
+\foreach \n in {auth,rest,rt}{\draw[uline] (\n.south) -- (\n.south|-pg.north);}
+\node[ulabel,anchor=west] at ($(rest.south)!.5!(rest.south|-pg.north)$) {SQL};
+% ------------------------------------------------------------ communication paths
+\draw[uline] (2.3,-3.9) -- node[ulabelbg,right=2pt,align=left]{«HTTPS»\\pages, \texttt{/api/*}, beacon} (2.3,-5.42);
+\draw[uline] (4.88,-1.3) -- node[ulabelbg,above=1pt]{«HTTPS»} node[ulabel,below=1pt]{sign-in} (6.0,-1.3);
+\draw[uline] (9.53,-1.3) -- node[ulabelbg,above=1pt,xshift=.14cm]{«HTTPS»} node[ulabel,below=1pt,xshift=.14cm]{OAuth} (10.75,-1.3);
+\draw[uline] (4.88,-3.1) -- node[ulabelbg,above=1pt,pos=.45]{«HTTPS», «WSS»} node[ulabel,below=1pt,pos=.45]{Data API, Auth, Realtime (user token)} (10.75,-3.1);
+\draw[uline] (4.88,-6.3) -- node[ulabelbg,above=1pt,pos=.55,align=center]{«HTTPS»\\Data API, Auth, Edge Functions (user token or service-role key)} (10.75,-6.3);
+\draw[uline] (4.88,-7.6) -- node[ulabelbg,above=1pt]{«HTTPS»} node[ulabel,below=1pt]{stream} (6.0,-7.6);
+\draw[uline] (4.88,-9.3) -- node[ulabelbg,above=1pt]{«HTTPS»} node[ulabel,below=1pt]{stream} (6.0,-9.3);
+\end{tikzpicture}

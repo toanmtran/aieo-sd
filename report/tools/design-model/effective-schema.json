@@ -1,0 +1,5935 @@
+{
+ "tables": [
+  {
+   "name": "ai_feedback_calls",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "ai_feedback_jobs",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "ai_feedback_usage",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "ai_prompts",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "announcements",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "chat_conversations",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "chat_messages",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "chat_usage",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "comments",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "credit_transactions",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "elevated_users",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "featured_tasks",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "notifications",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "planning_boxes",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "profiles",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "project_contributors",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "projects",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "special_messages",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "subscriptions",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "tags",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "task_contributions",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "task_likes",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "task_tags",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "task_versions",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "tasks",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "vocab_item_tags",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "vocab_items",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "vocab_tags",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "workspace_locks",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "writing_box_remarks",
+   "rls": true,
+   "comment": null
+  },
+  {
+   "name": "writing_boxes",
+   "rls": true,
+   "comment": null
+  }
+ ],
+ "columns": [
+  {
+   "t": "ai_feedback_calls",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "job_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "parent_call_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "user_id",
+   "i": 4,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "user_email_snapshot",
+   "i": 6,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "user_name_snapshot",
+   "i": 7,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "round_index",
+   "i": 8,
+   "ty": "integer",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "is_high_thinking",
+   "i": 9,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "false",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "task_type",
+   "i": 10,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "model",
+   "i": 11,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "started_at",
+   "i": 12,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "completed_at",
+   "i": 13,
+   "ty": "timestamp with time zone",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "duration_ms",
+   "i": 14,
+   "ty": "integer",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "input_tokens",
+   "i": 15,
+   "ty": "integer",
+   "n": "YES",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "output_text_tokens",
+   "i": 16,
+   "ty": "integer",
+   "n": "YES",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "output_thoughts_tokens",
+   "i": 17,
+   "ty": "integer",
+   "n": "YES",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "status",
+   "i": 18,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "error_message",
+   "i": 19,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "project_id_snapshot",
+   "i": 20,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "failure_reason",
+   "i": 21,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "ai_provider",
+   "i": 22,
+   "ty": "text",
+   "n": "NO",
+   "d": "'venice'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_calls",
+   "c": "upstream_provider",
+   "i": 23,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "user_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "writing_box_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "status",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": "'pending'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "accepted_text",
+   "i": 5,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "review_text",
+   "i": 6,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "result_html",
+   "i": 7,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "error_message",
+   "i": 8,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "created_at",
+   "i": 9,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "started_at",
+   "i": 10,
+   "ty": "timestamp with time zone",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "completed_at",
+   "i": 11,
+   "ty": "timestamp with time zone",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "high_thinking",
+   "i": 12,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "false",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "include_prompt",
+   "i": 13,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "true",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "heartbeat_at",
+   "i": 14,
+   "ty": "timestamp with time zone",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "progress_phase",
+   "i": 15,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "progress_attempt",
+   "i": 16,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "ai_provider",
+   "i": 17,
+   "ty": "text",
+   "n": "NO",
+   "d": "'venice'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "credits_used",
+   "i": 18,
+   "ty": "bigint",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "credits_remaining",
+   "i": 19,
+   "ty": "bigint",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "c": "source_content_html",
+   "i": 20,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_usage",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_usage",
+   "c": "user_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_feedback_usage",
+   "c": "created_at",
+   "i": 3,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_prompts",
+   "c": "key",
+   "i": 1,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_prompts",
+   "c": "body",
+   "i": 2,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "ai_prompts",
+   "c": "updated_at",
+   "i": 3,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "announcements",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "gen_random_uuid()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "announcements",
+   "c": "author_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "announcements",
+   "c": "title",
+   "i": 3,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "announcements",
+   "c": "body",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "announcements",
+   "c": "audience",
+   "i": 5,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "announcements",
+   "c": "recipient_count",
+   "i": 6,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "announcements",
+   "c": "created_at",
+   "i": 7,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "writing_box_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "user_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "title",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": "'New conversation'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "base_context",
+   "i": 5,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "base_context_hash",
+   "i": 6,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "summary",
+   "i": 7,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "summarized_message_count",
+   "i": 8,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "created_at",
+   "i": 9,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_conversations",
+   "c": "updated_at",
+   "i": 10,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "conversation_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "role",
+   "i": 3,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "content",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "tags",
+   "i": 5,
+   "ty": "jsonb",
+   "n": "NO",
+   "d": "'[]'::jsonb",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "status",
+   "i": 6,
+   "ty": "text",
+   "n": "NO",
+   "d": "'complete'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "client_disconnected",
+   "i": 7,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "false",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "input_tokens",
+   "i": 8,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "cached_input_tokens",
+   "i": 9,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "output_tokens",
+   "i": 10,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "credits_charged",
+   "i": 11,
+   "ty": "bigint",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "upstream_provider",
+   "i": 12,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "created_at",
+   "i": 13,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_messages",
+   "c": "credits_remaining",
+   "i": 14,
+   "ty": "bigint",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_usage",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_usage",
+   "c": "user_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "chat_usage",
+   "c": "created_at",
+   "i": 3,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "writing_box_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "author_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "text",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "quoted_text",
+   "i": 5,
+   "ty": "text",
+   "n": "YES",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "comment_type",
+   "i": 6,
+   "ty": "text",
+   "n": "YES",
+   "d": "'comment'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "span_data",
+   "i": 7,
+   "ty": "jsonb",
+   "n": "YES",
+   "d": "'{}'::jsonb",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "created_at",
+   "i": 8,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "comments",
+   "c": "updated_at",
+   "i": 9,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "gen_random_uuid()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "user_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "job_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "amount",
+   "i": 4,
+   "ty": "bigint",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "type",
+   "i": 5,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "status",
+   "i": 6,
+   "ty": "text",
+   "n": "NO",
+   "d": "'success'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "user_incurred_input",
+   "i": 7,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "user_incurred_output",
+   "i": 8,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "app_incurred_input",
+   "i": 9,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "app_incurred_output",
+   "i": 10,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "notes",
+   "i": 11,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "credit_transactions",
+   "c": "created_at",
+   "i": 12,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "elevated_users",
+   "c": "email",
+   "i": 1,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "elevated_users",
+   "c": "note",
+   "i": 2,
+   "ty": "text",
+   "n": "YES",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "elevated_users",
+   "c": "created_at",
+   "i": 3,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "featured_tasks",
+   "c": "id",
+   "i": 1,
+   "ty": "integer",
+   "n": "NO",
+   "d": "nextval('featured_tasks_id_seq'::regclass)",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "featured_tasks",
+   "c": "task_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "featured_tasks",
+   "c": "display_order",
+   "i": 3,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "featured_tasks",
+   "c": "title",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "featured_tasks",
+   "c": "created_at",
+   "i": 5,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "gen_random_uuid()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "recipient_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "kind",
+   "i": 3,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "actor_id",
+   "i": 4,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "announcement_id",
+   "i": 5,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "project_id",
+   "i": 6,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "task_id",
+   "i": 7,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "contribution_id",
+   "i": 8,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "data",
+   "i": 9,
+   "ty": "jsonb",
+   "n": "NO",
+   "d": "'{}'::jsonb",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "read_at",
+   "i": 10,
+   "ty": "timestamp with time zone",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "notifications",
+   "c": "created_at",
+   "i": 11,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "planning_boxes",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "planning_boxes",
+   "c": "project_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "planning_boxes",
+   "c": "box_order",
+   "i": 3,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "planning_boxes",
+   "c": "content_md",
+   "i": 4,
+   "ty": "text",
+   "n": "YES",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "planning_boxes",
+   "c": "created_at",
+   "i": 5,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "planning_boxes",
+   "c": "updated_at",
+   "i": 6,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "profiles",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "profiles",
+   "c": "email",
+   "i": 2,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "profiles",
+   "c": "display_name",
+   "i": 3,
+   "ty": "text",
+   "n": "NO",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "profiles",
+   "c": "avatar_url",
+   "i": 4,
+   "ty": "text",
+   "n": "YES",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "profiles",
+   "c": "created_at",
+   "i": 5,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "profiles",
+   "c": "is_admin",
+   "i": 7,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "false",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "profiles",
+   "c": "credits",
+   "i": 8,
+   "ty": "bigint",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "project_contributors",
+   "c": "project_id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "project_contributors",
+   "c": "user_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "project_contributors",
+   "c": "role",
+   "i": 3,
+   "ty": "text",
+   "n": "NO",
+   "d": "'contributor'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "project_contributors",
+   "c": "created_at",
+   "i": 4,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "type",
+   "i": 2,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "source_task_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "creator_id",
+   "i": 4,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "title",
+   "i": 6,
+   "ty": "text",
+   "n": "YES",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "created_at",
+   "i": 7,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "updated_at",
+   "i": 8,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "question_version_id",
+   "i": 9,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "projects",
+   "c": "question_snapshot",
+   "i": 10,
+   "ty": "jsonb",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "special_messages",
+   "c": "key",
+   "i": 1,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "special_messages",
+   "c": "enabled",
+   "i": 2,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "true",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "special_messages",
+   "c": "announcement_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "special_messages",
+   "c": "starts_at",
+   "i": 4,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "special_messages",
+   "c": "updated_at",
+   "i": 5,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "subscriptions",
+   "c": "user_id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "subscriptions",
+   "c": "created_at",
+   "i": 2,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "subscriptions",
+   "c": "expires_at",
+   "i": 3,
+   "ty": "timestamp with time zone",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tags",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tags",
+   "c": "name",
+   "i": 2,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tags",
+   "c": "task_count",
+   "i": 3,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tags",
+   "c": "created_at",
+   "i": 4,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "task_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "contributor_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "status",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": "'pending'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "type",
+   "i": 5,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "prompt",
+   "i": 6,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "diagram_code",
+   "i": 7,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "diagram_image_url",
+   "i": 8,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "tags_snapshot",
+   "i": 9,
+   "ty": "text[]",
+   "n": "NO",
+   "d": "'{}'::text[]",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "reviewed_at",
+   "i": 10,
+   "ty": "timestamp with time zone",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "reviewed_by",
+   "i": 11,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "created_at",
+   "i": 12,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_contributions",
+   "c": "updated_at",
+   "i": 13,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_likes",
+   "c": "task_id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_likes",
+   "c": "user_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_likes",
+   "c": "created_at",
+   "i": 3,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_tags",
+   "c": "task_id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_tags",
+   "c": "tag_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "task_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "version_number",
+   "i": 3,
+   "ty": "integer",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "created_by",
+   "i": 4,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "contribution_id",
+   "i": 5,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "type",
+   "i": 6,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "prompt",
+   "i": 7,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "diagram_code",
+   "i": 8,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "diagram_image_url",
+   "i": 9,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "tags_snapshot",
+   "i": 10,
+   "ty": "text[]",
+   "n": "NO",
+   "d": "'{}'::text[]",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "task_versions",
+   "c": "created_at",
+   "i": 11,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "short_id",
+   "i": 2,
+   "ty": "text",
+   "n": "NO",
+   "d": "generate_short_id(4)",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "creator_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "type",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "prompt",
+   "i": 5,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "diagram_code",
+   "i": 6,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "diagram_image_url",
+   "i": 7,
+   "ty": "text",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "visibility",
+   "i": 8,
+   "ty": "text",
+   "n": "NO",
+   "d": "'public'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "is_system",
+   "i": 9,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "false",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "like_count",
+   "i": 10,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "created_at",
+   "i": 11,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "updated_at",
+   "i": 12,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "search_vector",
+   "i": 13,
+   "ty": "tsvector",
+   "n": "YES",
+   "d": null,
+   "g": "ALWAYS",
+   "ge": "to_tsvector('english'::regconfig, ((COALESCE(prompt, ''::text) || ' '::text) || COALESCE(short_id, ''::text)))"
+  },
+  {
+   "t": "tasks",
+   "c": "tags_snapshot",
+   "i": 14,
+   "ty": "text[]",
+   "n": "NO",
+   "d": "'{}'::text[]",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "workspace_count",
+   "i": 15,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "tasks",
+   "c": "embedding",
+   "i": 16,
+   "ty": "vector(384)",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_item_tags",
+   "c": "vocab_item_id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_item_tags",
+   "c": "vocab_tag_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "gen_random_uuid()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "project_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "YES",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "user_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "phrase",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "example",
+   "i": 5,
+   "ty": "text",
+   "n": "NO",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "note",
+   "i": 6,
+   "ty": "text",
+   "n": "NO",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "created_at",
+   "i": 7,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "updated_at",
+   "i": 8,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_items",
+   "c": "enabled",
+   "i": 9,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "true",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_tags",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "gen_random_uuid()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_tags",
+   "c": "user_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_tags",
+   "c": "name",
+   "i": 3,
+   "ty": "text",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "vocab_tags",
+   "c": "created_at",
+   "i": 4,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "workspace_locks",
+   "c": "project_id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "workspace_locks",
+   "c": "locked_by",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "workspace_locks",
+   "c": "locked_at",
+   "i": 3,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "workspace_locks",
+   "c": "heartbeat",
+   "i": 4,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "c": "writing_box_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "c": "author_id",
+   "i": 3,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "c": "text",
+   "i": 4,
+   "ty": "text",
+   "n": "NO",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "c": "created_at",
+   "i": 5,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "c": "updated_at",
+   "i": 6,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "id",
+   "i": 1,
+   "ty": "uuid",
+   "n": "NO",
+   "d": "uuid_generate_v4()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "project_id",
+   "i": 2,
+   "ty": "uuid",
+   "n": "NO",
+   "d": null,
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "box_order",
+   "i": 3,
+   "ty": "integer",
+   "n": "NO",
+   "d": "0",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "title",
+   "i": 4,
+   "ty": "text",
+   "n": "YES",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "content_html",
+   "i": 5,
+   "ty": "text",
+   "n": "YES",
+   "d": "''::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "mode",
+   "i": 6,
+   "ty": "text",
+   "n": "YES",
+   "d": "'editing'::text",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "updated_at",
+   "i": 7,
+   "ty": "timestamp with time zone",
+   "n": "NO",
+   "d": "now()",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "ai_review_dirty",
+   "i": 10,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "true",
+   "g": "NEVER",
+   "ge": null
+  },
+  {
+   "t": "writing_boxes",
+   "c": "had_ai_review",
+   "i": 11,
+   "ty": "boolean",
+   "n": "NO",
+   "d": "false",
+   "g": "NEVER",
+   "ge": null
+  }
+ ],
+ "constraints": [
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_ai_provider_check",
+   "contype": "c",
+   "def": "CHECK ((ai_provider = ANY (ARRAY['openrouter'::text, 'venice'::text])))"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_failure_reason_check",
+   "contype": "c",
+   "def": "CHECK (((failure_reason IS NULL) OR (failure_reason = ANY (ARRAY['stuck_thinking'::text, 'empty_response'::text, 'max_tokens'::text, 'safety_block'::text, 'upstream_busy'::text, 'network_error'::text, 'per_attempt_timeout'::text, 'total_budget_exhausted'::text, 'aborted'::text, 'unknown'::text]))))"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_status_check",
+   "contype": "c",
+   "def": "CHECK ((status = ANY (ARRAY['in_progress'::text, 'success'::text, 'error'::text, 'aborted'::text, 'refusal'::text, 'timeout'::text, 'fallback_used'::text, 'killed'::text])))"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_task_type_check",
+   "contype": "c",
+   "def": "CHECK ((task_type = ANY (ARRAY['task1'::text, 'task2'::text])))"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_job_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (job_id) REFERENCES ai_feedback_jobs(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_parent_call_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (parent_call_id) REFERENCES ai_feedback_calls(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "conname": "ai_feedback_calls_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "conname": "ai_feedback_jobs_ai_provider_check",
+   "contype": "c",
+   "def": "CHECK ((ai_provider = ANY (ARRAY['openrouter'::text, 'venice'::text])))"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "conname": "ai_feedback_jobs_status_check",
+   "contype": "c",
+   "def": "CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'done'::text, 'error'::text, 'aborted'::text])))"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "conname": "ai_feedback_jobs_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "conname": "ai_feedback_jobs_writing_box_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (writing_box_id) REFERENCES writing_boxes(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "conname": "ai_feedback_jobs_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "ai_feedback_usage",
+   "conname": "ai_feedback_usage_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "ai_feedback_usage",
+   "conname": "ai_feedback_usage_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "ai_prompts",
+   "conname": "ai_prompts_body_check",
+   "contype": "c",
+   "def": "CHECK ((length(btrim(body)) > 0))"
+  },
+  {
+   "t": "ai_prompts",
+   "conname": "ai_prompts_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (key)"
+  },
+  {
+   "t": "announcements",
+   "conname": "announcements_audience_check",
+   "contype": "c",
+   "def": "CHECK ((audience = ANY (ARRAY['all'::text, 'users'::text, 'welcome'::text])))"
+  },
+  {
+   "t": "announcements",
+   "conname": "announcements_body_check",
+   "contype": "c",
+   "def": "CHECK (((char_length(btrim(body)) >= 1) AND (char_length(btrim(body)) <= 10000)))"
+  },
+  {
+   "t": "announcements",
+   "conname": "announcements_title_check",
+   "contype": "c",
+   "def": "CHECK (((char_length(btrim(title)) >= 1) AND (char_length(btrim(title)) <= 120)))"
+  },
+  {
+   "t": "announcements",
+   "conname": "announcements_author_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (author_id) REFERENCES profiles(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "announcements",
+   "conname": "announcements_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "chat_conversations",
+   "conname": "chat_conversations_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "chat_conversations",
+   "conname": "chat_conversations_writing_box_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (writing_box_id) REFERENCES writing_boxes(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "chat_conversations",
+   "conname": "chat_conversations_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "chat_messages",
+   "conname": "chat_messages_role_check",
+   "contype": "c",
+   "def": "CHECK ((role = ANY (ARRAY['user'::text, 'assistant'::text])))"
+  },
+  {
+   "t": "chat_messages",
+   "conname": "chat_messages_status_check",
+   "contype": "c",
+   "def": "CHECK ((status = ANY (ARRAY['complete'::text, 'partial'::text, 'error'::text])))"
+  },
+  {
+   "t": "chat_messages",
+   "conname": "chat_messages_conversation_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (conversation_id) REFERENCES chat_conversations(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "chat_messages",
+   "conname": "chat_messages_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "chat_usage",
+   "conname": "chat_usage_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "chat_usage",
+   "conname": "chat_usage_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "comments",
+   "conname": "comments_comment_type_check",
+   "contype": "c",
+   "def": "CHECK ((comment_type = ANY (ARRAY['comment'::text, 'add'::text, 'del'::text])))"
+  },
+  {
+   "t": "comments",
+   "conname": "comments_author_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (author_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "comments",
+   "conname": "comments_writing_box_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (writing_box_id) REFERENCES writing_boxes(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "comments",
+   "conname": "comments_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "credit_transactions",
+   "conname": "credit_transactions_status_check",
+   "contype": "c",
+   "def": "CHECK ((status = ANY (ARRAY['success'::text, 'error'::text])))"
+  },
+  {
+   "t": "credit_transactions",
+   "conname": "credit_transactions_type_check",
+   "contype": "c",
+   "def": "CHECK ((type = ANY (ARRAY['usage'::text, 'chat_usage'::text, 'topup'::text, 'bonus'::text, 'adjustment'::text, 'refund'::text])))"
+  },
+  {
+   "t": "credit_transactions",
+   "conname": "credit_transactions_job_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (job_id) REFERENCES ai_feedback_jobs(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "credit_transactions",
+   "conname": "credit_transactions_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "credit_transactions",
+   "conname": "credit_transactions_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "elevated_users",
+   "conname": "elevated_users_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (email)"
+  },
+  {
+   "t": "featured_tasks",
+   "conname": "featured_tasks_task_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "featured_tasks",
+   "conname": "featured_tasks_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_kind_check",
+   "contype": "c",
+   "def": "CHECK ((kind = ANY (ARRAY['announcement'::text, 'workspace_invite'::text, 'update_request'::text, 'request_reviewed'::text])))"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_actor_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (actor_id) REFERENCES profiles(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_announcement_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (announcement_id) REFERENCES announcements(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_contribution_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (contribution_id) REFERENCES task_contributions(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_project_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_recipient_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (recipient_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_task_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "notifications",
+   "conname": "notifications_announcement_id_recipient_id_key",
+   "contype": "u",
+   "def": "UNIQUE (announcement_id, recipient_id)"
+  },
+  {
+   "t": "planning_boxes",
+   "conname": "planning_boxes_project_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "planning_boxes",
+   "conname": "planning_boxes_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "profiles",
+   "conname": "profiles_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "profiles",
+   "conname": "profiles_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "profiles",
+   "conname": "profiles_email_key",
+   "contype": "u",
+   "def": "UNIQUE (email)"
+  },
+  {
+   "t": "project_contributors",
+   "conname": "project_contributors_role_check",
+   "contype": "c",
+   "def": "CHECK ((role = ANY (ARRAY['owner'::text, 'contributor'::text])))"
+  },
+  {
+   "t": "project_contributors",
+   "conname": "project_contributors_project_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "project_contributors",
+   "conname": "project_contributors_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "project_contributors",
+   "conname": "project_contributors_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (project_id, user_id)"
+  },
+  {
+   "t": "projects",
+   "conname": "projects_type_check",
+   "contype": "c",
+   "def": "CHECK ((type = ANY (ARRAY['task_edit'::text, 'writing'::text])))"
+  },
+  {
+   "t": "projects",
+   "conname": "projects_creator_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "projects",
+   "conname": "projects_question_version_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (question_version_id) REFERENCES task_versions(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "projects",
+   "conname": "projects_source_task_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (source_task_id) REFERENCES tasks(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "projects",
+   "conname": "projects_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "special_messages",
+   "conname": "special_messages_key_check",
+   "contype": "c",
+   "def": "CHECK ((key = 'welcome'::text))"
+  },
+  {
+   "t": "special_messages",
+   "conname": "special_messages_announcement_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (announcement_id) REFERENCES announcements(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "special_messages",
+   "conname": "special_messages_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (key)"
+  },
+  {
+   "t": "subscriptions",
+   "conname": "subscriptions_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "subscriptions",
+   "conname": "subscriptions_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (user_id)"
+  },
+  {
+   "t": "tags",
+   "conname": "tags_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "tags",
+   "conname": "tags_name_key",
+   "contype": "u",
+   "def": "UNIQUE (name)"
+  },
+  {
+   "t": "task_contributions",
+   "conname": "task_contributions_status_check",
+   "contype": "c",
+   "def": "CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'declined'::text])))"
+  },
+  {
+   "t": "task_contributions",
+   "conname": "task_contributions_type_check",
+   "contype": "c",
+   "def": "CHECK ((type = ANY (ARRAY['task1'::text, 'task2'::text])))"
+  },
+  {
+   "t": "task_contributions",
+   "conname": "task_contributions_contributor_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (contributor_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "task_contributions",
+   "conname": "task_contributions_reviewed_by_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (reviewed_by) REFERENCES profiles(id)"
+  },
+  {
+   "t": "task_contributions",
+   "conname": "task_contributions_task_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "task_contributions",
+   "conname": "task_contributions_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "task_likes",
+   "conname": "task_likes_task_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "task_likes",
+   "conname": "task_likes_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "task_likes",
+   "conname": "task_likes_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (task_id, user_id)"
+  },
+  {
+   "t": "task_tags",
+   "conname": "task_tags_tag_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "task_tags",
+   "conname": "task_tags_task_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "task_tags",
+   "conname": "task_tags_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (task_id, tag_id)"
+  },
+  {
+   "t": "task_versions",
+   "conname": "task_versions_type_check",
+   "contype": "c",
+   "def": "CHECK ((type = ANY (ARRAY['task1'::text, 'task2'::text])))"
+  },
+  {
+   "t": "task_versions",
+   "conname": "task_versions_contribution_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (contribution_id) REFERENCES task_contributions(id)"
+  },
+  {
+   "t": "task_versions",
+   "conname": "task_versions_created_by_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (created_by) REFERENCES profiles(id)"
+  },
+  {
+   "t": "task_versions",
+   "conname": "task_versions_task_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "task_versions",
+   "conname": "task_versions_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "task_versions",
+   "conname": "task_versions_task_id_version_number_key",
+   "contype": "u",
+   "def": "UNIQUE (task_id, version_number)"
+  },
+  {
+   "t": "tasks",
+   "conname": "tasks_type_check",
+   "contype": "c",
+   "def": "CHECK ((type = ANY (ARRAY['task1'::text, 'task2'::text])))"
+  },
+  {
+   "t": "tasks",
+   "conname": "tasks_visibility_check",
+   "contype": "c",
+   "def": "CHECK ((visibility = ANY (ARRAY['public'::text, 'private'::text])))"
+  },
+  {
+   "t": "tasks",
+   "conname": "tasks_creator_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "tasks",
+   "conname": "tasks_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "tasks",
+   "conname": "tasks_short_id_key",
+   "contype": "u",
+   "def": "UNIQUE (short_id)"
+  },
+  {
+   "t": "vocab_item_tags",
+   "conname": "vocab_item_tags_vocab_item_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (vocab_item_id) REFERENCES vocab_items(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "vocab_item_tags",
+   "conname": "vocab_item_tags_vocab_tag_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (vocab_tag_id) REFERENCES vocab_tags(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "vocab_item_tags",
+   "conname": "vocab_item_tags_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (vocab_item_id, vocab_tag_id)"
+  },
+  {
+   "t": "vocab_items",
+   "conname": "vocab_items_project_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "vocab_items",
+   "conname": "vocab_items_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "vocab_items",
+   "conname": "vocab_items_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "vocab_tags",
+   "conname": "vocab_tags_user_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "vocab_tags",
+   "conname": "vocab_tags_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "vocab_tags",
+   "conname": "vocab_tags_user_id_name_key",
+   "contype": "u",
+   "def": "UNIQUE (user_id, name)"
+  },
+  {
+   "t": "workspace_locks",
+   "conname": "workspace_locks_locked_by_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (locked_by) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "workspace_locks",
+   "conname": "workspace_locks_project_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "workspace_locks",
+   "conname": "workspace_locks_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (project_id)"
+  },
+  {
+   "t": "writing_box_remarks",
+   "conname": "writing_box_remarks_author_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (author_id) REFERENCES profiles(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "writing_box_remarks",
+   "conname": "writing_box_remarks_writing_box_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (writing_box_id) REFERENCES writing_boxes(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "writing_box_remarks",
+   "conname": "writing_box_remarks_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "writing_box_remarks",
+   "conname": "writing_box_remarks_writing_box_id_author_id_key",
+   "contype": "u",
+   "def": "UNIQUE (writing_box_id, author_id)"
+  },
+  {
+   "t": "writing_boxes",
+   "conname": "writing_boxes_mode_check",
+   "contype": "c",
+   "def": "CHECK ((mode = ANY (ARRAY['editing'::text, 'suggesting'::text])))"
+  },
+  {
+   "t": "writing_boxes",
+   "conname": "writing_boxes_project_id_fkey",
+   "contype": "f",
+   "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "writing_boxes",
+   "conname": "writing_boxes_pkey",
+   "contype": "p",
+   "def": "PRIMARY KEY (id)"
+  }
+ ],
+ "indexes": [
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "ai_feedback_calls_pkey",
+   "indexdef": "CREATE UNIQUE INDEX ai_feedback_calls_pkey ON public.ai_feedback_calls USING btree (id)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_ai_feedback_calls_provider_started",
+   "indexdef": "CREATE INDEX idx_ai_feedback_calls_provider_started ON public.ai_feedback_calls USING btree (ai_provider, started_at DESC)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_ai_feedback_calls_upstream_provider_started",
+   "indexdef": "CREATE INDEX idx_ai_feedback_calls_upstream_provider_started ON public.ai_feedback_calls USING btree (upstream_provider, started_at DESC) WHERE (upstream_provider IS NOT NULL)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_calls_failure_reason",
+   "indexdef": "CREATE INDEX idx_calls_failure_reason ON public.ai_feedback_calls USING btree (failure_reason, started_at DESC) WHERE (failure_reason IS NOT NULL)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_calls_job",
+   "indexdef": "CREATE INDEX idx_calls_job ON public.ai_feedback_calls USING btree (job_id)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_calls_project_started",
+   "indexdef": "CREATE INDEX idx_calls_project_started ON public.ai_feedback_calls USING btree (project_id_snapshot, started_at DESC)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_calls_started_at",
+   "indexdef": "CREATE INDEX idx_calls_started_at ON public.ai_feedback_calls USING btree (started_at DESC)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_calls_status_started",
+   "indexdef": "CREATE INDEX idx_calls_status_started ON public.ai_feedback_calls USING btree (status, started_at) WHERE (status = 'in_progress'::text)"
+  },
+  {
+   "t": "ai_feedback_calls",
+   "indexname": "idx_calls_user_started",
+   "indexdef": "CREATE INDEX idx_calls_user_started ON public.ai_feedback_calls USING btree (user_id, started_at DESC)"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "indexname": "ai_feedback_jobs_pkey",
+   "indexdef": "CREATE UNIQUE INDEX ai_feedback_jobs_pkey ON public.ai_feedback_jobs USING btree (id)"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "indexname": "idx_ai_feedback_jobs_box_time",
+   "indexdef": "CREATE INDEX idx_ai_feedback_jobs_box_time ON public.ai_feedback_jobs USING btree (writing_box_id, created_at DESC)"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "indexname": "idx_ai_feedback_jobs_running_heartbeat",
+   "indexdef": "CREATE INDEX idx_ai_feedback_jobs_running_heartbeat ON public.ai_feedback_jobs USING btree (heartbeat_at) WHERE (status = 'running'::text)"
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "indexname": "idx_ai_feedback_jobs_user_time",
+   "indexdef": "CREATE INDEX idx_ai_feedback_jobs_user_time ON public.ai_feedback_jobs USING btree (user_id, created_at DESC)"
+  },
+  {
+   "t": "ai_feedback_usage",
+   "indexname": "ai_feedback_usage_pkey",
+   "indexdef": "CREATE UNIQUE INDEX ai_feedback_usage_pkey ON public.ai_feedback_usage USING btree (id)"
+  },
+  {
+   "t": "ai_feedback_usage",
+   "indexname": "idx_ai_feedback_usage_user_time",
+   "indexdef": "CREATE INDEX idx_ai_feedback_usage_user_time ON public.ai_feedback_usage USING btree (user_id, created_at DESC)"
+  },
+  {
+   "t": "ai_prompts",
+   "indexname": "ai_prompts_pkey",
+   "indexdef": "CREATE UNIQUE INDEX ai_prompts_pkey ON public.ai_prompts USING btree (key)"
+  },
+  {
+   "t": "announcements",
+   "indexname": "announcements_pkey",
+   "indexdef": "CREATE UNIQUE INDEX announcements_pkey ON public.announcements USING btree (id)"
+  },
+  {
+   "t": "announcements",
+   "indexname": "idx_announcements_created",
+   "indexdef": "CREATE INDEX idx_announcements_created ON public.announcements USING btree (created_at DESC)"
+  },
+  {
+   "t": "chat_conversations",
+   "indexname": "chat_conversations_pkey",
+   "indexdef": "CREATE UNIQUE INDEX chat_conversations_pkey ON public.chat_conversations USING btree (id)"
+  },
+  {
+   "t": "chat_conversations",
+   "indexname": "idx_chat_conversations_box_user",
+   "indexdef": "CREATE INDEX idx_chat_conversations_box_user ON public.chat_conversations USING btree (writing_box_id, user_id, updated_at DESC)"
+  },
+  {
+   "t": "chat_conversations",
+   "indexname": "idx_chat_conversations_user",
+   "indexdef": "CREATE INDEX idx_chat_conversations_user ON public.chat_conversations USING btree (user_id)"
+  },
+  {
+   "t": "chat_messages",
+   "indexname": "chat_messages_pkey",
+   "indexdef": "CREATE UNIQUE INDEX chat_messages_pkey ON public.chat_messages USING btree (id)"
+  },
+  {
+   "t": "chat_messages",
+   "indexname": "idx_chat_messages_conversation",
+   "indexdef": "CREATE INDEX idx_chat_messages_conversation ON public.chat_messages USING btree (conversation_id, created_at)"
+  },
+  {
+   "t": "chat_usage",
+   "indexname": "chat_usage_pkey",
+   "indexdef": "CREATE UNIQUE INDEX chat_usage_pkey ON public.chat_usage USING btree (id)"
+  },
+  {
+   "t": "chat_usage",
+   "indexname": "idx_chat_usage_user_time",
+   "indexdef": "CREATE INDEX idx_chat_usage_user_time ON public.chat_usage USING btree (user_id, created_at DESC)"
+  },
+  {
+   "t": "comments",
+   "indexname": "comments_pkey",
+   "indexdef": "CREATE UNIQUE INDEX comments_pkey ON public.comments USING btree (id)"
+  },
+  {
+   "t": "comments",
+   "indexname": "idx_comments_box",
+   "indexdef": "CREATE INDEX idx_comments_box ON public.comments USING btree (writing_box_id)"
+  },
+  {
+   "t": "credit_transactions",
+   "indexname": "credit_transactions_pkey",
+   "indexdef": "CREATE UNIQUE INDEX credit_transactions_pkey ON public.credit_transactions USING btree (id)"
+  },
+  {
+   "t": "credit_transactions",
+   "indexname": "idx_credit_transactions_job",
+   "indexdef": "CREATE INDEX idx_credit_transactions_job ON public.credit_transactions USING btree (job_id) WHERE (job_id IS NOT NULL)"
+  },
+  {
+   "t": "credit_transactions",
+   "indexname": "idx_credit_transactions_user_time",
+   "indexdef": "CREATE INDEX idx_credit_transactions_user_time ON public.credit_transactions USING btree (user_id, created_at DESC)"
+  },
+  {
+   "t": "elevated_users",
+   "indexname": "elevated_users_pkey",
+   "indexdef": "CREATE UNIQUE INDEX elevated_users_pkey ON public.elevated_users USING btree (email)"
+  },
+  {
+   "t": "featured_tasks",
+   "indexname": "featured_tasks_pkey",
+   "indexdef": "CREATE UNIQUE INDEX featured_tasks_pkey ON public.featured_tasks USING btree (id)"
+  },
+  {
+   "t": "notifications",
+   "indexname": "idx_notifications_recipient",
+   "indexdef": "CREATE INDEX idx_notifications_recipient ON public.notifications USING btree (recipient_id, created_at DESC)"
+  },
+  {
+   "t": "notifications",
+   "indexname": "idx_notifications_unread",
+   "indexdef": "CREATE INDEX idx_notifications_unread ON public.notifications USING btree (recipient_id) WHERE (read_at IS NULL)"
+  },
+  {
+   "t": "notifications",
+   "indexname": "notifications_announcement_id_recipient_id_key",
+   "indexdef": "CREATE UNIQUE INDEX notifications_announcement_id_recipient_id_key ON public.notifications USING btree (announcement_id, recipient_id)"
+  },
+  {
+   "t": "notifications",
+   "indexname": "notifications_pkey",
+   "indexdef": "CREATE UNIQUE INDEX notifications_pkey ON public.notifications USING btree (id)"
+  },
+  {
+   "t": "planning_boxes",
+   "indexname": "idx_planning_boxes_project",
+   "indexdef": "CREATE INDEX idx_planning_boxes_project ON public.planning_boxes USING btree (project_id)"
+  },
+  {
+   "t": "planning_boxes",
+   "indexname": "planning_boxes_pkey",
+   "indexdef": "CREATE UNIQUE INDEX planning_boxes_pkey ON public.planning_boxes USING btree (id)"
+  },
+  {
+   "t": "profiles",
+   "indexname": "profiles_email_key",
+   "indexdef": "CREATE UNIQUE INDEX profiles_email_key ON public.profiles USING btree (email)"
+  },
+  {
+   "t": "profiles",
+   "indexname": "profiles_pkey",
+   "indexdef": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+  },
+  {
+   "t": "project_contributors",
+   "indexname": "idx_project_contributors_user",
+   "indexdef": "CREATE INDEX idx_project_contributors_user ON public.project_contributors USING btree (user_id)"
+  },
+  {
+   "t": "project_contributors",
+   "indexname": "project_contributors_pkey",
+   "indexdef": "CREATE UNIQUE INDEX project_contributors_pkey ON public.project_contributors USING btree (project_id, user_id)"
+  },
+  {
+   "t": "projects",
+   "indexname": "idx_projects_creator",
+   "indexdef": "CREATE INDEX idx_projects_creator ON public.projects USING btree (creator_id)"
+  },
+  {
+   "t": "projects",
+   "indexname": "idx_projects_question_version",
+   "indexdef": "CREATE INDEX idx_projects_question_version ON public.projects USING btree (question_version_id)"
+  },
+  {
+   "t": "projects",
+   "indexname": "idx_projects_source",
+   "indexdef": "CREATE INDEX idx_projects_source ON public.projects USING btree (source_task_id)"
+  },
+  {
+   "t": "projects",
+   "indexname": "projects_pkey",
+   "indexdef": "CREATE UNIQUE INDEX projects_pkey ON public.projects USING btree (id)"
+  },
+  {
+   "t": "special_messages",
+   "indexname": "special_messages_pkey",
+   "indexdef": "CREATE UNIQUE INDEX special_messages_pkey ON public.special_messages USING btree (key)"
+  },
+  {
+   "t": "subscriptions",
+   "indexname": "subscriptions_pkey",
+   "indexdef": "CREATE UNIQUE INDEX subscriptions_pkey ON public.subscriptions USING btree (user_id)"
+  },
+  {
+   "t": "tags",
+   "indexname": "idx_tags_name",
+   "indexdef": "CREATE INDEX idx_tags_name ON public.tags USING btree (name text_pattern_ops)"
+  },
+  {
+   "t": "tags",
+   "indexname": "idx_tags_task_count",
+   "indexdef": "CREATE INDEX idx_tags_task_count ON public.tags USING btree (task_count DESC)"
+  },
+  {
+   "t": "tags",
+   "indexname": "tags_name_key",
+   "indexdef": "CREATE UNIQUE INDEX tags_name_key ON public.tags USING btree (name)"
+  },
+  {
+   "t": "tags",
+   "indexname": "tags_pkey",
+   "indexdef": "CREATE UNIQUE INDEX tags_pkey ON public.tags USING btree (id)"
+  },
+  {
+   "t": "task_contributions",
+   "indexname": "idx_task_contributions_contributor",
+   "indexdef": "CREATE INDEX idx_task_contributions_contributor ON public.task_contributions USING btree (contributor_id)"
+  },
+  {
+   "t": "task_contributions",
+   "indexname": "idx_task_contributions_status",
+   "indexdef": "CREATE INDEX idx_task_contributions_status ON public.task_contributions USING btree (status)"
+  },
+  {
+   "t": "task_contributions",
+   "indexname": "idx_task_contributions_task",
+   "indexdef": "CREATE INDEX idx_task_contributions_task ON public.task_contributions USING btree (task_id)"
+  },
+  {
+   "t": "task_contributions",
+   "indexname": "task_contributions_pkey",
+   "indexdef": "CREATE UNIQUE INDEX task_contributions_pkey ON public.task_contributions USING btree (id)"
+  },
+  {
+   "t": "task_likes",
+   "indexname": "task_likes_pkey",
+   "indexdef": "CREATE UNIQUE INDEX task_likes_pkey ON public.task_likes USING btree (task_id, user_id)"
+  },
+  {
+   "t": "task_tags",
+   "indexname": "idx_task_tags_tag",
+   "indexdef": "CREATE INDEX idx_task_tags_tag ON public.task_tags USING btree (tag_id)"
+  },
+  {
+   "t": "task_tags",
+   "indexname": "idx_task_tags_task",
+   "indexdef": "CREATE INDEX idx_task_tags_task ON public.task_tags USING btree (task_id)"
+  },
+  {
+   "t": "task_tags",
+   "indexname": "task_tags_pkey",
+   "indexdef": "CREATE UNIQUE INDEX task_tags_pkey ON public.task_tags USING btree (task_id, tag_id)"
+  },
+  {
+   "t": "task_versions",
+   "indexname": "idx_task_versions_task",
+   "indexdef": "CREATE INDEX idx_task_versions_task ON public.task_versions USING btree (task_id, version_number DESC)"
+  },
+  {
+   "t": "task_versions",
+   "indexname": "task_versions_pkey",
+   "indexdef": "CREATE UNIQUE INDEX task_versions_pkey ON public.task_versions USING btree (id)"
+  },
+  {
+   "t": "task_versions",
+   "indexname": "task_versions_task_id_version_number_key",
+   "indexdef": "CREATE UNIQUE INDEX task_versions_task_id_version_number_key ON public.task_versions USING btree (task_id, version_number)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_creator",
+   "indexdef": "CREATE INDEX idx_tasks_creator ON public.tasks USING btree (creator_id)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_embedding",
+   "indexdef": "CREATE INDEX idx_tasks_embedding ON public.tasks USING hnsw (embedding vector_cosine_ops)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_likes",
+   "indexdef": "CREATE INDEX idx_tasks_likes ON public.tasks USING btree (like_count DESC)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_search",
+   "indexdef": "CREATE INDEX idx_tasks_search ON public.tasks USING gin (search_vector)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_short_id",
+   "indexdef": "CREATE INDEX idx_tasks_short_id ON public.tasks USING btree (short_id)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_tags_snapshot",
+   "indexdef": "CREATE INDEX idx_tasks_tags_snapshot ON public.tasks USING gin (tags_snapshot)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_type",
+   "indexdef": "CREATE INDEX idx_tasks_type ON public.tasks USING btree (type)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_visibility",
+   "indexdef": "CREATE INDEX idx_tasks_visibility ON public.tasks USING btree (visibility)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "idx_tasks_workspace_count",
+   "indexdef": "CREATE INDEX idx_tasks_workspace_count ON public.tasks USING btree (workspace_count DESC)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "tasks_pkey",
+   "indexdef": "CREATE UNIQUE INDEX tasks_pkey ON public.tasks USING btree (id)"
+  },
+  {
+   "t": "tasks",
+   "indexname": "tasks_short_id_key",
+   "indexdef": "CREATE UNIQUE INDEX tasks_short_id_key ON public.tasks USING btree (short_id)"
+  },
+  {
+   "t": "vocab_item_tags",
+   "indexname": "vocab_item_tags_pkey",
+   "indexdef": "CREATE UNIQUE INDEX vocab_item_tags_pkey ON public.vocab_item_tags USING btree (vocab_item_id, vocab_tag_id)"
+  },
+  {
+   "t": "vocab_items",
+   "indexname": "vocab_items_created_idx",
+   "indexdef": "CREATE INDEX vocab_items_created_idx ON public.vocab_items USING btree (created_at DESC)"
+  },
+  {
+   "t": "vocab_items",
+   "indexname": "vocab_items_pkey",
+   "indexdef": "CREATE UNIQUE INDEX vocab_items_pkey ON public.vocab_items USING btree (id)"
+  },
+  {
+   "t": "vocab_items",
+   "indexname": "vocab_items_project_idx",
+   "indexdef": "CREATE INDEX vocab_items_project_idx ON public.vocab_items USING btree (project_id)"
+  },
+  {
+   "t": "vocab_items",
+   "indexname": "vocab_items_user_idx",
+   "indexdef": "CREATE INDEX vocab_items_user_idx ON public.vocab_items USING btree (user_id)"
+  },
+  {
+   "t": "vocab_tags",
+   "indexname": "vocab_tags_pkey",
+   "indexdef": "CREATE UNIQUE INDEX vocab_tags_pkey ON public.vocab_tags USING btree (id)"
+  },
+  {
+   "t": "vocab_tags",
+   "indexname": "vocab_tags_user_id_name_key",
+   "indexdef": "CREATE UNIQUE INDEX vocab_tags_user_id_name_key ON public.vocab_tags USING btree (user_id, name)"
+  },
+  {
+   "t": "vocab_tags",
+   "indexname": "vocab_tags_user_idx",
+   "indexdef": "CREATE INDEX vocab_tags_user_idx ON public.vocab_tags USING btree (user_id)"
+  },
+  {
+   "t": "workspace_locks",
+   "indexname": "workspace_locks_pkey",
+   "indexdef": "CREATE UNIQUE INDEX workspace_locks_pkey ON public.workspace_locks USING btree (project_id)"
+  },
+  {
+   "t": "writing_box_remarks",
+   "indexname": "idx_writing_box_remarks_author",
+   "indexdef": "CREATE INDEX idx_writing_box_remarks_author ON public.writing_box_remarks USING btree (author_id)"
+  },
+  {
+   "t": "writing_box_remarks",
+   "indexname": "idx_writing_box_remarks_box",
+   "indexdef": "CREATE INDEX idx_writing_box_remarks_box ON public.writing_box_remarks USING btree (writing_box_id)"
+  },
+  {
+   "t": "writing_box_remarks",
+   "indexname": "writing_box_remarks_pkey",
+   "indexdef": "CREATE UNIQUE INDEX writing_box_remarks_pkey ON public.writing_box_remarks USING btree (id)"
+  },
+  {
+   "t": "writing_box_remarks",
+   "indexname": "writing_box_remarks_writing_box_id_author_id_key",
+   "indexdef": "CREATE UNIQUE INDEX writing_box_remarks_writing_box_id_author_id_key ON public.writing_box_remarks USING btree (writing_box_id, author_id)"
+  },
+  {
+   "t": "writing_boxes",
+   "indexname": "idx_writing_boxes_project",
+   "indexdef": "CREATE INDEX idx_writing_boxes_project ON public.writing_boxes USING btree (project_id)"
+  },
+  {
+   "t": "writing_boxes",
+   "indexname": "writing_boxes_pkey",
+   "indexdef": "CREATE UNIQUE INDEX writing_boxes_pkey ON public.writing_boxes USING btree (id)"
+  }
+ ],
+ "functions": [
+  {
+   "proname": "acquire_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "adjust_credits",
+   "args": "p_user_id uuid, p_amount bigint, p_type text, p_job_id uuid, p_user_in integer, p_user_out integer, p_app_in integer, p_app_out integer, p_status text, p_notes text",
+   "res": "bigint",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_announcements",
+   "args": "p_limit integer, p_offset integer",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_calls",
+   "args": "p_start timestamp with time zone, p_end timestamp with time zone, p_user_id uuid, p_task text, p_high boolean, p_provider text, p_limit integer",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_failure_breakdown",
+   "args": "p_start timestamp with time zone, p_end timestamp with time zone",
+   "res": "TABLE(category text, count bigint)",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_finalize_killed_calls",
+   "args": "",
+   "res": "integer",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_grant_subscription",
+   "args": "p_email text, p_expires_at timestamp with time zone",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_peek_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_save_special_message",
+   "args": "p_key text, p_title text, p_body text, p_enabled boolean",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_search_users",
+   "args": "p_query text",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_send_announcement",
+   "args": "p_title text, p_body text, p_recipient_ids uuid[]",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_special_messages",
+   "args": "",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_stats_summary",
+   "args": "p_start timestamp with time zone, p_end timestamp with time zone",
+   "res": "TABLE(scope text, entity_id text, entity_label text, total_requests bigint, total_input_tokens bigint, total_output_tokens bigint, peak_req_per_minute bigint, peak_input_tokens_per_minute bigint, peak_req_per_day bigint, errors bigint, failure_rate double precision, failure_level text)",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_stats_timeseries",
+   "args": "p_start timestamp with time zone, p_end timestamp with time zone, p_bucket text, p_scope text, p_entity_id text",
+   "res": "TABLE(bucket timestamp with time zone, requests bigint, input_tokens bigint, output_tokens bigint)",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_terminate_subscription",
+   "args": "p_email text",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_terminate_subscriptions",
+   "args": "p_emails text[]",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_usage_stats",
+   "args": "p_start timestamp with time zone, p_end timestamp with time zone, p_bucket text",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "admin_usage_timeseries",
+   "args": "p_start timestamp with time zone, p_end timestamp with time zone, p_bucket text, p_scope text, p_entity_id text",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "array_to_halfvec",
+   "args": "integer[], integer, boolean",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_halfvec",
+   "args": "real[], integer, boolean",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_halfvec",
+   "args": "double precision[], integer, boolean",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_halfvec",
+   "args": "numeric[], integer, boolean",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_sparsevec",
+   "args": "double precision[], integer, boolean",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_sparsevec",
+   "args": "integer[], integer, boolean",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_sparsevec",
+   "args": "real[], integer, boolean",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_sparsevec",
+   "args": "numeric[], integer, boolean",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_vector",
+   "args": "integer[], integer, boolean",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_vector",
+   "args": "real[], integer, boolean",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_vector",
+   "args": "double precision[], integer, boolean",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "array_to_vector",
+   "args": "numeric[], integer, boolean",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "avg",
+   "args": "halfvec",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "internal"
+  },
+  {
+   "proname": "avg",
+   "args": "vector",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "internal"
+  },
+  {
+   "proname": "binary_quantize",
+   "args": "vector",
+   "res": "bit",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "binary_quantize",
+   "args": "halfvec",
+   "res": "bit",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "caller_holds_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "can_use_task",
+   "args": "p_user_id uuid, p_task_id uuid",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "change_workspace_boxes",
+   "args": "p_project_id uuid, p_kind text, p_action text, p_box_id uuid, p_after_id uuid, p_direction text",
+   "res": "jsonb",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "check_project_exists",
+   "args": "proj_id uuid",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "check_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "complete_chat_turn",
+   "args": "p_message_id uuid, p_conversation_id uuid, p_user_id uuid, p_reply jsonb, p_summary text, p_summary_count integer",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "cosine_distance",
+   "args": "sparsevec, sparsevec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "cosine_distance",
+   "args": "halfvec, halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "cosine_distance",
+   "args": "vector, vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "create_workspace",
+   "args": "p_user_id uuid, p_type text, p_task_id uuid",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "delete_workspace",
+   "args": "p_project_id uuid, p_delete_vocab boolean",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "deliver_welcome_message",
+   "args": "",
+   "res": "void",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "ensure_profile_entitlements",
+   "args": "",
+   "res": "void",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "ensure_workspace_plan",
+   "args": "p_project_id uuid",
+   "res": "jsonb",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "find_similar_tasks",
+   "args": "query_embedding vector, task_type text, match_count integer, similarity_threshold double precision",
+   "res": "TABLE(id uuid, short_id text, type text, prompt text, visibility text, like_count integer, is_system boolean, similarity double precision)",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "find_user_by_email",
+   "args": "p_email text",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "generate_short_id",
+   "args": "len integer",
+   "res": "text",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "get_my_profile",
+   "args": "",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "get_my_usage",
+   "args": "p_limit integer, p_offset integer",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "get_project_members",
+   "args": "proj_id uuid",
+   "res": "TABLE(user_id uuid, role text, display_name text, email text, avatar_url text)",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "guard_project_source",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "halfvec",
+   "args": "halfvec, integer, boolean",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_accum",
+   "args": "double precision[], halfvec",
+   "res": "double precision[]",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_add",
+   "args": "halfvec, halfvec",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_avg",
+   "args": "double precision[]",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_cmp",
+   "args": "halfvec, halfvec",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_combine",
+   "args": "double precision[], double precision[]",
+   "res": "double precision[]",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_concat",
+   "args": "halfvec, halfvec",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_eq",
+   "args": "halfvec, halfvec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_ge",
+   "args": "halfvec, halfvec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_gt",
+   "args": "halfvec, halfvec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_in",
+   "args": "cstring, oid, integer",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_l2_squared_distance",
+   "args": "halfvec, halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_le",
+   "args": "halfvec, halfvec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_lt",
+   "args": "halfvec, halfvec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_mul",
+   "args": "halfvec, halfvec",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_ne",
+   "args": "halfvec, halfvec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_negative_inner_product",
+   "args": "halfvec, halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_out",
+   "args": "halfvec",
+   "res": "cstring",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_recv",
+   "args": "internal, oid, integer",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_send",
+   "args": "halfvec",
+   "res": "bytea",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_spherical_distance",
+   "args": "halfvec, halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_sub",
+   "args": "halfvec, halfvec",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_to_float4",
+   "args": "halfvec, integer, boolean",
+   "res": "real[]",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_to_sparsevec",
+   "args": "halfvec, integer, boolean",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_to_vector",
+   "args": "halfvec, integer, boolean",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "halfvec_typmod_in",
+   "args": "cstring[]",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "hamming_distance",
+   "args": "bit, bit",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "handle_new_user",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "handle_user_updated",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "heartbeat_feedback_job",
+   "args": "p_job_id uuid",
+   "res": "text",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "heartbeat_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "void",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "hnsw_bit_support",
+   "args": "internal",
+   "res": "internal",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "hnsw_halfvec_support",
+   "args": "internal",
+   "res": "internal",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "hnsw_sparsevec_support",
+   "args": "internal",
+   "res": "internal",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "hnswhandler",
+   "args": "internal",
+   "res": "index_am_handler",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "increment_workspace_count",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "inner_product",
+   "args": "sparsevec, sparsevec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "inner_product",
+   "args": "vector, vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "inner_product",
+   "args": "halfvec, halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "is_app_admin",
+   "args": "",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "is_elevated_user",
+   "args": "",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "is_project_owner_fn",
+   "args": "proj_id uuid",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "sql"
+  },
+  {
+   "proname": "ivfflat_bit_support",
+   "args": "internal",
+   "res": "internal",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "ivfflat_halfvec_support",
+   "args": "internal",
+   "res": "internal",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "ivfflathandler",
+   "args": "internal",
+   "res": "index_am_handler",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "jaccard_distance",
+   "args": "bit, bit",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l1_distance",
+   "args": "halfvec, halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l1_distance",
+   "args": "sparsevec, sparsevec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l1_distance",
+   "args": "vector, vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_distance",
+   "args": "sparsevec, sparsevec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_distance",
+   "args": "vector, vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_distance",
+   "args": "halfvec, halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_norm",
+   "args": "sparsevec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_norm",
+   "args": "halfvec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_normalize",
+   "args": "sparsevec",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_normalize",
+   "args": "vector",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "l2_normalize",
+   "args": "halfvec",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "mark_notifications_read",
+   "args": "p_ids uuid[]",
+   "res": "integer",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "notification_excerpt",
+   "args": "p_text text, p_len integer",
+   "res": "text",
+   "secdef": false,
+   "lanname": "sql"
+  },
+  {
+   "proname": "notify_request_reviewed",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "notify_update_request",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "notify_workspace_invite",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "open_workspace",
+   "args": "p_project_id uuid",
+   "res": "jsonb",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "release_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "void",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "renew_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "save_and_release_workspace",
+   "args": "p_project_id uuid, p_writes jsonb",
+   "res": "boolean",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "save_task_revision",
+   "args": "p_task_id uuid, p_action text, p_changes jsonb, p_source_id uuid",
+   "res": "jsonb",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "save_vocab_item",
+   "args": "p_id uuid, p_project_id uuid, p_draft jsonb",
+   "res": "jsonb",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "set_updated_at",
+   "args": "",
+   "res": "trigger",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "settle_feedback_job",
+   "args": "p_job_id uuid, p_status text, p_credits bigint, p_tokens jsonb, p_result jsonb",
+   "res": "text",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "sparsevec",
+   "args": "sparsevec, integer, boolean",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_cmp",
+   "args": "sparsevec, sparsevec",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_eq",
+   "args": "sparsevec, sparsevec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_ge",
+   "args": "sparsevec, sparsevec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_gt",
+   "args": "sparsevec, sparsevec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_in",
+   "args": "cstring, oid, integer",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_l2_squared_distance",
+   "args": "sparsevec, sparsevec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_le",
+   "args": "sparsevec, sparsevec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_lt",
+   "args": "sparsevec, sparsevec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_ne",
+   "args": "sparsevec, sparsevec",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_negative_inner_product",
+   "args": "sparsevec, sparsevec",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_out",
+   "args": "sparsevec",
+   "res": "cstring",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_recv",
+   "args": "internal, oid, integer",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_send",
+   "args": "sparsevec",
+   "res": "bytea",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_to_halfvec",
+   "args": "sparsevec, integer, boolean",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_to_vector",
+   "args": "sparsevec, integer, boolean",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sparsevec_typmod_in",
+   "args": "cstring[]",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "start_feedback_job",
+   "args": "p_user_id uuid, p_box_id uuid, p_text text, p_options jsonb",
+   "res": "uuid",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "subvector",
+   "args": "halfvec, integer, integer",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "subvector",
+   "args": "vector, integer, integer",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "sum",
+   "args": "vector",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "internal"
+  },
+  {
+   "proname": "sum",
+   "args": "halfvec",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "internal"
+  },
+  {
+   "proname": "tag_count_dec",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "tag_count_inc",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "takeover_workspace_lock",
+   "args": "p_project_id uuid",
+   "res": "jsonb",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "touch_project",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "touch_task_content",
+   "args": "",
+   "res": "trigger",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "touch_task_from_version",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "update_like_count_dec",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "update_like_count_inc",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "update_updated_at",
+   "args": "",
+   "res": "trigger",
+   "secdef": false,
+   "lanname": "plpgsql"
+  },
+  {
+   "proname": "uuid_generate_v1",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_generate_v1mc",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_generate_v3",
+   "args": "namespace uuid, name text",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_generate_v4",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_generate_v5",
+   "args": "namespace uuid, name text",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_nil",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_ns_dns",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_ns_oid",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_ns_url",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "uuid_ns_x500",
+   "args": "",
+   "res": "uuid",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector",
+   "args": "vector, integer, boolean",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_accum",
+   "args": "double precision[], vector",
+   "res": "double precision[]",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_add",
+   "args": "vector, vector",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_avg",
+   "args": "double precision[]",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_cmp",
+   "args": "vector, vector",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_combine",
+   "args": "double precision[], double precision[]",
+   "res": "double precision[]",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_concat",
+   "args": "vector, vector",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_dims",
+   "args": "halfvec",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_dims",
+   "args": "vector",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_eq",
+   "args": "vector, vector",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_ge",
+   "args": "vector, vector",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_gt",
+   "args": "vector, vector",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_in",
+   "args": "cstring, oid, integer",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_l2_squared_distance",
+   "args": "vector, vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_le",
+   "args": "vector, vector",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_lt",
+   "args": "vector, vector",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_mul",
+   "args": "vector, vector",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_ne",
+   "args": "vector, vector",
+   "res": "boolean",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_negative_inner_product",
+   "args": "vector, vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_norm",
+   "args": "vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_out",
+   "args": "vector",
+   "res": "cstring",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_recv",
+   "args": "internal, oid, integer",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_send",
+   "args": "vector",
+   "res": "bytea",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_spherical_distance",
+   "args": "vector, vector",
+   "res": "double precision",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_sub",
+   "args": "vector, vector",
+   "res": "vector",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_to_float4",
+   "args": "vector, integer, boolean",
+   "res": "real[]",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_to_halfvec",
+   "args": "vector, integer, boolean",
+   "res": "halfvec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_to_sparsevec",
+   "args": "vector, integer, boolean",
+   "res": "sparsevec",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "vector_typmod_in",
+   "args": "cstring[]",
+   "res": "integer",
+   "secdef": false,
+   "lanname": "c"
+  },
+  {
+   "proname": "withdraw_workspace_invite",
+   "args": "",
+   "res": "trigger",
+   "secdef": true,
+   "lanname": "plpgsql"
+  }
+ ],
+ "triggers": [
+  {
+   "t": "chat_conversations",
+   "trigger_name": "chat_conversations_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+   "t": "comments",
+   "trigger_name": "comments_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+   "t": "comments",
+   "trigger_name": "touch_project_from_comments",
+   "action_timing": "AFTER",
+   "ev": "UPDATE,DELETE,INSERT",
+   "action_statement": "EXECUTE FUNCTION touch_project()"
+  },
+  {
+   "t": "planning_boxes",
+   "trigger_name": "planning_boxes_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+   "t": "planning_boxes",
+   "trigger_name": "touch_project_from_planning_boxes",
+   "action_timing": "AFTER",
+   "ev": "UPDATE,INSERT,DELETE",
+   "action_statement": "EXECUTE FUNCTION touch_project()"
+  },
+  {
+   "t": "project_contributors",
+   "trigger_name": "on_contributor_added",
+   "action_timing": "AFTER",
+   "ev": "INSERT",
+   "action_statement": "EXECUTE FUNCTION notify_workspace_invite()"
+  },
+  {
+   "t": "project_contributors",
+   "trigger_name": "on_contributor_removed",
+   "action_timing": "AFTER",
+   "ev": "DELETE",
+   "action_statement": "EXECUTE FUNCTION withdraw_workspace_invite()"
+  },
+  {
+   "t": "projects",
+   "trigger_name": "guard_project_source",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE,INSERT",
+   "action_statement": "EXECUTE FUNCTION guard_project_source()"
+  },
+  {
+   "t": "projects",
+   "trigger_name": "projects_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+   "t": "projects",
+   "trigger_name": "trg_increment_workspace_count",
+   "action_timing": "AFTER",
+   "ev": "INSERT",
+   "action_statement": "EXECUTE FUNCTION increment_workspace_count()"
+  },
+  {
+   "t": "task_contributions",
+   "trigger_name": "on_update_request_reviewed",
+   "action_timing": "AFTER",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION notify_request_reviewed()"
+  },
+  {
+   "t": "task_contributions",
+   "trigger_name": "on_update_request_sent",
+   "action_timing": "AFTER",
+   "ev": "INSERT",
+   "action_statement": "EXECUTE FUNCTION notify_update_request()"
+  },
+  {
+   "t": "task_contributions",
+   "trigger_name": "set_task_contributions_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION set_updated_at()"
+  },
+  {
+   "t": "task_likes",
+   "trigger_name": "on_like_delete",
+   "action_timing": "AFTER",
+   "ev": "DELETE",
+   "action_statement": "EXECUTE FUNCTION update_like_count_dec()"
+  },
+  {
+   "t": "task_likes",
+   "trigger_name": "on_like_insert",
+   "action_timing": "AFTER",
+   "ev": "INSERT",
+   "action_statement": "EXECUTE FUNCTION update_like_count_inc()"
+  },
+  {
+   "t": "task_tags",
+   "trigger_name": "on_task_tag_delete",
+   "action_timing": "AFTER",
+   "ev": "DELETE",
+   "action_statement": "EXECUTE FUNCTION tag_count_dec()"
+  },
+  {
+   "t": "task_tags",
+   "trigger_name": "on_task_tag_insert",
+   "action_timing": "AFTER",
+   "ev": "INSERT",
+   "action_statement": "EXECUTE FUNCTION tag_count_inc()"
+  },
+  {
+   "t": "task_versions",
+   "trigger_name": "touch_task_on_version",
+   "action_timing": "AFTER",
+   "ev": "INSERT",
+   "action_statement": "EXECUTE FUNCTION touch_task_from_version()"
+  },
+  {
+   "t": "tasks",
+   "trigger_name": "tasks_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION touch_task_content()"
+  },
+  {
+   "t": "writing_box_remarks",
+   "trigger_name": "touch_project_from_remarks",
+   "action_timing": "AFTER",
+   "ev": "DELETE,UPDATE,INSERT",
+   "action_statement": "EXECUTE FUNCTION touch_project()"
+  },
+  {
+   "t": "writing_box_remarks",
+   "trigger_name": "writing_box_remarks_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+   "t": "writing_boxes",
+   "trigger_name": "touch_project_from_writing_boxes",
+   "action_timing": "AFTER",
+   "ev": "INSERT,UPDATE,DELETE",
+   "action_statement": "EXECUTE FUNCTION touch_project()"
+  },
+  {
+   "t": "writing_boxes",
+   "trigger_name": "writing_boxes_updated_at",
+   "action_timing": "BEFORE",
+   "ev": "UPDATE",
+   "action_statement": "EXECUTE FUNCTION update_updated_at()"
+  }
+ ],
+ "policies": [
+  {
+   "t": "ai_feedback_jobs",
+   "policyname": "Admins can view any ai job",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "ai_feedback_jobs",
+   "policyname": "Users can view own ai feedback jobs",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "ai_feedback_usage",
+   "policyname": "Users can view own usage",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "announcements",
+   "policyname": "Recipients and admins read announcements",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(is_app_admin() OR (EXISTS ( SELECT 1\n   FROM notifications n\n  WHERE ((n.announcement_id = announcements.id) AND (n.recipient_id = auth.uid())))))",
+   "with_check": null
+  },
+  {
+   "t": "chat_conversations",
+   "policyname": "Users create own chat conversations",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "((user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM (writing_boxes wb\n     JOIN projects p ON ((p.id = wb.project_id)))\n  WHERE ((wb.id = chat_conversations.writing_box_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))))"
+  },
+  {
+   "t": "chat_conversations",
+   "policyname": "Users delete own chat conversations",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "chat_conversations",
+   "policyname": "Users update own chat conversations",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "chat_conversations",
+   "policyname": "Users view own chat conversations",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "chat_messages",
+   "policyname": "Users view own chat messages",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM chat_conversations c\n  WHERE ((c.id = chat_messages.conversation_id) AND (c.user_id = auth.uid()))))",
+   "with_check": null
+  },
+  {
+   "t": "chat_usage",
+   "policyname": "Users view own chat usage",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "comments",
+   "policyname": "Admins can view any comment",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "comments",
+   "policyname": "Authors can delete comments",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(author_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "comments",
+   "policyname": "Authors can update comments",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(author_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "comments",
+   "policyname": "Comments viewable by project members",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM (writing_boxes wb\n     JOIN projects p ON ((p.id = wb.project_id)))\n  WHERE ((wb.id = comments.writing_box_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid()))))))))",
+   "with_check": null
+  },
+  {
+   "t": "comments",
+   "policyname": "Members can add comments",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "((auth.uid() = author_id) AND (EXISTS ( SELECT 1\n   FROM (writing_boxes wb\n     JOIN projects p ON ((p.id = wb.project_id)))\n  WHERE ((wb.id = comments.writing_box_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))))"
+  },
+  {
+   "t": "credit_transactions",
+   "policyname": "Users can view own credit transactions",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "featured_tasks",
+   "policyname": "Featured tasks viewable by everyone",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "true",
+   "with_check": null
+  },
+  {
+   "t": "notifications",
+   "policyname": "Users read their own notifications",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(recipient_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Admins can view any plan box",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Members can delete plan boxes",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = planning_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid()))))))))",
+   "with_check": null
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Members can insert plan boxes",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "(EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = planning_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid()))))))))"
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Members can update plan boxes",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = planning_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid()))))))))",
+   "with_check": null
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Plan boxes viewable by project members",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = planning_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid()))))))))",
+   "with_check": null
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Plan delete requires lock",
+   "cmd": "DELETE",
+   "roles": "{authenticated}",
+   "qual": "caller_holds_workspace_lock(project_id)",
+   "with_check": null
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Plan insert requires lock",
+   "cmd": "INSERT",
+   "roles": "{authenticated}",
+   "qual": null,
+   "with_check": "caller_holds_workspace_lock(project_id)"
+  },
+  {
+   "t": "planning_boxes",
+   "policyname": "Plan update requires lock",
+   "cmd": "UPDATE",
+   "roles": "{authenticated}",
+   "qual": "caller_holds_workspace_lock(project_id)",
+   "with_check": "caller_holds_workspace_lock(project_id)"
+  },
+  {
+   "t": "profiles",
+   "policyname": "Profiles viewable by everyone",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "true",
+   "with_check": null
+  },
+  {
+   "t": "profiles",
+   "policyname": "Users can update own profile",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(auth.uid() = id)",
+   "with_check": null
+  },
+  {
+   "t": "project_contributors",
+   "policyname": "Admins can view any contributors",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "project_contributors",
+   "policyname": "Contributors viewable by members",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "((user_id = auth.uid()) OR is_project_owner_fn(project_id))",
+   "with_check": null
+  },
+  {
+   "t": "project_contributors",
+   "policyname": "Owner can manage contributors",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "(EXISTS ( SELECT 1\n   FROM projects\n  WHERE ((projects.id = project_contributors.project_id) AND (projects.creator_id = auth.uid()))))"
+  },
+  {
+   "t": "project_contributors",
+   "policyname": "Owner/self can remove contributors",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "((EXISTS ( SELECT 1\n   FROM projects\n  WHERE ((projects.id = project_contributors.project_id) AND (projects.creator_id = auth.uid())))) OR (user_id = auth.uid()))",
+   "with_check": null
+  },
+  {
+   "t": "projects",
+   "policyname": "Admins can view any project",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "projects",
+   "policyname": "Contributors can view projects",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "((creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM project_contributors\n  WHERE ((project_contributors.project_id = projects.id) AND (project_contributors.user_id = auth.uid())))))",
+   "with_check": null
+  },
+  {
+   "t": "projects",
+   "policyname": "Members can update project",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "((creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM project_contributors\n  WHERE ((project_contributors.project_id = projects.id) AND (project_contributors.user_id = auth.uid())))))",
+   "with_check": null
+  },
+  {
+   "t": "projects",
+   "policyname": "Owner can delete project",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(creator_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "projects",
+   "policyname": "Users can create projects",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "((auth.uid() IS NOT NULL) AND (creator_id = auth.uid()))"
+  },
+  {
+   "t": "subscriptions",
+   "policyname": "Users can view own subscription",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "tags",
+   "policyname": "Auth users can create tags",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "(auth.uid() IS NOT NULL)"
+  },
+  {
+   "t": "tags",
+   "policyname": "Auth users can update tags",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(auth.uid() IS NOT NULL)",
+   "with_check": null
+  },
+  {
+   "t": "tags",
+   "policyname": "Tags viewable by everyone",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "true",
+   "with_check": null
+  },
+  {
+   "t": "task_contributions",
+   "policyname": "Accepted contributions on public tasks are viewable",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "((status = 'accepted'::text) AND (EXISTS ( SELECT 1\n   FROM tasks t\n  WHERE ((t.id = task_contributions.task_id) AND (t.visibility = 'public'::text)))))",
+   "with_check": null
+  },
+  {
+   "t": "task_contributions",
+   "policyname": "Admins can review contributions",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "task_contributions",
+   "policyname": "Admins see all contributions",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "task_contributions",
+   "policyname": "Auth users can create contributions",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "((auth.uid() IS NOT NULL) AND (contributor_id = auth.uid()) AND (NOT (EXISTS ( SELECT 1\n   FROM tasks\n  WHERE ((tasks.id = task_contributions.task_id) AND ((tasks.creator_id = auth.uid()) OR (tasks.is_system = true)))))))"
+  },
+  {
+   "t": "task_contributions",
+   "policyname": "Contributors see own contributions",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(contributor_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "task_contributions",
+   "policyname": "Task owners can review contributions",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM tasks\n  WHERE ((tasks.id = task_contributions.task_id) AND (tasks.creator_id = auth.uid()))))",
+   "with_check": null
+  },
+  {
+   "t": "task_contributions",
+   "policyname": "Task owners see contributions",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM tasks\n  WHERE ((tasks.id = task_contributions.task_id) AND (tasks.creator_id = auth.uid()))))",
+   "with_check": null
+  },
+  {
+   "t": "task_likes",
+   "policyname": "Auth users can like",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "(auth.uid() = user_id)"
+  },
+  {
+   "t": "task_likes",
+   "policyname": "Likes viewable by everyone",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "true",
+   "with_check": null
+  },
+  {
+   "t": "task_likes",
+   "policyname": "Users can unlike own",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(auth.uid() = user_id)",
+   "with_check": null
+  },
+  {
+   "t": "task_tags",
+   "policyname": "Admins can add task tags",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "is_app_admin()"
+  },
+  {
+   "t": "task_tags",
+   "policyname": "Admins can remove task tags",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "task_tags",
+   "policyname": "Task creator can add task tags",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "(EXISTS ( SELECT 1\n   FROM tasks\n  WHERE ((tasks.id = task_tags.task_id) AND (tasks.creator_id = auth.uid()))))"
+  },
+  {
+   "t": "task_tags",
+   "policyname": "Task creator can remove task tags",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM tasks\n  WHERE ((tasks.id = task_tags.task_id) AND (tasks.creator_id = auth.uid()))))",
+   "with_check": null
+  },
+  {
+   "t": "task_tags",
+   "policyname": "Task tags viewable by everyone",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "true",
+   "with_check": null
+  },
+  {
+   "t": "task_versions",
+   "policyname": "Admins can insert versions",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "is_app_admin()"
+  },
+  {
+   "t": "task_versions",
+   "policyname": "Task owners can insert versions",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "(EXISTS ( SELECT 1\n   FROM tasks\n  WHERE ((tasks.id = task_versions.task_id) AND (tasks.creator_id = auth.uid()))))"
+  },
+  {
+   "t": "task_versions",
+   "policyname": "Versions are viewable",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM tasks t\n  WHERE ((t.id = task_versions.task_id) AND ((t.visibility = 'public'::text) OR (t.creator_id = auth.uid())))))",
+   "with_check": null
+  },
+  {
+   "t": "tasks",
+   "policyname": "Admins can delete any non-system task",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(is_app_admin() AND (is_system = false))",
+   "with_check": null
+  },
+  {
+   "t": "tasks",
+   "policyname": "Admins can update any task",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "tasks",
+   "policyname": "Auth users can create tasks",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "((auth.uid() IS NOT NULL) AND (creator_id = auth.uid()))"
+  },
+  {
+   "t": "tasks",
+   "policyname": "Creator can delete non-system task",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "((creator_id = auth.uid()) AND (is_system = false))",
+   "with_check": null
+  },
+  {
+   "t": "tasks",
+   "policyname": "Creator can update task",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(creator_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "tasks",
+   "policyname": "Public tasks viewable by everyone",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "((visibility = 'public'::text) OR (is_system = true) OR (creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM (project_contributors pc\n     JOIN projects p ON ((p.id = pc.project_id)))\n  WHERE ((p.source_task_id = tasks.id) AND (pc.user_id = auth.uid())))))",
+   "with_check": null
+  },
+  {
+   "t": "vocab_item_tags",
+   "policyname": "Users manage own vocab item tags",
+   "cmd": "ALL",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM vocab_items\n  WHERE ((vocab_items.id = vocab_item_tags.vocab_item_id) AND (vocab_items.user_id = auth.uid()))))",
+   "with_check": null
+  },
+  {
+   "t": "vocab_items",
+   "policyname": "Project members view vocab",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "((user_id = auth.uid()) OR (EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = vocab_items.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))))",
+   "with_check": null
+  },
+  {
+   "t": "vocab_items",
+   "policyname": "User deletes own vocab",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "vocab_items",
+   "policyname": "User inserts own vocab",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "(user_id = auth.uid())"
+  },
+  {
+   "t": "vocab_items",
+   "policyname": "User updates own vocab",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "(user_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "vocab_tags",
+   "policyname": "Users manage own vocab tags",
+   "cmd": "ALL",
+   "roles": "{public}",
+   "qual": "(auth.uid() = user_id)",
+   "with_check": null
+  },
+  {
+   "t": "workspace_locks",
+   "policyname": "Admins can view any lock",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "workspace_locks",
+   "policyname": "Lock visible to project members",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM project_contributors pc\n  WHERE ((pc.project_id = workspace_locks.project_id) AND (pc.user_id = auth.uid()))))",
+   "with_check": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "policyname": "Admins can view any remark",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "policyname": "Author can delete own remark",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "(author_id = auth.uid())",
+   "with_check": null
+  },
+  {
+   "t": "writing_box_remarks",
+   "policyname": "Author can update own remark",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "((author_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM (writing_boxes wb\n     JOIN projects p ON ((p.id = wb.project_id)))\n  WHERE ((wb.id = writing_box_remarks.writing_box_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))))",
+   "with_check": "(author_id = auth.uid())"
+  },
+  {
+   "t": "writing_box_remarks",
+   "policyname": "Members can create own remark",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "((auth.uid() = author_id) AND (EXISTS ( SELECT 1\n   FROM (writing_boxes wb\n     JOIN projects p ON ((p.id = wb.project_id)))\n  WHERE ((wb.id = writing_box_remarks.writing_box_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))))"
+  },
+  {
+   "t": "writing_box_remarks",
+   "policyname": "Remarks viewable by project members",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM (writing_boxes wb\n     JOIN projects p ON ((p.id = wb.project_id)))\n  WHERE ((wb.id = writing_box_remarks.writing_box_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid()))))))))",
+   "with_check": null
+  },
+  {
+   "t": "writing_boxes",
+   "policyname": "Admins can view any writing box",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "is_app_admin()",
+   "with_check": null
+  },
+  {
+   "t": "writing_boxes",
+   "policyname": "Boxes viewable by project members",
+   "cmd": "SELECT",
+   "roles": "{public}",
+   "qual": "(EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = writing_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid()))))))))",
+   "with_check": null
+  },
+  {
+   "t": "writing_boxes",
+   "policyname": "Lock holder can delete boxes",
+   "cmd": "DELETE",
+   "roles": "{public}",
+   "qual": "((EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = writing_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))) AND caller_holds_workspace_lock(project_id))",
+   "with_check": null
+  },
+  {
+   "t": "writing_boxes",
+   "policyname": "Lock holder can insert boxes",
+   "cmd": "INSERT",
+   "roles": "{public}",
+   "qual": null,
+   "with_check": "((EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = writing_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))) AND caller_holds_workspace_lock(project_id))"
+  },
+  {
+   "t": "writing_boxes",
+   "policyname": "Lock holder can update boxes",
+   "cmd": "UPDATE",
+   "roles": "{public}",
+   "qual": "((EXISTS ( SELECT 1\n   FROM projects p\n  WHERE ((p.id = writing_boxes.project_id) AND ((p.creator_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM project_contributors pc\n          WHERE ((pc.project_id = p.id) AND (pc.user_id = auth.uid())))))))) AND caller_holds_workspace_lock(project_id))",
+   "with_check": null
+  }
+ ],
+ "publication": [
+  {
+   "tablename": "ai_feedback_jobs"
+  },
+  {
+   "tablename": "comments"
+  },
+  {
+   "tablename": "notifications"
+  },
+  {
+   "tablename": "planning_boxes"
+  },
+  {
+   "tablename": "profiles"
+  },
+  {
+   "tablename": "task_contributions"
+  },
+  {
+   "tablename": "workspace_locks"
+  },
+  {
+   "tablename": "writing_box_remarks"
+  },
+  {
+   "tablename": "writing_boxes"
+  }
+ ],
+ "authtriggers": [
+  {
+   "t": "users",
+   "trigger_name": "on_auth_user_created",
+   "action_statement": "EXECUTE FUNCTION handle_new_user()"
+  },
+  {
+   "t": "users",
+   "trigger_name": "on_auth_user_updated",
+   "action_statement": "EXECUTE FUNCTION handle_user_updated()"
+  }
+ ],
+ "views": []
+}

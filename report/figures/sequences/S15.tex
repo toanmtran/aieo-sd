@@ -1,0 +1,92 @@
+\begin{tikzpicture}[sd]
+% sd S15 Read notifications  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-16.300);
+\draw[sdframe,fill=white] (0,0) -- (3.343,0) -- (3.343,-0.26) -- (3.183,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S15\enspace Read notifications};
+\sdActorIcon{1.358}{-0.980}
+\node[sdname] at (1.358,-1.380) {Learner};
+\sdBoundaryIcon{4.773}{-0.980}
+\node[sdname] at (4.773,-1.380) {{\underline{:Notification}}\\{\underline{Inbox}}};
+\sdControlIcon{8.189}{-0.980}
+\node[sdname] at (8.189,-1.380) {{\underline{:Notification}}\\{\underline{Control}}};
+\sdEntityIcon{11.604}{-0.980}
+\node[sdname] at (11.604,-1.380) {{\underline{:Notification}}};
+\sdEntityIcon{15.019}{-0.980}
+\node[sdname] at (15.019,-1.380) {{\underline{:Announcement}}};
+\draw[sdlife] (1.358,-1.730) -- (1.358,-16.180);
+\draw[sdlife] (4.773,-2.040) -- (4.773,-16.180);
+\draw[sdlife] (8.189,-2.040) -- (8.189,-16.180);
+\draw[sdlife] (11.604,-1.730) -- (11.604,-16.180);
+\draw[sdlife] (15.019,-1.730) -- (15.019,-16.180);
+\draw[sdframe] (0.718,-8.710) rectangle (15.459,-12.710);
+\draw[sdsep] (0.718,-11.300) -- (15.459,-11.300);
+\draw[sdframe] (0.498,-6.090) rectangle (15.679,-15.820);
+\draw[sdsep] (0.498,-12.950) -- (15.679,-12.950);
+\draw[sdbar] (11.514,-3.590) rectangle (11.694,-4.040);
+\draw[sdbar] (11.514,-4.530) rectangle (11.694,-4.980);
+\draw[sdbar] (8.099,-3.080) rectangle (8.279,-5.290);
+\draw[sdbar] (4.683,-2.570) rectangle (4.863,-5.910);
+\draw[sdbar] (11.514,-7.980) rectangle (11.694,-8.430);
+\draw[sdbar] (8.099,-7.470) rectangle (8.279,-8.550);
+\draw[sdbar] (14.929,-10.090) rectangle (15.109,-10.850);
+\draw[sdbar] (8.099,-9.580) rectangle (8.279,-11.160);
+\draw[sdbar] (4.683,-6.960) rectangle (4.863,-12.830);
+\draw[sdbar] (11.514,-14.780) rectangle (11.694,-15.230);
+\draw[sdbar] (8.099,-14.270) rectangle (8.279,-15.350);
+\draw[sdbar] (4.683,-13.760) rectangle (4.863,-15.640);
+\draw[sdbar] (1.268,-2.360) rectangle (1.448,-15.950);
+\draw[sdframe,fill=white] (0.938,-11.820) rectangle (8.609,-12.490);
+\draw[sdframe,fill=white] (0.938,-11.820) -- (1.458,-11.820) -- (1.458,-12.020) -- (1.338,-12.140) -- (0.938,-12.140) -- cycle;
+\node[sdop] at (1.168,-11.980) {ref};
+\node[sdtext] at (5.023,-12.205) {Open the linked workspace (S4b) or task page (S1)};
+\draw[sdframe,fill=white] (0.718,-8.710) -- (1.375,-8.710) -- (1.375,-8.910) -- (1.255,-9.030) -- (0.718,-9.030) -- cycle;
+\node[sdop,anchor=west] at (0.808,-8.870) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.495,-8.745) {[announcement]};
+\node[sdguard,anchor=north west,align=left] at (1.495,-11.365) {[invitation, request or decision]};
+\draw[sdframe,fill=white] (0.498,-6.090) -- (1.155,-6.090) -- (1.155,-6.290) -- (1.035,-6.410) -- (0.498,-6.410) -- cycle;
+\node[sdop,anchor=west] at (0.588,-6.250) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.275,-6.125) {[learner selects a notice]};
+\node[sdguard,anchor=north west,align=left] at (1.275,-13.015) {[learner marks every notice as read]};
+\draw[sdsync] (1.448,-2.570) -- (4.683,-2.570);
+\draw[sdsync] (4.863,-3.080) -- (8.099,-3.080);
+\draw[sdsync] (8.279,-3.590) -- (11.514,-3.590);
+\draw[sdreply] (11.514,-4.040) -- (8.279,-4.040);
+\draw[sdsync] (8.279,-4.530) -- (11.514,-4.530);
+\draw[sdreply] (11.514,-4.980) -- (8.279,-4.980);
+\draw[sdreply] (8.099,-5.290) -- (4.863,-5.290);
+\draw[sdreply] (4.683,-5.910) -- (1.448,-5.910);
+\draw[sdsync] (1.448,-6.960) -- (4.683,-6.960);
+\draw[sdsync] (4.863,-7.470) -- (8.099,-7.470);
+\draw[sdsync] (8.279,-7.980) -- (11.514,-7.980);
+\draw[sdreply] (11.514,-8.430) -- (8.279,-8.430);
+\draw[sdsync] (4.863,-9.580) -- (8.099,-9.580);
+\draw[sdsync] (8.279,-10.090) -- (14.929,-10.090);
+\draw[sdreply] (14.929,-10.850) -- (8.279,-10.850);
+\draw[sdreply] (8.099,-11.160) -- (4.863,-11.160);
+\draw[sdsync] (1.448,-13.760) -- (4.683,-13.760);
+\draw[sdsync] (4.863,-14.270) -- (8.099,-14.270);
+\draw[sdsync] (8.279,-14.780) -- (11.514,-14.780);
+\draw[sdreply] (11.514,-15.230) -- (8.279,-15.230);
+\draw[sdreply] (4.683,-15.640) -- (1.448,-15.640);
+\node[sdmsg,anchor=south] at (3.065,-2.535) {openInbox()};
+\node[sdmsg,anchor=south] at (6.481,-3.045) {getNotices(learner, page)};
+\node[sdmsg,anchor=south] at (9.896,-3.555) {unreadCount(learner)};
+\node[sdmsg,anchor=south] at (9.896,-4.005) {count};
+\node[sdmsg,anchor=south] at (9.896,-4.495) {findRecent(learner, page)};
+\node[sdmsg,anchor=south] at (9.896,-4.945) {notices};
+\node[sdmsg,anchor=south] at (6.481,-5.255) {count, notices};
+\node[sdmsg,anchor=south] at (3.065,-5.875) {unread count and notices,\\or empty inbox};
+\node[sdmsg,anchor=south] at (3.065,-6.925) {select(notice)};
+\node[sdmsg,anchor=south] at (6.481,-7.435) {markRead(learner, notice)};
+\node[sdmsg,anchor=south] at (9.896,-7.945) {markRead(learner)};
+\node[sdmsg,anchor=south] at (9.896,-8.395) {read};
+\node[sdmsg,anchor=south] at (6.481,-9.545) {openAnnouncement(id)};
+\node[sdmsg,anchor=south] at (11.604,-10.055) {findForRecipient(learner)};
+\node[sdmsg,anchor=south] at (11.604,-10.815) {title, body,\\or unavailable};
+\node[sdmsg,anchor=south] at (6.481,-11.125) {announcement};
+\node[sdmsg,anchor=south] at (3.065,-13.725) {markAllRead()};
+\node[sdmsg,anchor=south] at (6.481,-14.235) {markAllRead(learner)};
+\node[sdmsg,anchor=south] at (9.896,-14.745) {markAllRead(learner)};
+\node[sdmsg,anchor=south] at (9.896,-15.195) {done};
+\node[sdmsg,anchor=south] at (3.065,-15.605) {count = 0};
+\end{tikzpicture}

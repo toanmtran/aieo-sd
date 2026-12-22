@@ -1,0 +1,25 @@
+% Task changes and administration. Task maintainer is an abstract actor specialized by
+% Task author and Administrator (full hierarchy: fig:actor-model).
+\begin{tikzpicture}[gen/.style={draw=lineC,line width=.6pt,-{Triangle[open,length=3mm,width=2.8mm]}}]
+\draw[assoc] (2.15,1.55) rectangle (12.45,-10.38);
+\node[font=\sffamily\bfseries\small] at (7.3,1.07) {Aieo\quad Task changes and administration};
+\node[uc,minimum width=6.5cm,minimum height=1.18cm,text width=5.1cm] (T2) at (7.3,0.0) {\textbf{T2}\enspace Propose a task correction\\{\scriptsize\{community task; not its author or an administrator\}}};
+\node[uc,minimum width=6.5cm,minimum height=1.18cm,text width=5.1cm] (T1) at (7.3,-1.82) {\textbf{T1}\enspace Edit or restore a task version};
+\node[uc,minimum width=6.5cm,minimum height=1.18cm,text width=5.1cm] (T3) at (7.3,-3.64) {\textbf{T3}\enspace Accept or decline a task change};
+\node[uc,minimum width=6.5cm,minimum height=1.18cm,text width=5.1cm] (P1) at (7.3,-5.46) {\textbf{P1}\enspace Check AI usage and failed requests};
+\node[uc,minimum width=6.5cm,minimum height=1.18cm,text width=5.1cm] (P2) at (7.3,-7.28) {\textbf{P2}\enspace Publish an announcement};
+\node[uc,minimum width=6.5cm,minimum height=1.18cm,text width=5.1cm] (P3) at (7.3,-9.1) {\textbf{P3}\enspace Observe a workspace for support};
+\umlactor{learner}{1.0}{-0.30}{Learner}
+\draw[assoc] (1.32,0.0)--(T2.west);
+\umlactor{maint}{13.75}{-3.03}{\itshape Task maintainer}
+\draw[assoc] (13.43,-2.73)--(T1.east);
+\draw[assoc] (13.43,-2.73)--(T3.east);
+\umlactor{admin}{13.75}{-7.58}{Administrator}
+\draw[assoc] (13.43,-7.28)--(P1.east);
+\draw[assoc] (13.43,-7.28)--(P2.east);
+\draw[assoc] (13.43,-7.28)--(P3.east);
+\umlactor{author}{15.25}{-5.30}{Task author}
+% generalizations
+\draw[gen] (13.75,-6.80)--(13.75,-4.40);
+\draw[gen] (15.05,-4.52)--(14.12,-2.85);
+\end{tikzpicture}

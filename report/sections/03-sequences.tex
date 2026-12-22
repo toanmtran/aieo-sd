@@ -1,0 +1,548 @@
+\section{Sequence diagrams}\label{sec:sequences}
+\input{figures/sequences/sd-notation}
+\providecommand{\sdfigure}[1]{\input{figures/sequences/#1}}
+
+The sequence diagrams show how objects of the analysis classes cooperate to carry out each use case. They belong to the analysis model of L06 \cite{course}: they follow the transfer of responsibility from an actor, through boundary and control objects, to the entities that hold the information, and they leave out screens, frameworks, protocols and database tables \cite{uml}.
+
+\subsection{Modelling approach and notation}\label{sec:seq-approach}
+
+Each diagram was derived from the behaviour of the implementation and then abstracted. Code units that serve one responsibility are represented by one analysis class: the review route, the in-process feedback worker and the browser observer of a job together form \textsf{FeedbackControl}. Responsibilities that the code places in one module are separated: the sign-out logic of the authentication provider belongs to \textsf{SignInControl}, while the provider itself is part of the user interface. The class names describe responsibilities and do not follow file names. Section~\ref{sec:seq-consistency} relates the analysis classes to the design classes of Section~\ref{sec:classspec}.
+
+The diagrams apply the interaction rules of L06. Actors exchange messages only with boundary objects. Boundary objects send messages to control objects and to other boundary objects. Control objects send messages to boundary, control and entity objects, and entity objects send messages only to other entities. A reply returns to the object that made the call and is not an initiating message, and every diagram contains at least one control object.
+
+\begin{figure}[H]\centering\input{figures/sequences/legend}
+\caption{Notation used in the sequence diagrams.}\label{fig:seq-legend}
+\end{figure}
+
+Lifelines are anonymous objects of analysis classes, written \textsf{:Class}. A role name is added only when two objects of the same class take part, as in R2 and S10a. An object created during the interaction appears at the height of its \guillemotleft create\guillemotright{} message. A diagram that continues another interaction starts with a message entering through its frame, and a \textbf{ref} frame stands for an interaction drawn in another figure. An activation that begins without an incoming message is started by time or by a change saved elsewhere, such as the lease renewal every 10 seconds in S4b. Notes in braces state constraints, mainly which changes are saved together in one transaction. Numbers such as (5a) in the explanations refer to the alternative flows of the use case.
+
+\subsection{Analysis classes}\label{sec:analysis-classes}
+
+The tables list the analysis classes that take part in the diagrams, grouped by stereotype; the actors are those of Table~\ref{tab:actors}. A boundary class is introduced for each actor and use case pair and equivalent ones are then merged: \textsf{TaskForm}, for example, serves task creation, editing and proposals because the same information is exchanged in all three. The operations of each class are those that the messages it receives in the diagrams require. A plus sign marks a public operation, and a minus sign marks a private operation that appears only as a message an object sends to itself. Entity classes also hold the information named in their responsibilities.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}\begin{longtable}{@{}L{.75cm}L{2.75cm}L{4.35cm}L{5.35cm}L{1.45cm}@{}}
+\caption{Boundary classes}\label{tab:seq-boundaries}\\
+\toprule\thead{ID} & \thead{Class} & \thead{Responsibility} & \thead{Operations required by the diagrams} & \thead{Use cases}\\\midrule\endfirsthead
+\toprule\thead{ID} & \thead{Class} & \thead{Responsibility} & \thead{Operations required by the diagrams} & \thead{Use cases}\\\midrule\endhead
+\bottomrule\endfoot
+B01 & \textsf{SignInForm}\newline{\footnotesize\color{Muted}user interface} & Collects the sign-in request and the page to return to; opens that page or reports that the visitor stays signed out. & {\sffamily\footnotesize +signInWithGoogle(\hspace{0pt}requestedPage)} & U1, U2\\
+B02 & \textsf{Identity\hspace{0pt}Service\hspace{0pt}Interface}\newline{\footnotesize\color{Muted}system interface} & Exchanges authorization requests, codes, identities and sign-out requests with the identity service. & {\sffamily\footnotesize \mbox{+endSession()}, \mbox{+exchangeCode(code)}, \mbox{+requestAuthorization()}} & U1, U2, U3\\
+B03 & \textsf{AccountMenu}\newline{\footnotesize\color{Muted}user interface} & Shows the signed-in account and accepts the sign-out request. & {\sffamily\footnotesize \mbox{+openMenu()}, \mbox{+signOut()}} & U3\\
+B04 & \textsf{CreditUsageView}\newline{\footnotesize\color{Muted}user interface} & Shows the balance, review charges, chat totals and other changes, one page at a time. & {\sffamily\footnotesize \mbox{+choosePage(direction)}, \mbox{+openUsage()}, \mbox{−updatePager(rows)}} & U4\\
+B05 & \textsf{TaskCatalogView}\newline{\footnotesize\color{Muted}user interface} & Collects the task type, tags and search text and lists matching tasks. & {\sffamily\footnotesize \mbox{+filter(type, tags)}, \mbox{+openCatalogue(taskType)}, \mbox{+openTask(taskId)}, \mbox{+search(text)}} & S1\\
+B06 & \textsf{TaskPage}\newline{\footnotesize\color{Muted}user interface} & Shows one task with its diagram, history and proposals; accepts Start Writing, edit, restore, propose and decide requests. & {\sffamily\footnotesize \mbox{+decide(decision)}, \mbox{+edit(task)}, \mbox{+openHistory(task)}, \mbox{+openRequest(proposal)}, \mbox{+proposeUpdate(task)}, \mbox{+restore(version)}, \mbox{+show(taskId)}, +showRequestStatus(\hspace{0pt}status), +showRevision(\hspace{0pt}task, history), \mbox{+startWriting(taskId)}} & S1, S4, T1, T2, T3\\
+B07 & \textsf{TaskForm}\newline{\footnotesize\color{Muted}user interface} & Collects the type, visibility, question, diagram source and tags of a new task, an edit or a proposal; shows similar tasks and reasons for rejection. & {\sffamily\footnotesize \mbox{+editSource(source)}, +enterQuestion(\hspace{0pt}type, text), \mbox{+open(currentTask)}, \mbox{+openPreview()}, +save(\hspace{0pt}question, tags, diagram, visibility), +sendRequest(\hspace{0pt}question, tags, diagram), +submit(\hspace{0pt}type, visibility, question, diagram, tags)} & S2, S3, T1, T2\\
+B08 & \textsf{DiagramPreview}\newline{\footnotesize\color{Muted}user interface} & Displays the draft question with its chart, run in an isolated frame, or its image. & {\sffamily\footnotesize \mbox{+refresh(diagram)}, +show(\hspace{0pt}question, diagram, tags), \mbox{−loadImage(link)}, −runInIsolatedFrame(\hspace{0pt}code)} & S3\\
+B09 & \textsf{WorkspaceView}\newline{\footnotesize\color{Muted}user interface} & Shows whether the workspace is editable, waiting for the holder, read-only or unavailable; accepts open, leave and take-over requests and receives lease and change notices. & {\sffamily\footnotesize \mbox{+leaseTaken(owner)}, \mbox{+leave()}, +openFromJobList(\hspace{0pt}workspace), +openWorkspace(\hspace{0pt}workspace), \mbox{+showChange(document)}, \mbox{+takeOver()}, \mbox{−logFailure()}, \mbox{−showWaiting(owner)}} & S4, S14, R2, P3\\
+B10 & \textsf{WritingEditor}\newline{\footnotesize\color{Muted}user interface} & Shows a writing box with tracked edits and comment marks; collects edits, selections, decisions and box changes; shows save status and reviews. & {\sffamily\footnotesize \mbox{+addComment()}, +addToVocabulary(\hspace{0pt}selection), +decide(\hspace{0pt}changeId, decision), \mbox{+edit(box, text)}, \mbox{+flushEdits()}, \mbox{+removeMark(passage)}, +requestBoxChange(\hspace{0pt}change), \mbox{+selectMark(passage)}, \mbox{+selectPassage(range)}, +showReview(\hspace{0pt}text, comments), \mbox{+showSaveStatus(status)}, \mbox{−markPassage(box, quote)}, −mergeOrder(\hspace{0pt}ids, keep local text)} & S6, S7, S8, S9, S14, R1\\
+B11 & \textsf{PlanEditor}\newline{\footnotesize\color{Muted}user interface} & Collects the Markdown of a planning note and shows the formatted outline. & {\sffamily\footnotesize \mbox{+selectNote(plan)}, \mbox{+type(text)}, \mbox{−restartDelay(1.2 s)}, \mbox{−saveNote()}} & S13\\
+B12 & \textsf{SessionTimer}\newline{\footnotesize\color{Muted}user interface} & Collects the duration and timer actions; shows the remaining time and the time-up alert. & {\sffamily\footnotesize \mbox{+acknowledge()}, \mbox{+changeState(action)}, \mbox{+showRemaining(time)}, \mbox{+showTimeUp()}, \mbox{+start(minutes)}} & S5\\
+B13 & \textsf{CommentTray}\newline{\footnotesize\color{Muted}user interface} & Collects the text of a comment on a marked passage and lists comments in reading order. & {\sffamily\footnotesize \mbox{+cancel()}, \mbox{+openComposer(quote)}, \mbox{+saveComment(text)}} & R1\\
+B14 & \textsf{FeedbackPanel}\newline{\footnotesize\color{Muted}user interface} & Collects the review options and the stop request; shows progress, failures, outcome and charge. & {\sffamily\footnotesize +requestReview(\hspace{0pt}box, includeQuestion), +showCharge(\hspace{0pt}credits, balance), \mbox{+showFailure(reason)}, \mbox{+showOutcome(status)}, \mbox{+showProgress(pass)}, \mbox{+stopReview()}} & S8, S16\\
+B15 & \textsf{ChatPanel}\newline{\footnotesize\color{Muted}user interface} & Lists conversations, collects questions with attached edits and shows each reply as it arrives. & {\sffamily\footnotesize +ask(\hspace{0pt}question, attachedEdits), \mbox{+newConversation()}, \mbox{+openChat(box)}, \mbox{+select(conversation)}, \mbox{+showPart(text)}} & S10\\
+B16 & \textsf{AIProvider\hspace{0pt}Interface}\newline{\footnotesize\color{Muted}system interface} & Sends review, summary and reply requests to the AI provider and returns marked-up text, reply parts and token counts. & {\sffamily\footnotesize \mbox{+deliverPart(text)}, \mbox{+requestReview(input)}, \mbox{+streamReply(prompt)}, \mbox{+summarise(messages)}} & S8, S10\\
+B17 & \textsf{VocabularyForm}\newline{\footnotesize\color{Muted}user interface} & Collects the example, note, tags and study flag of a selected phrase. & {\sffamily\footnotesize \mbox{+open(phrase, context)}, +save(\hspace{0pt}example, note, tags, active), \mbox{+typeTag(text)}} & S6\\
+B18 & \textsf{DashboardView}\newline{\footnotesize\color{Muted}user interface} & Shows the learner's writing, questions and vocabulary lists and runs study sessions. & {\sffamily\footnotesize \mbox{+openTab(tab)}, \mbox{+openVocabulary(tags)}, \mbox{+select(item)}, +setActive(\hspace{0pt}entry, active), \mbox{+study(mode)}, \mbox{+turnCard(action)}} & S6, S12\\
+B19 & \textsf{ContributorForm}\newline{\footnotesize\color{Muted}user interface} & Shows the members and collects accounts to add or remove. & {\sffamily\footnotesize \mbox{+confirm()}, \mbox{+openManage(workspace)}, \mbox{+remove(contributor)}, \mbox{+searchByEmail(email)}, \mbox{−addToPending(account)}} & S11\\
+B20 & \textsf{Notification\hspace{0pt}Inbox}\newline{\footnotesize\color{Muted}user interface} & Shows the unread count and notices; accepts select and mark-all-read requests. & {\sffamily\footnotesize \mbox{+markAllRead()}, \mbox{+openInbox()}, \mbox{+select(notice)}} & S15\\
+B21 & \textsf{UsageReportView}\newline{\footnotesize\color{Muted}user interface} & Collects the reporting period, scope and filters; shows usage charts and call lists. & {\sffamily\footnotesize \mbox{+chooseRange(range)}, \mbox{+openRequests(filters)}, \mbox{+selectScope(scope)}} & P1\\
+B22 & \textsf{Announcement\hspace{0pt}Form}\newline{\footnotesize\color{Muted}user interface} & Collects the title, body and audience and confirms the number of recipients. & {\sffamily\footnotesize \mbox{+cancel()}, \mbox{+compose(title, body)}, \mbox{+confirm()}, \mbox{+findRecipients(query)}, \mbox{+send()}, \mbox{−validateDraft()}} & P2\\
+\end{longtable}}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}\begin{longtable}{@{}L{.75cm}L{2.75cm}L{4.35cm}L{5.35cm}L{1.45cm}@{}}
+\caption{Control classes}\label{tab:seq-controls}\\
+\toprule\thead{ID} & \thead{Class} & \thead{Responsibility} & \thead{Operations required by the diagrams} & \thead{Use cases}\\\midrule\endfirsthead
+\toprule\thead{ID} & \thead{Class} & \thead{Responsibility} & \thead{Operations required by the diagrams} & \thead{Use cases}\\\midrule\endhead
+\bottomrule\endfoot
+C01 & \textsf{SignInControl} & Coordinates sign-in and sign-out: remembers and validates the return page, obtains the session through the identity interface and clears the local profile. & {\sffamily\footnotesize \mbox{+signIn(requestedPage)}, \mbox{+signOut()}, \mbox{−clearLocalProfile()}, −rememberReturnPage(\hspace{0pt}page), −validateReturnPage(\hspace{0pt}page)} & U1, U2, U3\\
+C02 & \textsf{Account\hspace{0pt}Setup\hspace{0pt}Control} & Creates or updates the profile and grants the starting subscription, credits and welcome notice at most once. & {\sffamily\footnotesize \mbox{+setUpAccount(identity)}} & U1, U2\\
+C03 & \textsf{Credit\hspace{0pt}Usage\hspace{0pt}Control} & Assembles the balance, charges and other changes for one learner, reusing a very recent copy. & {\sffamily\footnotesize +getCharges(\hspace{0pt}learner, page), \mbox{+getUsage(learner, page)}, −reuseRecentCopy(\hspace{0pt}learner)} & U4\\
+C04 & \textsf{Task\hspace{0pt}Catalog\hspace{0pt}Control} & Lists, filters and searches public tasks and re-checks that a task is still readable. & {\sffamily\footnotesize \mbox{+getTask(taskId, viewer)}, +listTasks(\hspace{0pt}type, tags, page), \mbox{+searchTasks(text)}} & S1\\
+C05 & \textsf{Task\hspace{0pt}Authoring\hspace{0pt}Control} & Finds similar tasks, enforces creation limits and field rules, creates a task with its tags and first version, and prepares diagram previews. & {\sffamily\footnotesize +createTask(\hspace{0pt}learner, draft), \mbox{+findSimilar(text, type)}, +preparePreview(\hspace{0pt}question, imageLink, chartCode, tags), \mbox{−checkLimits(learner)}, \mbox{−chooseSource()}, \mbox{−validate(draft)}} & S2, S3\\
+C06 & \textsf{Task\hspace{0pt}Revision\hspace{0pt}Control} & Checks revision permission and limits; applies an edit, a restored version or an accepted proposal as a new version. & {\sffamily\footnotesize +applyProposal(\hspace{0pt}task, proposal), \mbox{+getHistory(task)}, +restoreVersion(\hspace{0pt}task, user, version), +reviseTask(\hspace{0pt}task, user, draft), \mbox{−checkLimits(user, task)}, \mbox{−validate(draft)}} & T1, T3\\
+C07 & \textsf{Task\hspace{0pt}Proposal\hspace{0pt}Control} & Checks proposal eligibility and limits, records proposals and decisions and notifies the other party. & {\sffamily\footnotesize +decide(\hspace{0pt}proposal, reviewer, decision), \mbox{+getProposal(proposal)}, +submitProposal(\hspace{0pt}task, learner, draft), \mbox{−checkLimits(user)}, \mbox{−validate(draft)}} & T2, T3\\
+C08 & \textsf{Workspace\hspace{0pt}Control} & Creates a workspace from a usable task, opens it for a member or an observing administrator, loads its documents and applies box changes. & {\sffamily\footnotesize +changeBoxes(\hspace{0pt}workspace, change), \mbox{+createWorkspace(taskId)}, +loadDocuments(\hspace{0pt}workspace), +openWorkspace(\hspace{0pt}workspace)} & S4, S7, R2, P3\\
+C09 & \textsf{Editing\hspace{0pt}Lease\hspace{0pt}Control} & Grants, renews, transfers and releases the editing lease, reports its holder and performs the final save on leaving. & {\sffamily\footnotesize +leaveWorkspace(\hspace{0pt}workspace), \mbox{+peekHolder(workspace)}, \mbox{+renewLease(workspace)}, +requestLease(\hspace{0pt}workspace, learner), \mbox{+takeOver(workspace)}} & S4, S14, R2, P3\\
+C10 & \textsf{Document\hspace{0pt}Save\hspace{0pt}Control} & Saves each document's changes in the order they were made, only for the lease holder, and reports the save status. & {\sffamily\footnotesize \mbox{+awaitSaves(workspace)}, +queueSave(\hspace{0pt}document, content), +saveInOrder(\hspace{0pt}document, content), \mbox{−clearUnsaved(document)}, \mbox{−keepUnsaved(document)}, −waitForEarlierSaves(\hspace{0pt}document)} & S9, S13, S14, R1\\
+C11 & \textsf{Session\hspace{0pt}Timer\hspace{0pt}Control} & Validates the duration and runs, pauses, stops and resets the countdown. & {\sffamily\footnotesize \mbox{+changeState(action)}, \mbox{+reset()}, \mbox{+start(minutes)}, −setRemaining(\hspace{0pt}minutes × 60)} & S5\\
+C12 & \textsf{Vocabulary\hspace{0pt}Control} & Saves vocabulary entries with their tags, lists them across workspaces and prepares study sessions. & {\sffamily\footnotesize +listEntries(\hspace{0pt}learner, tags), +saveEntry(\hspace{0pt}workspace, phrase, example, note, tags, active), +setActive(\hspace{0pt}entry, active), +startStudy(\hspace{0pt}entries, mode), +suggestTags(\hspace{0pt}learner, text), \mbox{−selectActive(entries)}} & S6\\
+C13 & \textsf{Annotation\hspace{0pt}Control} & Adds comments to passages and applies accept or reject decisions to tracked edits. & {\sffamily\footnotesize +addComment(\hspace{0pt}box, passage, text), +resolveChange(\hspace{0pt}box, draft, changeId, decision), −applyDecision(\hspace{0pt}changeId, decision)} & S9, R1\\
+C14 & \textsf{FeedbackControl} & Admits review requests, runs the review passes through the AI provider, settles the review and its charge, and cancels reviews. & {\sffamily\footnotesize \mbox{+cancelReview(jobId)}, \mbox{+processReview(jobId)}, \mbox{+settle(jobId, reply)}, +startReview(\hspace{0pt}box, includeQuestion), −checkLengthAndLimits(\hspace{0pt}text), \mbox{−parse(markedUpText)}} & S8, S16\\
+C15 & \textsf{ChatControl} & Opens and starts conversations, checks chat limits, streams replies and saves each reply with its charge exactly once. & {\sffamily\footnotesize +answer(\hspace{0pt}conversation, question), \mbox{+forwardPart(text)}, +listConversations(\hspace{0pt}learner, box), +openConversation(\hspace{0pt}conversation), +sendQuestion(\hspace{0pt}conversation, question, edits, context), +startConversation(\hspace{0pt}learner, box), −checkLengthAndLimits(\hspace{0pt}text)} & S10\\
+C16 & \textsf{Contributor\hspace{0pt}Control} & Lists, adds and removes workspace contributors and issues or withdraws invitations. & {\sffamily\footnotesize +addContributors(\hspace{0pt}workspace, accounts), \mbox{+findUser(email)}, \mbox{+listMembers(workspace)}, +removeContributor(\hspace{0pt}workspace, member)} & S11\\
+C17 & \textsf{Dashboard\hspace{0pt}Control} & Supplies the learner's list for each dashboard tab, reusing recent or in-progress requests, and preloads the other tabs. & {\sffamily\footnotesize \mbox{+getList(learner, tab)}, \mbox{+preload(learner, tab)}, −checkSameAccount(\hspace{0pt}learner), \mbox{−joinRequest(tab)}, \mbox{−reuseCopy(tab)}} & S12\\
+C18 & \textsf{Notification\hspace{0pt}Control} & Reads notices, marks them read and opens announcements. & {\sffamily\footnotesize +getNotices(\hspace{0pt}learner, page), \mbox{+markAllRead(learner)}, +markRead(\hspace{0pt}learner, notice), \mbox{+openAnnouncement(id)}} & S15\\
+C19 & \textsf{Usage\hspace{0pt}Report\hspace{0pt}Control} & Checks administrator rights and summarises, charts and lists AI calls. & {\sffamily\footnotesize +getSummary(\hspace{0pt}admin, range), +getTimeSeries(\hspace{0pt}range, scope), +listCalls(\hspace{0pt}range, filters), \mbox{−groupByReviewJob(calls)}} & P1\\
+C20 & \textsf{Announcement\hspace{0pt}Control} & Checks administrator rights, finds recipients and publishes an announcement with one notice per recipient. & {\sffamily\footnotesize \mbox{+findUsers(query)}, +publish(\hspace{0pt}sender, title, body, audience)} & P2\\
+\end{longtable}}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}\begin{longtable}{@{}L{.75cm}L{2.75cm}L{4.35cm}L{5.35cm}L{1.45cm}@{}}
+\caption{Entity classes}\label{tab:seq-entities}\\
+\toprule\thead{ID} & \thead{Class} & \thead{Responsibility} & \thead{Operations required by the diagrams} & \thead{Use cases}\\\midrule\endfirsthead
+\toprule\thead{ID} & \thead{Class} & \thead{Responsibility} & \thead{Operations required by the diagrams} & \thead{Use cases}\\\midrule\endhead
+\bottomrule\endfoot
+E01 & \textsf{Profile} & A person's identity in Aieo: name, photo, email, administrator role and credit balance; records each credit change. & {\sffamily\footnotesize \mbox{+«create»}, +addCredits(\hspace{0pt}startingCredits), +charge(\hspace{0pt}credits, reference), \mbox{+findByEmail(email)}, \mbox{+getBalance()}, \mbox{+isAdmin()}, \mbox{+search(query)}, +updateIdentity(\hspace{0pt}name, photo)} & U1, U2, U4, S8, S10, S11, S16, P1, P2, P3\\
+E02 & \textsf{Subscription} & The learner's entitlement to AI services and whether it is active. & {\sffamily\footnotesize \mbox{+«create»}, \mbox{+isActive(learner)}} & U1, S8, S10\\
+E03 & \textsf{Credit\hspace{0pt}Transaction} & One change to a credit balance: starting bonus, review or chat charge, top-up or adjustment. & {\sffamily\footnotesize \mbox{+«create»}, +findAdjustments(\hspace{0pt}learner), +findCharges(\hspace{0pt}learner, review, page), +totalsByWorkspace(\hspace{0pt}learner, chat)} & U1, U4\\
+E04 & \textsf{Task} & A practice question with type, visibility, diagram and tags; knows its versions and proposals. & {\sffamily\footnotesize \mbox{+«create»}, +applyRevision(\hspace{0pt}content, author), \mbox{+canBeUsedBy(learner)}, \mbox{+currentSnapshot()}, \mbox{+findByCreator(learner)}, +findPublic(\hspace{0pt}type, tags, page), \mbox{+findPublicByText(text)}, +findReadable(\hspace{0pt}taskId, viewer), +findSimilarPublic(\hspace{0pt}text, type), \mbox{+isEditableBy(user)}, \mbox{+isReadableBy(user)}, \mbox{+proposalsBy(learner)}, \mbox{+versionContent(version)}, \mbox{+versions()}} & S1, S2, S4, S12, T1, T2, T3\\
+E05 & \textsf{Tag} & A label shared by tasks. & {\sffamily\footnotesize \mbox{+findOrCreate(names)}} & S2, T1\\
+E06 & \textsf{TaskVersion} & A numbered snapshot of a task's content and its author. & {\sffamily\footnotesize \mbox{+«create»}} & S2, T1\\
+E07 & \textsf{TaskProposal} & A proposed correction to a task, its proposer and the decision. & {\sffamily\footnotesize \mbox{+«create»}, \mbox{+accept(reviewer)}, \mbox{+decline(reviewer)}, \mbox{+details()}, \mbox{+findByProposer(learner)}, \mbox{+isPending()}} & S12, T2, T3\\
+E08 & \textsf{Workspace} & A writing project with a question snapshot, its boxes in order and its owner. & {\sffamily\footnotesize \mbox{+«create»}, \mbox{+applyBoxChange(change)}, \mbox{+find(workspace)}, \mbox{+findForMember(learner)}, \mbox{+getDocuments()}, \mbox{+isOwnedBy(user)}, \mbox{+members()}, \mbox{−renumberPositions()}} & S4, S7, S11, S12, R2, P3\\
+E09 & \textsf{Membership} & A learner's owner or contributor role in one workspace. & {\sffamily\footnotesize \mbox{+«create»}, +isMember(\hspace{0pt}user, workspace), \mbox{+roleOf(user, workspace)}, \mbox{+«destroy»}} & S4, S8, S10, S11, P3\\
+E10 & \textsf{EditingLease} & Which member may edit a workspace and when the lease was last renewed. & {\sffamily\footnotesize \mbox{+acquire(learner)}, \mbox{+assignTo(owner)}, \mbox{+holder()}, \mbox{+isHeldBy(learner)}, \mbox{+release()}, \mbox{+renew(member)}} & S4, S7, S8, S9, S13, S14, R2, P3\\
+E11 & \textsf{WritingBox} & One response draft with its tracked edits, comment marks and overall remark; knows its reviews and conversations. & {\sffamily\footnotesize \mbox{+«create»}, +applyReview(\hspace{0pt}text, comments, remark), +conversationsOf(\hspace{0pt}learner), \mbox{+hasActiveReview()}, \mbox{+matches(snapshot)}, \mbox{+snapshot()}, \mbox{+updateContent(content)}} & S4, S7, S8, S9, S10, S14\\
+E12 & \textsf{PlanningBox} & One planning note in Markdown. & {\sffamily\footnotesize \mbox{+updateContent(content)}} & S13\\
+E13 & \textsf{Comment} & A remark attached to a passage of a writing box, with its author. & {\sffamily\footnotesize \mbox{+«create»}} & R1\\
+E14 & \textsf{FeedbackJob} & One review request: submitted draft, options, status, progress, attempts and usage. & {\sffamily\footnotesize \mbox{+«create»}, \mbox{+billableUsage()}, \mbox{+cancel(requester)}, \mbox{+claim()}, +complete(\hspace{0pt}result, credits), \mbox{+currentStatus()}, \mbox{+fail(reason)}, +recordAttempt(\hspace{0pt}provider, tokens, outcome), \mbox{+recordProgress(pass)}, +settleCancelled(\hspace{0pt}credits)} & S8, S16\\
+E15 & \textsf{AICallRecord} & One call to an AI provider with its status, duration and tokens; recorded for each review attempt. & {\sffamily\footnotesize +countOverTime(\hspace{0pt}range, scope), \mbox{+failuresByReason(range)}, \mbox{+find(range, filters)}, \mbox{+summarise(range)}} & P1\\
+E16 & \textsf{Conversation} & A learner's private chat about one writing box: messages, summary and number of turns. & {\sffamily\footnotesize \mbox{+«create»}, +addQuestion(\hspace{0pt}question, edits, context), \mbox{+historyForReply()}, \mbox{+isOwnedBy(user)}, \mbox{+messages(learner)}, +saveReply(\hspace{0pt}replyId, text, status, summary, credits), \mbox{+turnCount()}} & S10\\
+E17 & \textsf{VocabularyEntry} & A saved phrase with its example, note, study flag and tags. & {\sffamily\footnotesize \mbox{+«create»}, +findByOwner(\hspace{0pt}learner, tags), \mbox{+linkTags(tags)}, \mbox{+setActive(active)}} & S6, S12\\
+E18 & \textsf{VocabularyTag} & A learner's own label for vocabulary entries. & {\sffamily\footnotesize +findOrCreate(\hspace{0pt}learner, names), \mbox{+findOwn(learner, text)}} & S6\\
+E19 & \textsf{Notification} & A notice to one recipient with a link and a read state. & {\sffamily\footnotesize \mbox{+«create»}, +findRecent(\hspace{0pt}learner, page), \mbox{+markAllRead(learner)}, \mbox{+markRead(learner)}, \mbox{+unreadCount(learner)}, +withdrawInvitation(\hspace{0pt}workspace, member)} & U1, S11, S15, T2, T3, P2\\
+E20 & \textsf{Announcement} & An administrator's message with its audience and recipient count. & {\sffamily\footnotesize \mbox{+«create»}, +findForRecipient(\hspace{0pt}learner), \mbox{+setRecipientCount(n)}} & S15, P2\\
+\end{longtable}}
+
+\Needspace{23.2cm}
+\subsection{Accounts and identity}
+
+\phantomsection\label{seq:U1}\pdfbookmark[3]{U1 Sign up with Google}{seq-U1}
+
+\subsubsection{U1\quad Sign up with Google}
+
+\begin{figure}[H]\centering\sdfigure{U1-1}
+\caption[Sequence U1a. Sign up with Google]{First sign-in: the identity service authenticates the visitor and Aieo creates the profile.}\label{fig:seq-U1a}
+\end{figure}
+
+The visitor exchanges information with Aieo only through \textsf{:SignInForm}; the choice of a Google account takes place at the identity service and is shown as a note. \textsf{:SignInControl} remembers the requested page, obtains an authorization code and then a session through \textsf{:IdentityServiceInterface}, and accepts only a page inside Aieo as the return address. \textsf{:AccountSetupControl} creates the \textsf{:Profile} and delegates the one-time grants to U1b. If the visitor cancels, or the code is missing or invalid, no session is created (4a, 6a).
+
+\begin{figure}[H]\centering\sdfigure{U1-2}
+\caption[Sequence U1b. Grant entitlements and welcome notice]{Interaction referenced by U1 and U2: each grant happens at most once.}\label{fig:seq-U1b}
+\end{figure}
+
+Each grant is guarded so that it happens at most once. A permanent \textsf{:Subscription} is created only when the account has none, and only then does the \textsf{:Profile} receive the starting credits, recorded as a bonus \textsf{:CreditTransaction}. The welcome \textsf{:Notification} is created only while the welcome message is active, for accounts newer than that message, and only if the learner has not received one. The two operands are independent, so one can succeed when the other fails. Because the setup runs at every sign-in, an interrupted first setup is completed later without duplicating anything (7a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:U1]{\pageref*{uc:U1}}\hfill Activity on p.~\hyperref[act:U1]{\pageref*{act:U1}}\par}
+
+\Needspace{21.5cm}
+\phantomsection\label{seq:U2}\pdfbookmark[3]{U2 Sign in again}{seq-U2}
+
+\subsubsection{U2\quad Sign in again}
+
+\begin{figure}[H]\centering\sdfigure{U2}
+\caption[Sequence U2. Sign in again]{Returning learner: the existing profile is updated and missing setup steps are repaired.}\label{fig:seq-U2}
+\end{figure}
+
+Signing in again follows the path of U1 but finds an existing profile, so \textsf{:AccountSetupControl} only updates the name and photo and repeats the guarded grants of U1b, which normally create nothing. \texttt{validateReturnPage()} replaces an address outside Aieo with the home page (4a). Until the profile has loaded, the menu may show a cached copy only when it belongs to the same account (6a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:U2]{\pageref*{uc:U2}}\hfill Activity on p.~\hyperref[act:U2]{\pageref*{act:U2}}\par}
+
+\Needspace{13.8cm}
+\phantomsection\label{seq:U3}\pdfbookmark[3]{U3 Sign out}{seq-U3}
+
+\subsubsection{U3\quad Sign out}
+
+\begin{figure}[H]\centering\sdfigure{U3}
+\caption[Sequence U3. Sign out]{Sign-out clears the local profile before the identity service ends the session.}\label{fig:seq-U3}
+\end{figure}
+
+\textsf{:SignInControl} first removes the profile cached in the browser and then asks the identity service to end the session. Aieo returns to the public home page whatever the result, so the second operand covers a failed connection after which the session may still be open; reloading the page lets the learner check (5a). Closing the menu without choosing Sign out leaves the session unchanged (3a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:U3]{\pageref*{uc:U3}}\hfill Activity on p.~\hyperref[act:U3]{\pageref*{act:U3}}\par}
+
+\Needspace{19.6cm}
+\phantomsection\label{seq:U4}\pdfbookmark[3]{U4 Check the credit balance and charges}{seq-U4}
+
+\subsubsection{U4\quad Check the credit balance and charges}
+
+\begin{figure}[H]\centering\sdfigure{U4}
+\caption[Sequence U4. Check the credit balance and charges]{Balance and charges, read as one page at a time.}\label{fig:seq-U4}
+\end{figure}
+
+\textsf{:CreditUsageControl} reuses a copy of the first page that is only a few seconds old. Otherwise it reads the balance from \textsf{:Profile} and three views of \textsf{:CreditTransaction}: review charges in pages of 50, chat charges totalled by workspace, and other changes such as the starting bonus. The view disables Next when a page has fewer than 50 rows and Previous on the first page (5a). If the first request fails and no copy exists, the learner is asked to try again later (2a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:U4]{\pageref*{uc:U4}}\hfill Activity on p.~\hyperref[act:U4]{\pageref*{act:U4}}\par}
+
+\Needspace{21.8cm}
+\subsection{Learner and workspace activities}
+
+\phantomsection\label{seq:S1}\pdfbookmark[3]{S1 Browse and search tasks}{seq-S1}
+
+\subsubsection{S1\quad Browse and search tasks}
+
+\begin{figure}[H]\centering\sdfigure{S1}
+\caption[Sequence S1. Browse and search tasks]{Listing, filtering and searching public tasks, then opening one.}\label{fig:seq-S1}
+\end{figure}
+
+Tags narrow the list of public tasks, while text search returns a separate list. \textsf{:TaskPage} reads the task again, so a task withdrawn since the list loaded is reported as not found (6a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S1]{\pageref*{uc:S1}}\hfill Activity on p.~\hyperref[act:S1]{\pageref*{act:S1}}\par}
+
+\Needspace{23.4cm}
+\phantomsection\label{seq:S2}\pdfbookmark[3]{S2 Create a practice task}{seq-S2}
+
+\subsubsection{S2\quad Create a practice task}
+
+\begin{figure}[H]\centering\sdfigure{S2}
+\caption[Sequence S2. Create a practice task]{Creating a task: similarity check, validation and saving.}\label{fig:seq-S2}
+\end{figure}
+
+At each pause, \textsf{:TaskAuthoringControl} returns up to five similar public tasks; the learner may open one instead (3a). On submission it checks the creation limits and validates the fields, then creates the \textsf{:Task}, its tag links and \textsf{:TaskVersion} 1 in one transaction, so a failure leaves nothing behind (6a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S2]{\pageref*{uc:S2}}\hfill Activity on p.~\hyperref[act:S2]{\pageref*{act:S2}}\par}
+
+\Needspace{17.4cm}
+\phantomsection\label{seq:S3}\pdfbookmark[3]{S3 Preview a Task 1 diagram}{seq-S3}
+
+\subsubsection{S3\quad Preview a Task 1 diagram}
+
+\begin{figure}[H]\centering\sdfigure{S3}
+\caption[Sequence S3. Preview a Task 1 diagram]{Optional preview of the diagram before the task is submitted.}\label{fig:seq-S3}
+\end{figure}
+
+\textsf{:TaskAuthoringControl} decides what to display: chart code takes precedence, and an image link is used only when no code is given (1a). \textsf{:DiagramPreview} runs chart code in a frame isolated from the page and the session, and reports when a chart or image cannot be rendered (4a). Each correction refreshes the preview. Nothing is stored until the task is submitted in S2.
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S3]{\pageref*{uc:S3}}\hfill Activity on p.~\hyperref[act:S3]{\pageref*{act:S3}}\par}
+
+\Needspace{17.6cm}
+\phantomsection\label{seq:S4}\pdfbookmark[3]{S4 Start or reopen a writing workspace}{seq-S4}
+
+\subsubsection{S4\quad Start or reopen a writing workspace}
+
+\begin{figure}[H]\centering\sdfigure{S4-1}
+\caption[Sequence S4a. Start a new workspace]{Creating a workspace from a task.}\label{fig:seq-S4a}
+\end{figure}
+
+\textsf{:WorkspaceControl} first asks the \textsf{:Task} whether this learner may use it: the task must be public, a system task, the learner's own, or the source of a workspace the learner already belongs to. It then creates the \textsf{:Workspace} with a snapshot of the current question, the owner \textsf{:Membership} and the first \textsf{:WritingBox} together. If the task is unavailable, nothing is created and its content stays private (3a). The new workspace is then opened as in S4b.
+
+\begin{figure}[H]\centering\sdfigure{S4-2}
+\caption[Sequence S4b. Open a workspace]{Opening a workspace: membership, editing lease and documents.}\label{fig:seq-S4b}
+\end{figure}
+
+Opening a saved workspace from the dashboard (1a) starts here. \textsf{:WorkspaceControl} checks that the workspace exists and that the learner is a member, then asks \textsf{:EditingLeaseControl} for the lease. \textsf{:EditingLease} grants it if it is free, stale (not renewed for 30 seconds) or already held by this learner; otherwise it returns the holder, whose name the learner sees while waiting (5a). Documents are loaded only with the lease, and a failed load offers a retry without writing anything. The view renews the lease every 10 seconds.
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S4]{\pageref*{uc:S4}}\hfill Activity on p.~\hyperref[act:S4]{\pageref*{act:S4}}\par}
+
+\Needspace{17.7cm}
+\phantomsection\label{seq:S5}\pdfbookmark[3]{S5 Time a writing session}{seq-S5}
+
+\subsubsection{S5\quad Time a writing session}
+
+\begin{figure}[H]\centering\sdfigure{S5}
+\caption[Sequence S5. Time a writing session]{A countdown that runs in the browser and leaves the draft open.}\label{fig:seq-S5}
+\end{figure}
+
+\textsf{:SessionTimerControl} ignores a duration that is not a positive number (2a); the implementation does so without showing a message. The countdown and the learner's pause, resume and stop actions run in parallel, and Stop returns to the duration input (4a). At zero an alert appears, and the timer resets when the learner acknowledges it. The timer reads and writes no persistent data.
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S5]{\pageref*{uc:S5}}\hfill Activity on p.~\hyperref[act:S5]{\pageref*{act:S5}}\par}
+
+\Needspace{21.7cm}
+\phantomsection\label{seq:S6}\pdfbookmark[3]{S6 Collect and study vocabulary}{seq-S6}
+
+\subsubsection{S6\quad Collect and study vocabulary}
+
+\begin{figure}[H]\centering\sdfigure{S6-1}
+\caption[Sequence S6a. Collect an expression]{Saving a selected phrase with its example and tags.}\label{fig:seq-S6a}
+\end{figure}
+
+Selecting text in the editor opens \textsf{:VocabularyForm} with the phrase and its surrounding sentences as the example. Tag suggestions come only from the learner's own tags. \textsf{:VocabularyControl} creates the \textsf{:VocabularyEntry} in the current workspace and links it to existing or new \textsf{:VocabularyTag} objects in one transaction. If the workspace is not visible or a tag belongs to another account, nothing is saved and the draft stays open (5a). Editing an existing entry keeps its identity (1a).
+
+\begin{figure}[H]\centering\sdfigure{S6-2}
+\caption[Sequence S6b. Study vocabulary]{Studying entries from every workspace.}\label{fig:seq-S6b}
+\end{figure}
+
+The dashboard lists the learner's entries from every workspace, filtered by tag. Including or excluding an entry changes only its study flag. A study session uses the active entries in the current filter; turning cards is handled by the view alone.
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S6]{\pageref*{uc:S6}}\hfill Activity on p.~\hyperref[act:S6]{\pageref*{act:S6}}\par}
+
+\Needspace{17.3cm}
+\phantomsection\label{seq:S7}\pdfbookmark[3]{S7 Organize writing boxes}{seq-S7}
+
+\subsubsection{S7\quad Organize writing boxes}
+
+\begin{figure}[H]\centering\sdfigure{S7}
+\caption[Sequence S7. Organize writing boxes]{Adding or moving a writing box.}\label{fig:seq-S7}
+\end{figure}
+
+\textsf{:WritingEditor} ignores a request for a 31st box and a second change while one is pending (2a, 2b). \textsf{:WorkspaceControl} accepts the change only from the lease holder; \textsf{:Workspace} then inserts or moves the box and renumbers every position in one transaction. The editor merges the returned order by box ID and keeps any text typed in the meantime. A lost lease, the box limit or an unknown box leaves the saved order unchanged (4a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S7]{\pageref*{uc:S7}}\hfill Activity on p.~\hyperref[act:S7]{\pageref*{act:S7}}\par}
+
+\Needspace{20.4cm}
+\phantomsection\label{seq:S8}\pdfbookmark[3]{S8 Request AI feedback}{seq-S8}
+
+\subsubsection{S8\quad Request AI feedback}
+
+\begin{figure}[H]\centering\sdfigure{S8-1}
+\caption[Sequence S8a. Submit a review request]{Admitting a review request and creating a pending job.}\label{fig:seq-S8a}
+\end{figure}
+
+The request is admitted only after the current draft has been saved (S14a). \textsf{:FeedbackControl} checks the subscription, the credit balance, the word and request limits, that the learner still holds the editing lease and that the box has no active review (3a). It then creates a pending \textsf{:FeedbackJob} with a copy of the saved draft, returns the job ID at once and continues asynchronously with \texttt{processReview()}.
+
+\begin{figure}[H]\centering\sdfigure{S8-2}
+\caption[Sequence S8b. Generate the review]{Generating the review asynchronously through the AI provider.}\label{fig:seq-S8b}
+\end{figure}
+
+A Task~1 review uses two passes and a Task~2 review three. Failed attempts within a pass are retried under the rule of NFR-R4 shown in the inner loop. The worker attempts to record every attempt for usage reporting (P1). The first pass sends the draft and, if selected, the question; each later pass refines the previous pass's review. \textsf{:FeedbackPanel} shows progress as each pass starts. A refusal, or the lack of a usable reply, ends the job with an error and no charge (4a).
+
+\begin{figure}[H]\centering\sdfigure{S8-3}
+\caption[Sequence S8c. Settle the review]{Settling the review: re-checks, edits, comments and charge together.}\label{fig:seq-S8c}
+\end{figure}
+
+Settlement re-checks that the job is still running, that the saved draft still matches the submitted copy and that the requester is still a member. Only then are the reviewed text, comments and overall remark written to the \textsf{:WritingBox}, replacing all comments on the box, including other members' comments, and its previous overall remark; the learner is charged for the successful calls and the job completed, all in one transaction. For a running job, a changed draft or lost access discards the review without a charge. A job that was already aborted keeps its status and draft, and its recorded usage is settled as in S16 (6a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S8]{\pageref*{uc:S8}}\hfill Activity on p.~\hyperref[act:S8]{\pageref*{act:S8}}\par}
+
+\Needspace{17.2cm}
+\phantomsection\label{seq:S9}\pdfbookmark[3]{S9 Accept or reject suggested edits}{seq-S9}
+
+\subsubsection{S9\quad Accept or reject suggested edits}
+
+\begin{figure}[H]\centering\sdfigure{S9}
+\caption[Sequence S9. Accept or reject suggested edits]{Resolving one tracked edit and saving the result in order.}\label{fig:seq-S9}
+\end{figure}
+
+Tracked edits are marks inside the writing box, so \textsf{:AnnotationControl} applies the decision to the draft: accepting an insertion keeps the words and rejecting it removes them, while the opposite holds for a deletion. The revised draft is saved through \textsf{:DocumentSaveControl} after earlier saves of the same box and only while the learner holds the lease. Cancelling leaves the mark open (4a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S9]{\pageref*{uc:S9}}\hfill Activity on p.~\hyperref[act:S9]{\pageref*{act:S9}}\par}
+
+\Needspace{18.1cm}
+\phantomsection\label{seq:S10}\pdfbookmark[3]{S10 Ask about a correction}{seq-S10}
+
+\subsubsection{S10\quad Ask about a correction}
+
+\begin{figure}[H]\centering\sdfigure{S10-1}
+\caption[Sequence S10a. Open or start a conversation]{Reopening a private conversation or starting a new one.}\label{fig:seq-S10a}
+\end{figure}
+
+Conversations belong to one learner and one writing box. Reopening an earlier conversation loads its messages. Starting a new one requires workspace membership and creates a separate conversation object, shown as \textsf{new:Conversation} to distinguish it from the earlier one.
+
+\begin{figure}[H]\centering\sdfigure{S10-2}
+\caption[Sequence S10b. Send a question]{Checking and saving the question before the reply is requested.}\label{fig:seq-S10b}
+\end{figure}
+
+\textsf{:ChatControl} checks that the learner owns the conversation and has an active subscription, that the conversation has fewer than 30 learner questions, that the question has at most 400 words and stays within the request limits, and that enough credits remain (3a). It saves the question with the attached edits and the context of the draft, then requests the reply (S10c). The panel distinguishes a confirmed reply from a lost connection (7a).
+
+\begin{figure}[H]\centering\sdfigure{S10-3}
+\caption[Sequence S10c. Stream and save the reply]{Streaming the reply and saving it with its charge.}\label{fig:seq-S10c}
+\end{figure}
+
+Older messages may first be summarised; if summarising fails, the earlier summary is kept. Each part of the answer is passed to the panel as it arrives. \textsf{:Conversation} saves the reply, the updated summary and the charge together under a reply ID chosen in advance, so a repeated save cannot charge twice. A reply cut off part-way is kept as incomplete (5a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S10]{\pageref*{uc:S10}}\hfill Activity on p.~\hyperref[act:S10]{\pageref*{act:S10}}\par}
+
+\Needspace{22.3cm}
+\phantomsection\label{seq:S11}\pdfbookmark[3]{S11 Manage workspace contributors}{seq-S11}
+
+\subsubsection{S11\quad Manage workspace contributors}
+
+\begin{figure}[H]\centering\sdfigure{S11-1}
+\caption[Sequence S11a. Add contributors]{Adding contributors, each with an invitation notice.}\label{fig:seq-S11a}
+\end{figure}
+
+Only the owner can add contributors. The form keeps the workspace to at most three members; this limit is enforced in the form only. Each new \textsf{:Membership} and its invitation \textsf{:Notification} are saved together, but each addition is a separate transaction: if one fails, the earlier ones remain and the owner retries the rest (6a).
+
+\begin{figure}[H]\centering\sdfigure{S11-2}
+\caption[Sequence S11b. Remove a contributor]{Removing a contributor and withdrawing the invitation.}\label{fig:seq-S11b}
+\end{figure}
+
+Removing a contributor withdraws the invitation notice and destroys the \textsf{:Membership}. An ordinary former contributor can no longer open the workspace, even with a saved link (3a); an administrator keeps read-only access (P3).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S11]{\pageref*{uc:S11}}\hfill Activity on p.~\hyperref[act:S11]{\pageref*{act:S11}}\par}
+
+\Needspace{22.8cm}
+\phantomsection\label{seq:S12}\pdfbookmark[3]{S12 Return to saved work}{seq-S12}
+
+\subsubsection{S12\quad Return to saved work}
+
+\begin{figure}[H]\centering\sdfigure{S12}
+\caption[Sequence S12. Return to saved work]{Loading the selected dashboard tab first.}\label{fig:seq-S12}
+\end{figure}
+
+\textsf{:DashboardControl} reuses a list fetched a few seconds earlier or joins a request already in progress; otherwise it checks that the same account is still signed in and reads the list for the selected tab. A failed first load offers Retry, while a failed refresh keeps the previous list (3a, 4a). After the visible list has loaded, the other tabs are preloaded one at a time.
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S12]{\pageref*{uc:S12}}\hfill Activity on p.~\hyperref[act:S12]{\pageref*{act:S12}}\par}
+
+\Needspace{16.6cm}
+\phantomsection\label{seq:S13}\pdfbookmark[3]{S13 Draft and save a plan}{seq-S13}
+
+\subsubsection{S13\quad Draft and save a plan}
+
+\begin{figure}[H]\centering\sdfigure{S13}
+\caption[Sequence S13. Draft and save a plan]{Saving a planning note after a pause or when the learner leaves it.}\label{fig:seq-S13}
+\end{figure}
+
+Typing restarts a 1.2-second delay. When it expires, or the learner leaves the note, \textsf{:PlanEditor} sends the latest Markdown to \textsf{:DocumentSaveControl}, which saves it after any earlier save of the same note and only for the lease holder. If saving fails, the text stays in the browser for a retry (6a). Adding a note uses the box change of S7, with at most ten planning boxes (1a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S13]{\pageref*{uc:S13}}\hfill Activity on p.~\hyperref[act:S13]{\pageref*{act:S13}}\par}
+
+\Needspace{15.7cm}
+\phantomsection\label{seq:S14}\pdfbookmark[3]{S14 Save writing and leave}{seq-S14}
+
+\subsubsection{S14\quad Save writing and leave}
+
+\begin{figure}[H]\centering\sdfigure{S14-1}
+\caption[Sequence S14a. Save edits in order]{Saving each change in order while the learner edits.}\label{fig:seq-S14a}
+\end{figure}
+
+Each save carries a copy of the document. Changes to one box are saved in the order they were made, while different boxes save independently. A save succeeds only for the lease holder. When it fails, the latest text stays marked as unsaved in the browser, and the editor offers a retry (3a).
+
+\begin{figure}[H]\centering\sdfigure{S14-2}
+\caption[Sequence S14b. Leave the workspace]{Final save and release of the lease when the learner leaves.}\label{fig:seq-S14b}
+\end{figure}
+
+On leaving, \textsf{:WritingEditor} flushes pending edits and \textsf{:EditingLeaseControl} waits for the queued saves. It then verifies the lease, writes the remaining changes and releases the lease as one transaction. If any write is rejected, the writes of this request are undone, earlier saves stay committed and the lease stays with the learner until it expires; because the editor has closed, the failure is only logged (6a). Waiting members can then acquire the lease (S4b).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S14]{\pageref*{uc:S14}}\hfill Activity on p.~\hyperref[act:S14]{\pageref*{act:S14}}\par}
+
+\Needspace{19.5cm}
+\phantomsection\label{seq:S15}\pdfbookmark[3]{S15 Read notifications}{seq-S15}
+
+\subsubsection{S15\quad Read notifications}
+
+\begin{figure}[H]\centering\sdfigure{S15}
+\caption[Sequence S15. Read notifications]{Reading the inbox and opening a notice.}\label{fig:seq-S15}
+\end{figure}
+
+The inbox shows the unread count and recent notices. Selecting a notice marks it read. An announcement is read through \textsf{:NotificationControl}, while a workspace or task link is opened through S4b or the task page, which check the learner's current access (5a). Marking every notice read is a single operation (3a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S15]{\pageref*{uc:S15}}\hfill Activity on p.~\hyperref[act:S15]{\pageref*{act:S15}}\par}
+
+\Needspace{14.9cm}
+\phantomsection\label{seq:S16}\pdfbookmark[3]{S16 Stop an active review}{seq-S16}
+
+\subsubsection{S16\quad Stop an active review}
+
+\begin{figure}[H]\centering\sdfigure{S16}
+\caption[Sequence S16. Stop an active review]{Cancelling a review that is pending or running.}\label{fig:seq-S16}
+\end{figure}
+
+\textsf{:FeedbackControl} marks the job as aborted only if it is still pending or running and belongs to the requester; otherwise the job is left unchanged (3a). The request is only acknowledged: it does not wait for the provider. If a worker was running the job, the worker's next status check finds the job aborted, and the calls already recorded are charged; a job stopped before processing started has no provider usage. The browser learns the final state separately, and if the review finished first, the learner sees the completed review (4a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:S16]{\pageref*{uc:S16}}\hfill Activity on p.~\hyperref[act:S16]{\pageref*{act:S16}}\par}
+
+\Needspace{21.1cm}
+\subsection{Collaboration}
+
+\phantomsection\label{seq:R1}\pdfbookmark[3]{R1 Review a shared draft}{seq-R1}
+
+\subsubsection{R1\quad Review a shared draft}
+
+\begin{figure}[H]\centering\sdfigure{R1}
+\caption[Sequence R1. Review a shared draft]{A contributor attaches a comment to a passage.}\label{fig:seq-R1}
+\end{figure}
+
+The contributor holds the lease after opening the workspace (S4b). Choosing Comment marks the passage in the editor and opens the composer in \textsf{:CommentTray}. \textsf{:AnnotationControl} creates the \textsf{:Comment} with its author, box and quoted passage, and saves the marked draft through \textsf{:DocumentSaveControl}. If the comment cannot be saved or the contributor cancels, the mark is removed (5a). A reviewer may instead propose tracked edits, which the editor resolves in S9 (3a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:R1]{\pageref*{uc:R1}}\hfill Activity on p.~\hyperref[act:R1]{\pageref*{act:R1}}\par}
+
+\Needspace{19.5cm}
+\phantomsection\label{seq:R2}\pdfbookmark[3]{R2 Take over editing}{seq-R2}
+
+\subsubsection{R2\quad Take over editing}
+
+\begin{figure}[H]\centering\sdfigure{R2}
+\caption[Sequence R2. Take over editing]{The owner takes the editing lease from a contributor.}\label{fig:seq-R2}
+\end{figure}
+
+Only the owner may take over. \textsf{:EditingLeaseControl} confirms ownership with \textsf{:Workspace}, assigns the lease to the owner and notifies the contributor's view, a second \textsf{:WorkspaceView} object, which then shows that the owner is editing. The owner continues from the last saved version. If the contributor's view misses the notice, its next renewal finds the lease lost and its later saves are refused (5a, step 7). A request from anyone else is refused (4a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:R2]{\pageref*{uc:R2}}\hfill Activity on p.~\hyperref[act:R2]{\pageref*{act:R2}}\par}
+
+\Needspace{21.8cm}
+\subsection{Task maintenance and contributions}
+
+\phantomsection\label{seq:T1}\pdfbookmark[3]{T1 Edit or restore a task version}{seq-T1}
+
+\subsubsection{T1\quad Edit or restore a task version}
+
+\begin{figure}[H]\centering\sdfigure{T1-1}
+\caption[Sequence T1a. Edit a task]{Editing the current version of a task.}\label{fig:seq-T1a}
+\end{figure}
+
+The task author or an administrator edits the current version. \textsf{:TaskRevisionControl} checks permission, the fields and the revision limits; the \textsf{:Task} then relinks its tags and creates the next \textsf{:TaskVersion} in one transaction (5a). Workspaces created earlier keep their own copy of the question.
+
+\begin{figure}[H]\centering\sdfigure{T1-2}
+\caption[Sequence T1b. Restore an earlier version]{Restoring an earlier version as a new version.}\label{fig:seq-T1b}
+\end{figure}
+
+Restoring a version copies its content into a new version: restoring version~2 after version~4 creates version~5, and the history keeps every version. The selected version must belong to this task (3a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:T1]{\pageref*{uc:T1}}\hfill Activity on p.~\hyperref[act:T1]{\pageref*{act:T1}}\par}
+
+\Needspace{21.6cm}
+\phantomsection\label{seq:T2}\pdfbookmark[3]{T2 Propose a task correction}{seq-T2}
+
+\subsubsection{T2\quad Propose a task correction}
+
+\begin{figure}[H]\centering\sdfigure{T2}
+\caption[Sequence T2. Propose a task correction]{Submitting a proposed correction for the author to review.}\label{fig:seq-T2}
+\end{figure}
+
+The proposer must be able to read the task, must not be its author and may have only one pending proposal for it; further limits restrict the number and frequency of proposals (5a, 5b). An eligible proposal is saved as a pending \textsf{:TaskProposal} together with a notification to the task author. The published task stays unchanged.
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:T2]{\pageref*{uc:T2}}\hfill Activity on p.~\hyperref[act:T2]{\pageref*{act:T2}}\par}
+
+\Needspace{20.9cm}
+\phantomsection\label{seq:T3}\pdfbookmark[3]{T3 Accept or decline a task change}{seq-T3}
+
+\subsubsection{T3\quad Accept or decline a task change}
+
+\begin{figure}[H]\centering\sdfigure{T3}
+\caption[Sequence T3. Accept or decline a task change]{Accepting or declining a pending proposal.}\label{fig:seq-T3}
+\end{figure}
+
+A decision requires the author or an administrator, a rate check and a proposal that is still pending (4a). Acceptance reuses \textsf{:TaskRevisionControl}, so the accepted wording becomes a new version exactly as in T1, while a decline changes only the proposal (5a). The proposer is notified in the same transaction, and a failure leaves the proposal pending (5b).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:T3]{\pageref*{uc:T3}}\hfill Activity on p.~\hyperref[act:T3]{\pageref*{act:T3}}\par}
+
+\Needspace{22.9cm}
+\subsection{Administration}
+
+\phantomsection\label{seq:P1}\pdfbookmark[3]{P1 Check AI usage and failed requests}{seq-P1}
+
+\subsubsection{P1\quad Check AI usage and failed requests}
+
+\begin{figure}[H]\centering\sdfigure{P1}
+\caption[Sequence P1. Check AI usage and failed requests]{From usage totals to the individual calls of each review.}\label{fig:seq-P1}
+\end{figure}
+
+\textsf{:UsageReportControl} checks that the user is an administrator before reading any \textsf{:AICallRecord} (2a). The summary groups calls by provider and by user and breaks failures down by reason; selecting a provider or user redraws the chart for that scope. The request list groups calls by review job, so a review that succeeded on its third attempt shows two failed calls and one successful call.
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:P1]{\pageref*{uc:P1}}\hfill Activity on p.~\hyperref[act:P1]{\pageref*{act:P1}}\par}
+
+\Needspace{23.1cm}
+\phantomsection\label{seq:P2}\pdfbookmark[3]{P2 Publish an announcement}{seq-P2}
+
+\subsubsection{P2\quad Publish an announcement}
+
+\begin{figure}[H]\centering\sdfigure{P2}
+\caption[Sequence P2. Publish an announcement]{One announcement and a separate notice for each recipient.}\label{fig:seq-P2}
+\end{figure}
+
+\textsf{:AnnouncementControl} checks the role and the draft, then creates one \textsf{:Announcement}, one \textsf{:Notification} per recipient and the recipient count in one transaction. Cancelling keeps the draft (4a). Because a repeated send creates a second announcement, an administrator whose connection drops checks the history first (5a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:P2]{\pageref*{uc:P2}}\hfill Activity on p.~\hyperref[act:P2]{\pageref*{act:P2}}\par}
+
+\Needspace{19.6cm}
+\phantomsection\label{seq:P3}\pdfbookmark[3]{P3 Observe a workspace for support}{seq-P3}
+
+\subsubsection{P3\quad Observe a workspace for support}
+
+\begin{figure}[H]\centering\sdfigure{P3}
+\caption[Sequence P3. Observe a workspace for support]{Read-only observation without requesting the editing lease.}\label{fig:seq-P3}
+\end{figure}
+
+For an administrator who is not a member, \textsf{:WorkspaceControl} reads the documents and the current holder of the lease without requesting it, so the member keeps editing undisturbed. The view hides the editing controls and shows each saved change as it arrives. An administrator who is a member follows S4b (2a); anyone else is denied (3a).
+
+\nopagebreak{\sffamily\footnotesize Case on p.~\hyperref[uc:P3]{\pageref*{uc:P3}}\hfill Activity on p.~\hyperref[act:P3]{\pageref*{act:P3}}\par}
+
+\subsection{Consistency with the structural model}\label{sec:seq-consistency}
+
+The interaction diagrams were compared with the structural model. Every object in the diagrams belongs to a class in Tables~\ref{tab:seq-boundaries}--\ref{tab:seq-entities}, every class there takes part in at least one diagram, and every call received by an analysis object corresponds to an operation of the receiving class with the same name and parameters. In Figure~\ref{fig:seq-S8b}, for example, \texttt{requestReview(input)} is an operation of \textsf{AIProviderInterface}; the message \texttt{generate(prompt, text)} goes to the AI provider, an actor, and dashed replies return results, so neither is an operation of the model. Each sender is a class whose responsibility includes the request, and no message runs between an actor and a control or entity object, or from an entity to a boundary or control object.
+
+The messages also show which classes must know each other (slide~70). A message alone needs only a temporary dependency; an association is proposed where one object retains a link to another. Between entities there are six such associations: a \textsf{Task} keeps its \textsf{Tag} and \textsf{TaskVersion} objects, a \textsf{Profile} its \textsf{CreditTransaction} objects, a \textsf{VocabularyEntry} its \textsf{VocabularyTag} objects, a \textsf{Conversation} the \textsf{Profile} it charges, and a \textsf{Workspace} its \textsf{WritingBox} objects. A \textsf{WritingBox} also keeps its conversations and review jobs, which \texttt{conversationsOf()} and \texttt{hasActiveReview()} query, and each \textsf{FeedbackJob} retains its attempts as \textsf{AICallRecord} objects. By contrast, \textsf{:FeedbackControl} uses the provider interface only for one request, which is a dependency.
+
+The analysis classes are not meant to match the design classes one to one. Section~\ref{sec:design-trace} traces every analysis class to the design classes that realize it (Table~\ref{tab:trace-analysis}) and records where a responsibility was split, merged or renamed during design.
+
+When the learner requests feedback, for example, the panel asks \textsf{FeedbackControl} to start a review. \textsf{FeedbackControl} checks the subscription and the editing lease before it creates a job. Table~\ref{tab:trace-analysis} shows how the design divides this work among several classes.

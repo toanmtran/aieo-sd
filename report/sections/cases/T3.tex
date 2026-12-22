@@ -1,0 +1,42 @@
+\phantomsection\label{uc:T3}\pdfbookmark[3]{T3 Accept or decline a task change}{uc-T3}
+{\sffamily\large\bfseries T3\enspace Accept or decline a task change\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{T3} & \textbf{Accept or decline a task change}\\\midrule[0.25pt]
+\thead{Actor} & Task maintainer\\\midrule[0.25pt]
+\thead{Usage} & Review a proposed correction and decide whether to publish it.\\\midrule[0.25pt]
+\thead{Activation event} & The task creator or an administrator opens a pending request.\\\midrule[0.25pt]
+\thead{Preconditions} & The proposal concerns the selected task. Only the learner who created the task or an administrator can decide on it.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Task maintainer & Open the pending request on the task page, or from the notification sent to the task author.\\\midrule[0.25pt]
+2 & System & Show the differences between the current question and the proposed version.\\\midrule[0.25pt]
+3 & Task maintainer & Compare the wording, tags and diagram and choose Accept or Decline.\\\midrule[0.25pt]
+4 & System & Check that the reviewer has permission, is within the request limit and is reviewing a proposal that is still pending.\\\midrule[0.25pt]
+5 & System & On acceptance, save the revised question, tags, version and decision in one transaction.\\\midrule[0.25pt]
+6 & System & Show the decision, refresh the task if accepted and notify the proposer.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+4a & Reject unauthorized or rate-limited requests. If the proposal is no longer pending, show an error and keep the existing decision.\\\midrule[0.25pt]
+5a & On decline, record the decision, reviewer and time. Keep the question and its history unchanged. Continue at step 6.\\\midrule[0.25pt]
+5b & If the new version cannot be saved, leave the proposal pending and keep the current question.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} An accepted proposal becomes a new version of the question. A declined proposal leaves the question and its history unchanged.\par}
+
+\smallskip{\sffamily\footnotesize FR3\hfill Activity on p.~\hyperref[act:T3]{\pageref*{act:T3}}\qquad Sequence on p.~\hyperref[seq:T3]{\pageref*{seq:T3}}\par}

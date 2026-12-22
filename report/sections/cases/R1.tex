@@ -1,0 +1,43 @@
+\phantomsection\label{uc:R1}\pdfbookmark[3]{R1 Review a shared draft}{uc-R1}
+{\sffamily\large\bfseries R1\enspace Review a shared draft\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{R1} & \textbf{Review a shared draft}\\\midrule[0.25pt]
+\thead{Actor} & Workspace contributor\\\midrule[0.25pt]
+\thead{Usage} & Comment on a passage in a peer's draft or suggest an edit.\\\midrule[0.25pt]
+\thead{Activation event} & A contributor follows a workspace invitation or a shared entry in My Writing.\\\midrule[0.25pt]
+\thead{Preconditions} & The owner has added the learner as a contributor. The learner needs the editing lease to add comments.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Workspace contributor & Open the shared workspace.\\\midrule[0.25pt]
+2 & System & Check that the reviewer is a member and request the editing lease.\\\midrule[0.25pt]
+3 & Workspace contributor & Read the saved question, select a passage and choose Add comment.\\\midrule[0.25pt]
+4 & System & Link the selected passage to its writing box.\\\midrule[0.25pt]
+5 & Workspace contributor & Enter the explanation and save the comment.\\\midrule[0.25pt]
+6 & System & Record the reviewer as the author of the comment. Mark the passage and show the comment in the tray.\\\midrule[0.25pt]
+7 & Workspace contributor & Leave the workspace so the writer can read the feedback.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If another member is editing, wait for the lease before adding a comment.\\\midrule[0.25pt]
+3a & The reviewer can also propose a tracked edit. The next editor can accept or reject it in S9.\\\midrule[0.25pt]
+5a & If the reviewer cancels, discard the unfinished comment.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The writer can see who commented and which passage the comment refers to.\par}
+
+\smallskip{\sffamily\footnotesize FR5, FR9\hfill Activity on p.~\hyperref[act:R1]{\pageref*{act:R1}}\qquad Sequence on p.~\hyperref[seq:R1]{\pageref*{seq:R1}}\par}

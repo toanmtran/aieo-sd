@@ -1,0 +1,38 @@
+\chapter{Testing}\label{ch:verification}
+\section{How the tests work}
+
+The team tested situations in which students could lose work or pay twice for a review. For example, a student might edit a sentence while the browser is saving it. The student might also change a draft during a review, or lose the connection just after Aieo saves the review and charges the account.
+
+\subsection{Browser and server tests}
+
+The tests use sample responses and simulated AI providers so the team can control when each reply arrives. In one test the browser asks for a progress update. A newer notification arrives before the reply to that request. The test checks that the panel continues to show the newer information.
+
+The 12 automated test suites passed. They cover the editor, task forms, dashboard, feedback, chat, account limits and the handling of incomplete requests. The TypeScript and module dependency checks also passed.
+
+\subsection{Database tests}
+
+The team created a local PostgreSQL database with PGlite and ran the schema and migrations in order. The tests used accounts with different roles to check which records each account could read and change. They also forced errors partway through transactions and checked the records afterward.
+
+In test TC2, the database changed a question and its tags. The test then forced an error while the database was adding the new version to the question's history. When the test read the task again, it found the original question and tags. The database had rolled back both changes.
+
+\clearpage
+\section{Test cases and results}
+\begin{longtable}{L{1.12cm}L{2.83cm}L{5.05cm}L{5.45cm}}
+\caption{Test cases and results}\label{tab:verification-cases}\\
+\toprule\thead{ID}&\thead{Concern}&\thead{Test action}&\thead{Result}\\\midrule\endfirsthead
+\multicolumn{4}{l}{\small\textit{Table \thetable\ continued}}\\\toprule\thead{ID}&\thead{Concern}&\thead{Test action}&\thead{Result}\\\midrule\endhead
+TC1 & Private tasks & Try to start a workspace from a private task belonging to another user. & Aieo refused access before copying the question or adding a member.\\
+TC2 & Task revision & Cause an error while adding a version to the history. & The question and tags kept their earlier values.\\
+TC3 & Final save & Make one document fail during a final save of several boxes. & The database rolled back all writes in the failed final-save request. Earlier committed saves remained, and the editor kept the lease.\\
+TC4 & Late feedback & Change the saved draft while the review is running, then settle the review. & Settlement returned an error. The newer text stayed, and no charge was made.\\
+TC5 & Cancellation & Stop a review. Send a late successful result, then settle the recorded usage twice. & The job stayed cancelled and the draft unchanged. The two settlements produced one ledger entry.\\
+TC6 & Chat reply & Force the save to fail, then retry with the same reply ID. & The first attempt saved no reply, summary or charge. The retry charged the learner once.\\
+TC7 & Save order & Delay one save, queue a later edit and make the later save fail. & The requests ran in order. The latest edit stayed available for another attempt.\\
+TC8 & Closing a view & Close a workspace before the server replies. Close a review panel during a review. & The late reply left the workspace closed. The browser stopped listening for updates.\\
+TC9 & Dashboard & Fail the first load, then fail a refresh. Deliver an older list after an edit. & The first load showed an error. The failed refresh kept the list. The old reply had no effect.\\
+TC10 & Input checks & Send invalid fields, a redirect to another site and HTML with a script. & Aieo refused the invalid fields and redirect. The displayed text contained no script.\\
+TC11 & Changing providers & Simulate two failed Venice calls and a successful OpenRouter reply. & The worker recorded three attempts and submitted the successful reply for saving.\\
+TC12 & Late updates & Delay a status check until a newer update arrives. In a second test, drop the final notification. & The display stayed at \emph{writing}. A later check retrieved the missing review.\\
+TC13 & Two edits & Use the same draft object for two edits. Let the first save succeed and the second fail. & Each command sent its own text. The browser kept the second edit for a retry.\\\bottomrule
+\end{longtable}
+\FloatBarrier

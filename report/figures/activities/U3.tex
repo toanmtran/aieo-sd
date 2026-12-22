@@ -1,0 +1,27 @@
+\begin{swimlane}{Learner/6.3,Aieo/8.8}{U3\quad Sign out}{A learner has an active browser session.}{A successful sign-out ends local access to the account.}
+\node[start] (zero) at (3.15,-0.54) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.57) {Open the menu and choose an action};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.34) {Check the selected action};
+\node[decision] (gate) at (10.7,-3.45) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.45) {Keep working};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.82) {Clear the saved profile};
+\node[act,text width=4.25cm] (process) at (10.7,-6.02) {Request sign-out\\from Supabase};
+\node[act,text width=4.25cm] (result) at (10.7,-7.50) {Go home when the call returns};
+\node[decision] (outcome) at (3.15,-7.50) {};
+\node[act,text width=4.25cm] (alternative) at (3.15,-8.71) {Reload and check whether\\the session is still open};
+\node[end] (final) at (3.15,-9.80) {};
+\node[end] (done) at (5.65,-6.68) {};
+\draw[flow] (zero)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[menu closed]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[sign out]}(proceed.north);
+\draw[flow] (proceed)--(process);
+\draw[flow] (process)--(result);
+\draw[flow] (result)--(outcome);
+\draw[flow] (outcome.north) |- node[guard,above,pos=.72]{[signed out]} (done.west);
+\draw[flow] (outcome)--node[guard,right]{[uncertain]}(alternative);
+\draw[flow] (alternative)--(final);
+\node[end] (stop1) at (3.15,-4.44) {};
+\draw[flow] (fail)--(stop1);
+\end{swimlane}

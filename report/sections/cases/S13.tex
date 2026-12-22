@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S13}\pdfbookmark[3]{S13 Draft and save a plan}{uc-S13}
+{\sffamily\large\bfseries S13\enspace Draft and save a plan\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S13} & \textbf{Draft and save a plan}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Outline an argument or note trends in a chart before drafting the response.\\\midrule[0.25pt]
+\thead{Activation event} & The editor opens a planning box or adds a note to an existing plan.\\\midrule[0.25pt]
+\thead{Preconditions} & The workspace content has loaded and the learner holds the editing lease.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Open the plan and select a note to edit.\\\midrule[0.25pt]
+2 & System & Show the note as editable Markdown and place the cursor in it.\\\midrule[0.25pt]
+3 & Learner & Enter the main claim, supporting ideas or comparisons.\\\midrule[0.25pt]
+4 & System & Update the draft in the browser and schedule a save after 1.2 seconds of inactivity.\\\midrule[0.25pt]
+5 & Learner & Leave the text area to review the rendered note.\\\midrule[0.25pt]
+6 & System & Save the latest text under the planning box ID and display the formatted outline.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+1a & If the learner needs another note, add a planning box. A workspace can contain up to ten.\\\midrule[0.25pt]
+4a & If the learner types again during the delay, restart the timer and keep the latest text.\\\midrule[0.25pt]
+6a & If the save fails, keep the Markdown in the browser so the learner can retry.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The learner can reopen the formatted plan beside the response. Editing the plan leaves the response unchanged.\par}
+
+\smallskip{\sffamily\footnotesize FR4\hfill Activity on p.~\hyperref[act:S13]{\pageref*{act:S13}}\qquad Sequence on p.~\hyperref[seq:S13]{\pageref*{seq:S13}}\par}

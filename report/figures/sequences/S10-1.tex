@@ -1,0 +1,85 @@
+\begin{tikzpicture}[sd]
+% sd S10a Open or start a conversation  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-14.900);
+\draw[sdframe,fill=white] (0,0) -- (4.627,0) -- (4.627,-0.26) -- (4.467,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S10a\enspace Open or start a conversation};
+\sdActorIcon{1.445}{-0.980}
+\node[sdname] at (1.445,-1.380) {Learner};
+\sdBoundaryIcon{4.144}{-0.980}
+\node[sdname] at (4.144,-1.380) {{\underline{:ChatPanel}}};
+\sdControlIcon{6.911}{-0.980}
+\node[sdname] at (6.911,-1.380) {{\underline{:ChatControl}}};
+\sdEntityIcon{9.446}{-0.980}
+\node[sdname] at (9.446,-1.380) {{\underline{:WritingBox}}};
+\sdEntityIcon{11.338}{-0.980}
+\node[sdname] at (11.338,-1.380) {{\underline{:Membership}}};
+\sdEntityIcon{13.230}{-0.980}
+\node[sdname] at (13.230,-1.380) {{\underline{:Conversation}}};
+\sdEntityIcon{15.122}{-12.340}
+\node[sdname] at (15.122,-12.740) {{\underline{new}}\\{\underline{:Conversation}}};
+\draw[sdlife] (1.445,-1.730) -- (1.445,-14.780);
+\draw[sdlife] (4.144,-1.730) -- (4.144,-14.780);
+\draw[sdlife] (6.911,-1.730) -- (6.911,-14.780);
+\draw[sdlife] (9.446,-1.730) -- (9.446,-14.780);
+\draw[sdlife] (11.338,-1.730) -- (11.338,-14.780);
+\draw[sdlife] (13.230,-1.730) -- (13.230,-14.780);
+\draw[sdlife] (15.122,-13.420) -- (15.122,-14.780);
+\draw[sdframe] (6.571,-11.330) rectangle (15.800,-13.620);
+\draw[sdframe] (1.105,-5.150) rectangle (15.920,-14.420);
+\draw[sdsep] (1.105,-8.560) -- (15.920,-8.560);
+\draw[sdbar] (9.356,-3.900) rectangle (9.536,-4.350);
+\draw[sdbar] (6.821,-3.080) rectangle (7.001,-4.660);
+\draw[sdbar] (4.054,-2.260) rectangle (4.234,-4.970);
+\draw[sdbar] (13.140,-7.350) rectangle (13.320,-7.800);
+\draw[sdbar] (6.821,-6.840) rectangle (7.001,-8.110);
+\draw[sdbar] (4.054,-6.020) rectangle (4.234,-8.420);
+\draw[sdbar] (11.248,-10.700) rectangle (11.428,-11.150);
+\draw[sdbar] (6.821,-10.190) rectangle (7.001,-13.930);
+\draw[sdbar] (4.054,-9.370) rectangle (4.234,-14.240);
+\draw[sdbar] (1.355,-2.050) rectangle (1.535,-14.550);
+\draw[sdframe,fill=white] (6.571,-11.330) -- (7.317,-11.330) -- (7.317,-11.530) -- (7.197,-11.650) -- (6.571,-11.650) -- cycle;
+\node[sdop,anchor=west] at (6.661,-11.490) {opt};
+\node[sdguard,anchor=north west,align=left] at (7.437,-11.365) {[member]};
+\draw[sdframe,fill=white] (1.105,-5.150) -- (1.763,-5.150) -- (1.763,-5.350) -- (1.643,-5.470) -- (1.105,-5.470) -- cycle;
+\node[sdop,anchor=west] at (1.195,-5.310) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.883,-5.185) {[learner reopens an earlier conversation]};
+\node[sdguard,anchor=north west,align=left] at (1.883,-8.625) {[learner starts a new conversation]};
+\draw[sdsync] (1.535,-2.260) -- (4.054,-2.260);
+\draw[sdsync] (4.234,-3.080) -- (6.821,-3.080);
+\draw[sdsync] (7.001,-3.900) -- (9.356,-3.900);
+\draw[sdreply] (9.356,-4.350) -- (7.001,-4.350);
+\draw[sdreply] (6.821,-4.660) -- (4.234,-4.660);
+\draw[sdreply] (4.054,-4.970) -- (1.535,-4.970);
+\draw[sdsync] (1.535,-6.020) -- (4.054,-6.020);
+\draw[sdsync] (4.234,-6.840) -- (6.821,-6.840);
+\draw[sdsync] (7.001,-7.350) -- (13.140,-7.350);
+\draw[sdreply] (13.140,-7.800) -- (7.001,-7.800);
+\draw[sdreply] (6.821,-8.110) -- (4.234,-8.110);
+\draw[sdreply] (4.054,-8.420) -- (1.535,-8.420);
+\draw[sdsync] (1.535,-9.370) -- (4.054,-9.370);
+\draw[sdsync] (4.234,-10.190) -- (6.821,-10.190);
+\draw[sdsync] (7.001,-10.700) -- (11.248,-10.700);
+\draw[sdreply] (11.248,-11.150) -- (7.001,-11.150);
+\draw[sdcreate] (7.001,-12.340) -- (14.812,-12.340);
+\draw[sdreply] (6.821,-13.930) -- (4.234,-13.930);
+\draw[sdreply] (4.054,-14.240) -- (1.535,-14.240);
+\node[sdmsg,anchor=south] at (2.795,-2.225) {openChat(box)};
+\node[sdmsg,anchor=south] at (5.528,-3.045) {listConversations(\\learner, box)};
+\node[sdmsg,anchor=south] at (8.179,-3.865) {conversationsOf(\\learner)};
+\node[sdmsg,anchor=south] at (8.179,-4.315) {own conversations};
+\node[sdmsg,anchor=south] at (5.528,-4.625) {conversations};
+\node[sdmsg,anchor=south] at (2.795,-4.935) {conversation list};
+\node[sdmsg,anchor=south] at (2.795,-5.985) {select(conversation)};
+\node[sdmsg,anchor=south] at (5.528,-6.805) {openConversation(\\conversation)};
+\node[sdmsg,anchor=south] at (10.071,-7.315) {messages(learner)};
+\node[sdmsg,anchor=south] at (10.071,-7.765) {messages};
+\node[sdmsg,anchor=south] at (5.528,-8.075) {messages};
+\node[sdmsg,anchor=south] at (2.795,-8.385) {earlier messages};
+\node[sdmsg,anchor=south] at (2.795,-9.335) {newConversation()};
+\node[sdmsg,anchor=south] at (5.528,-10.155) {startConversation(\\learner, box)};
+\node[sdmsg,anchor=south] at (9.125,-10.665) {isMember(user, workspace)};
+\node[sdmsg,anchor=south] at (9.125,-11.115) {member?};
+\node[sdmsg,anchor=south] at (10.907,-12.305) {«create»(learner, box)};
+\node[sdmsg,anchor=south] at (5.528,-13.895) {conversation or error};
+\node[sdmsg,anchor=south] at (2.795,-14.205) {empty conversation};
+\end{tikzpicture}

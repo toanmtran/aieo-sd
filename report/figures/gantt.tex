@@ -1,0 +1,30 @@
+% Gantt chart of the proposed schedule (Table tab:delivery). One column per week.
+\begin{tikzpicture}[x=.55cm,y=.62cm,font=\sffamily\scriptsize]
+\def\Lw{5.7}
+% header
+\foreach \w in {1,...,16} {\node at ({\w-.5},.45) {\w};}
+\node[anchor=east] at (0,.45) {\bfseries Week};
+\foreach \s/\a in {1/0,2/2,3/4,4/6,5/8,6/10,7/12,8/14} {\node[font=\sffamily\tiny\bfseries,text=Muted] at ({\a+1},1.05) {Sprint \s};}
+\draw[Rule] (0,0)--(16,0);
+% rows: label, start week, end week
+\foreach \i/\lab/\st/\en in {
+  1/{Collect sample responses; define a useful review}/1/2,
+  2/{Google sign-in, draft storage, AI feedback and chat}/3/4,
+  3/{Task creation, search and chart preview}/5/6,
+  4/{Planning boxes, timer, vocabulary, several boxes}/7/8,
+  5/{Comments, edits and conversations on the draft}/9/10,
+  6/{Review quality, limits, costs and cancellation}/11/12,
+  7/{Dashboard, invitations, task corrections, notices}/13/14,
+  8/Test complete sessions; release and report/15/16} {
+  \node[anchor=east,text width=\Lw cm,align=right] at (-.15,{-\i+.5}) {\lab};
+  \fill[PaleBlue] (0,{-\i}) rectangle (16,{-\i+1});
+  \draw[lineC,fill=Blue!70] ({\st-1},{-\i+.2}) rectangle (\en,{-\i+.8});
+}
+\foreach \w in {0,2,...,16} {\draw[Rule,line width=.3pt] (\w,.15)--(\w,-8);}
+% milestones
+\foreach \w/\i/\lab in {4/2/First review discussed in chat,16/8/Release and report} {
+  \fill[black] (\w,{-\i+.5}) +(0,.22) -- +(.22,0) -- +(0,-.22) -- +(-.22,0) -- cycle;
+}
+\draw[Rule] (0,-8)--(16,-8);
+\node[anchor=north west,font=\sffamily\scriptsize,text width=14.3cm,align=left] at ([xshift=-\Lw cm]-.15,-8.25) {\tikz\draw[lineC,fill=Blue!70] (0,0) rectangle (.45,.22); planned work\qquad \tikz\fill[black] (.11,0)--(.22,.11)--(.11,.22)--(0,.11)--cycle; milestone (end of week 4: first review discussed in chat; end of week 16: release and report)};
+\end{tikzpicture}

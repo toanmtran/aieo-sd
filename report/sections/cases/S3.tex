@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S3}\pdfbookmark[3]{S3 Preview a Task 1 diagram}{uc-S3}
+{\sffamily\large\bfseries S3\enspace Preview a Task 1 diagram\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S3} & \textbf{Preview a Task 1 diagram}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Check that the Task 1 diagram displays the information the learner needs.\\\midrule[0.25pt]
+\thead{Activation event} & The author opens the preview while creating a Task 1 question.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner has entered an image URL or chart code in a Task 1 draft.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Choose whether to use an image link or chart code.\\\midrule[0.25pt]
+2 & System & Prepare a preview of the draft question and diagram.\\\midrule[0.25pt]
+3 & System & Run the chart code in a frame that isolates it from the rest of the page.\\\midrule[0.25pt]
+4 & Learner & Check the axes, labels, units and values against the question.\\\midrule[0.25pt]
+5 & Learner & Correct the source when necessary and inspect the refreshed preview.\\\midrule[0.25pt]
+6 & System & Keep the source in the form until the author submits the task in S2.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+1a & If the author supplies an image link, load the image directly and skip step 3.\\\midrule[0.25pt]
+4a & If the image fails to load or the chart is blank, correct the link or code and try again.\\\midrule[0.25pt]
+5a & The author abandons the form. No new task is published.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The author can edit the question again after checking the preview. The task remains unpublished until the author submits it.\par}
+
+\smallskip{\sffamily\footnotesize FR3, NFR-S5\hfill Activity on p.~\hyperref[act:S3]{\pageref*{act:S3}}\qquad Sequence on p.~\hyperref[seq:S3]{\pageref*{seq:S3}}\par}

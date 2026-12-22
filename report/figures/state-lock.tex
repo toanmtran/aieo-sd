@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\draw[assoc] (0,2.6) rectangle (15.3,-7.7);
+\node[font=\sffamily\footnotesize\bfseries,anchor=west] at (.2,2.2) {stm\quad Editing rights in a workspace};
+\node[start] (s) at (.5,0) {};
+\node[state,text width=2.8cm] (loading) at (3.5,0) {loading};
+\node[state,text width=2.8cm] (acquired) at (11.5,0) {acquired};
+\node[state,text width=2.8cm] (blocked) at (3.5,-4.2) {blocked};
+\node[state,text width=2.8cm] (kicked) at (11.5,-4.2) {kicked};
+\draw[flow] (s)--(loading);
+\draw[flow] (loading)--node[labeltext,above=2pt]{acquire [granted]}(acquired);
+\draw[flow] (loading)--node[labeltext,left=2pt]{acquire [held]}(blocked);
+\draw[flow] (blocked.north east)--(acquired.south west);
+\node[labeltext,align=center] at (6.25,-1.7) {acquire\\{[granted]}};
+\draw[flow] (acquired)--node[labeltext,right=2pt]{renew [ownership lost]}(kicked);
+\draw[flow] (kicked.east)--(14.7,-4.2)--(14.7,1.25)--(11.5,1.25)--(acquired.north);
+\node[labeltext,above=2pt] at (12.8,1.25) {acquire [granted]};
+\node[smallnote,text width=13.5cm,anchor=north west] at (.6,-5.7) {
+Each successful renewal keeps the lease active. A member who cannot obtain the lease\\
+stays blocked or kicked. If the connection fails, the browser displays an error and keeps\\
+the previous state until the database confirms who holds the lease.};
+\end{tikzpicture}

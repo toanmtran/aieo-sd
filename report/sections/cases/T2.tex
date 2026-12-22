@@ -1,0 +1,43 @@
+\phantomsection\label{uc:T2}\pdfbookmark[3]{T2 Propose a task correction}{uc-T2}
+{\sffamily\large\bfseries T2\enspace Propose a task correction\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{T2} & \textbf{Propose a task correction}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Propose a change to another author's question.\\\midrule[0.25pt]
+\thead{Activation event} & The learner chooses to suggest a change to a community question.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in and can open a community task that another learner created. Authors and administrators edit the task directly (T1); built-in tasks accept no proposals.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Read the current question and open the proposal editor.\\\midrule[0.25pt]
+2 & System & Copy the current wording, tags and diagram into the form.\\\midrule[0.25pt]
+3 & Learner & Edit the draft and compare it with the current question.\\\midrule[0.25pt]
+4 & Learner & Submit the request for review.\\\midrule[0.25pt]
+5 & System & Check who submitted the request, whether they can access the task and whether they already have a proposal pending. Check the task type, fields and request limits.\\\midrule[0.25pt]
+6 & System & Save the proposed question and tags as a pending request. Notify the task author.\\\midrule[0.25pt]
+7 & Learner & Check the request status on the task page or dashboard.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & Cancel the proposal to discard the draft without changing the question.\\\midrule[0.25pt]
+5a & If the learner already has a pending request for this task, wait for a decision before submitting another.\\\midrule[0.25pt]
+5b & If the proposal changes the task type or exceeds the request limit, explain why Aieo cannot accept it.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The task author, who has been notified, or an administrator can review the proposal on the task page. The learner can track its progress. The published task keeps its current wording until a reviewer accepts the change.\par}
+
+\smallskip{\sffamily\footnotesize FR3\hfill Activity on p.~\hyperref[act:T2]{\pageref*{act:T2}}\qquad Sequence on p.~\hyperref[seq:T2]{\pageref*{seq:T2}}\par}

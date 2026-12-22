@@ -1,0 +1,102 @@
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Path=fonts/,Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Path=fonts/,Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=.92]
+\setmonofont{texgyrecursor}[Path=fonts/,Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=.85]
+\usepackage[a4paper,left=24mm,right=24mm,top=23mm,bottom=24mm,headheight=22pt,headsep=8mm]{geometry}
+\usepackage{microtype,setspace}
+\setstretch{1.07}
+\usepackage[table]{xcolor}
+\definecolor{Navy}{HTML}{1F3A5F}
+\definecolor{Blue}{HTML}{35658F}
+\definecolor{Teal}{HTML}{167D8D}
+\definecolor{Ink}{HTML}{000000}
+\definecolor{Muted}{HTML}{5B6978}
+\definecolor{Rule}{HTML}{B8C7D5}
+\definecolor{PaleBlue}{HTML}{EEF4FB}
+\definecolor{LaneBlue}{HTML}{DCE5F0}
+\definecolor{PaleTeal}{HTML}{E9F5F3}
+\definecolor{PaleAmber}{HTML}{FFF3D6}
+\definecolor{Amber}{HTML}{9D6916}
+\definecolor{PaleGray}{HTML}{F5F7F9}
+\color{Ink}
+\usepackage{graphicx,array,tabularx,longtable,booktabs,multirow,etoolbox}
+% Compatibility for longtable <= 4.24 with newer LaTeX mark handling.
+% Uses the finite-glue repair described by the package maintainer:
+% https://github.com/latex3/latex2e/issues/1907
+% On newer longtable releases the old token is absent and these are no-ops.
+\makeatletter
+\patchcmd{\LT@output}{\vss}{\vskip 0pt plus \maxdimen minus \normalbaselineskip}{}{}
+\patchcmd{\LT@output}{\vss}{\vskip 0pt plus \maxdimen minus \normalbaselineskip}{}{}
+\makeatother
+\usepackage{enumitem,needspace,float,placeins,amsmath,amssymb}
+\usepackage{titlesec,fancyhdr}
+\usepackage[font={small},labelfont={bf,color=black},textfont={color=black},skip=7pt]{caption}
+\usepackage{subcaption}
+\captionsetup[table]{hypcap=false}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric,shapes.misc,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,bookmarksopen=false,pdfusetitle]{hyperref}
+\hypersetup{pdftitle={Aieo: IELTS Writing Practice with AI Feedback},pdfauthor={Group 6},pdfsubject={IELTS writing practice platform with AI feedback}}
+\usepackage{bookmark}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{7pt}
+\setlength{\LTpost}{7pt}
+\AtBeginEnvironment{longtable}{\small}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\setlist[itemize]{leftmargin=1.5em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=3pt,topsep=4pt}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{black}}{\small\MakeUppercase{\chaptertitlename}\ \thechapter}{5pt}{\fontsize{27}{31}\selectfont}[\vspace{7pt}{\color{Rule}\titlerule}]
+\titlespacing*{\chapter}{0pt}{-8pt}{22pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{black}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{black}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{black}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{7pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+\pretocmd{\section}{\Needspace{7\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{5\baselineskip}}{}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{Muted}AIEO}
+\fancyhead[R]{\sffamily\footnotesize\color{Muted}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\scriptsize\color{Muted}\ReportGroup}
+\fancyfoot[R]{\sffamily\small\color{black}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height\headrulewidth\hfill}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\sffamily\scriptsize\color{Muted}\ReportGroup}\fancyfoot[R]{\sffamily\small\color{black}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\thead}[1]{\textsf{\bfseries\color{black}#1}}
+\newcommand{\code}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\src}[1]{{\footnotesize\color{Muted}\textit{Implementation:} \path{#1}.}}
+\newcommand{\figsource}[1]{{\footnotesize\color{Muted}#1\par}}
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+% Keep a heading with the figure that follows it: measure the drawing and
+% start a new page only if the drawing, its caption and the heading do not fit.
+\newsavebox\needforbox
+\newcommand{\needfor}[2][6]{\sbox\needforbox{#2}\Needspace{\dimexpr\ht\needforbox+\dp\needforbox+#1\baselineskip\relax}}
+\newcommand{\tabref}[1]{Table~\ref{#1}}
+\newtcolorbox{designnote}[1]{colback=PaleBlue,colframe=Rule,boxrule=0.45pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,fonttitle=\sffamily\bfseries,coltitle=black,colbacktitle=LaneBlue,title={#1},before skip=8pt,after skip=9pt,breakable}
+\newtcolorbox{finding}[1]{colback=PaleTeal,colframe=Teal!45,boxrule=0.45pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,fonttitle=\sffamily\bfseries,coltitle=black,colbacktitle=PaleTeal,title={#1},before skip=8pt,after skip=9pt,breakable}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{PaleGray},frame=single,rulecolor=\color{Rule},framerule=0.4pt,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,xleftmargin=3mm,xrightmargin=3mm,aboveskip=8pt,belowskip=8pt}
+\input{diagram-style}
+\newcommand{\optionalcoverrow}[2]{\ifdefempty{#2}{}{#1 & #2\\[3pt]}}
+
+\makeatletter
+\renewcommand*\l@figure{\@dottedtocline{1}{.5em}{3.8em}}
+\let\l@table\l@figure
+\makeatother

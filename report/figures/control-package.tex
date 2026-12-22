@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g0) at (0.0,0.0){\textbf{C02} KeptPerUser\\[2pt]\textbf{C14} Usage reader};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g0.north west) {Dashboard and history};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g1) at (8.35,0.0){\textbf{C01} OAuth callback};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g1.north west) {Identity};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g2) at (0.0,-4.52){\textbf{C04} Project loader\\[2pt]\textbf{C06} Workspace content loader};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g2.north west) {Opening a workspace};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g3) at (8.35,-4.52){\textbf{C05} WorkspaceLock\\[2pt]\textbf{C08} Document save hook\\[2pt]\textbf{C07} Document save queue};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g3.north west) {Editing and saving};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g4) at (0.0,-9.04){\textbf{C09} Comment order in the tray\\[2pt]\textbf{C10} Feedback job observer\\[2pt]\textbf{C11} Feedback worker};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g4.north west) {Comments and feedback};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g5) at (8.35,-9.04){\textbf{C12} PreparedChatTurn};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g5.north west) {Chat replies};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g6) at (0.0,-13.559999999999999){\textbf{C03} Task revision handler};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g6.north west) {Question changes};
+\node[draw=lineC,fill=white,minimum width=6.57cm,minimum height=2.53cm,align=left,text width=6.02cm,inner sep=4pt] (g7) at (8.35,-13.559999999999999){\textbf{C13} NotificationsProvider};
+\node[draw=lineC,fill=LaneBlue,anchor=south west,font=\sffamily\footnotesize\bfseries,minimum height=6mm,inner xsep=6pt] at (g7.north west) {Notifications};
+\draw[dep] (g2)--node[guard,above]{lease}(g3);
+\draw[dep] (g7)--node[guard,above]{status}(g6);
+\end{tikzpicture}

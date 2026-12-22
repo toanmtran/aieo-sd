@@ -1,0 +1,91 @@
+\begin{tikzpicture}[sd]
+% sd P3 Observe a workspace for support  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-16.420);
+\draw[sdframe,fill=white] (0,0) -- (4.873,0) -- (4.873,-0.26) -- (4.713,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace P3\enspace Observe a workspace for support};
+\sdActorIcon{1.357}{-0.980}
+\node[sdname] at (1.357,-1.380) {Administrator};
+\sdBoundaryIcon{3.960}{-0.980}
+\node[sdname] at (3.960,-1.380) {{\underline{:Workspace}}\\{\underline{View}}};
+\sdControlIcon{6.318}{-0.980}
+\node[sdname] at (6.318,-1.380) {{\underline{:Workspace}}\\{\underline{Control}}};
+\sdControlIcon{8.580}{-0.980}
+\node[sdname] at (8.580,-1.380) {{\underline{:EditingLease}}\\{\underline{Control}}};
+\sdEntityIcon{10.171}{-0.980}
+\node[sdname] at (10.171,-1.380) {{\underline{:Profile}}};
+\sdEntityIcon{11.762}{-0.980}
+\node[sdname] at (11.762,-1.380) {{\underline{:Workspace}}};
+\sdEntityIcon{13.401}{-0.980}
+\node[sdname] at (13.401,-1.380) {{\underline{:Membership}}};
+\sdEntityIcon{15.136}{-0.980}
+\node[sdname] at (15.136,-1.380) {{\underline{:EditingLease}}};
+\draw[sdlife] (1.357,-1.730) -- (1.357,-16.300);
+\draw[sdlife] (3.960,-2.040) -- (3.960,-16.300);
+\draw[sdlife] (6.318,-2.040) -- (6.318,-16.300);
+\draw[sdlife] (8.580,-2.040) -- (8.580,-16.300);
+\draw[sdlife] (10.171,-1.730) -- (10.171,-16.300);
+\draw[sdlife] (11.762,-1.730) -- (11.762,-16.300);
+\draw[sdlife] (13.401,-1.730) -- (13.401,-16.300);
+\draw[sdlife] (15.136,-1.730) -- (15.136,-16.300);
+\draw[sdframe] (5.978,-6.720) rectangle (15.576,-10.600);
+\draw[sdframe] (1.017,-11.400) rectangle (5.864,-14.020);
+\draw[sdsep] (1.017,-13.030) -- (5.864,-13.030);
+\draw[sdframe] (3.620,-14.300) rectangle (9.779,-15.940);
+\draw[sdbar] (11.672,-4.210) rectangle (11.852,-4.660);
+\draw[sdbar] (13.311,-5.150) rectangle (13.491,-5.600);
+\draw[sdbar] (10.081,-6.090) rectangle (10.261,-6.540);
+\draw[sdbar] (15.046,-8.410) rectangle (15.226,-8.860);
+\draw[sdbar] (8.490,-7.900) rectangle (8.670,-9.170);
+\draw[sdbar] (11.672,-9.660) rectangle (11.852,-10.420);
+\draw[sdbar] (6.228,-3.700) rectangle (6.408,-11.220);
+\draw[sdbar] (3.870,-2.880) rectangle (4.050,-14.140);
+\draw[sdbar] (3.870,-15.480) rectangle (4.050,-15.780);
+\draw[sdbar] (6.228,-15.360) rectangle (6.408,-15.700);
+\draw[sdbar] (1.267,-2.360) rectangle (1.447,-16.070);
+\draw[sdframe,fill=white] (5.978,-6.720) -- (6.723,-6.720) -- (6.723,-6.920) -- (6.603,-7.040) -- (5.978,-7.040) -- cycle;
+\node[sdop,anchor=west] at (6.068,-6.880) {opt};
+\node[sdguard,anchor=north west,align=left] at (6.843,-6.755) {[administrator who is not a member]};
+\draw[sdframe,fill=white] (1.017,-11.400) -- (1.675,-11.400) -- (1.675,-11.600) -- (1.555,-11.720) -- (1.017,-11.720) -- cycle;
+\node[sdop,anchor=west] at (1.107,-11.560) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.795,-11.435) {[administrator]};
+\node[sdguard,anchor=north west,align=left] at (1.795,-13.095) {[neither member nor administrator]};
+\draw[sdframe,fill=white] (3.620,-14.300) -- (4.497,-14.300) -- (4.497,-14.500) -- (4.377,-14.620) -- (3.620,-14.620) -- cycle;
+\node[sdop,anchor=west] at (3.710,-14.460) {loop};
+\node[sdguard,anchor=north west,align=left] at (4.617,-14.335) {[while observing: a member saves a change]};
+\draw[sdsync] (1.447,-2.880) -- (3.870,-2.880);
+\draw[sdsync] (4.050,-3.700) -- (6.228,-3.700);
+\draw[sdsync] (6.408,-4.210) -- (11.672,-4.210);
+\draw[sdreply] (11.672,-4.660) -- (6.408,-4.660);
+\draw[sdsync] (6.408,-5.150) -- (13.311,-5.150);
+\draw[sdreply] (13.311,-5.600) -- (6.408,-5.600);
+\draw[sdsync] (6.408,-6.090) -- (10.081,-6.090);
+\draw[sdreply] (10.081,-6.540) -- (6.408,-6.540);
+\draw[sdsync] (6.408,-7.900) -- (8.490,-7.900);
+\draw[sdsync] (8.670,-8.410) -- (15.046,-8.410);
+\draw[sdreply] (15.046,-8.860) -- (8.670,-8.860);
+\draw[sdreply] (8.490,-9.170) -- (6.408,-9.170);
+\draw[sdsync] (6.408,-9.660) -- (11.672,-9.660);
+\draw[sdreply] (11.672,-10.420) -- (6.408,-10.420);
+\draw[sdreply] (6.228,-11.220) -- (4.050,-11.220);
+\draw[sdasync] (3.870,-12.890) -- (1.447,-12.890);
+\draw[sdasync] (3.870,-13.840) -- (1.447,-13.840);
+\draw[sdasync] (6.228,-15.480) -- (4.050,-15.480);
+\node[sdmsg,anchor=south] at (2.659,-2.845) {openFromJobList(\\workspace)};
+\node[sdmsg,anchor=south] at (5.139,-3.665) {openWorkspace(\\workspace)};
+\node[sdmsg,anchor=south] at (9.040,-4.175) {find(workspace)};
+\node[sdmsg,anchor=south] at (9.040,-4.625) {workspace or none};
+\node[sdmsg,anchor=south] at (9.859,-5.115) {roleOf(user, workspace)};
+\node[sdmsg,anchor=south] at (9.859,-5.565) {none};
+\node[sdmsg,anchor=south] at (8.244,-6.055) {isAdmin()};
+\node[sdmsg,anchor=south] at (8.244,-6.505) {admin?};
+\node[sdmsg,anchor=south] at (7.449,-7.865) {peekHolder(\\workspace)};
+\node[sdmsg,anchor=south] at (11.858,-8.375) {holder()};
+\node[sdmsg,anchor=south] at (11.858,-8.825) {holder or vacant};
+\node[sdmsg,anchor=south] at (7.449,-9.135) {holder or vacant};
+\node[sdmsg,anchor=south] at (9.040,-9.625) {getDocuments()};
+\node[sdmsg,anchor=south] at (9.040,-10.385) {boxes, plans,\\comments};
+\node[sdmsg,anchor=south] at (5.139,-11.185) {read-only view,\\or denied};
+\node[sdmsg,anchor=south] at (2.659,-12.855) {showReadOnly(\\documents,\\holder, no controls)};
+\node[sdmsg,anchor=south] at (2.659,-13.805) {showDenied()};
+\node[sdmsg,anchor=south] at (5.139,-15.445) {showChange(\\document)};
+\end{tikzpicture}

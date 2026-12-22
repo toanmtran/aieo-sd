@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S6}\pdfbookmark[3]{S6 Collect and study vocabulary}{uc-S6}
+{\sffamily\large\bfseries S6\enspace Collect and study vocabulary\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S6} & \textbf{Collect and study vocabulary}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Save an expression and an example for use in later responses.\\\midrule[0.25pt]
+\thead{Activation event} & The learner selects text in the editor or opens the vocabulary form from a personal list.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in. To link an entry to a workspace, the learner must have access to it.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Select a phrase and open the vocabulary form.\\\midrule[0.25pt]
+2 & System & Copy the selected words into the form and show the learner's tags.\\\midrule[0.25pt]
+3 & Learner & Add an example or a note, choose tags and decide whether to include the phrase in study sessions.\\\midrule[0.25pt]
+4 & System & Send the phrase and selected tags to the server.\\\midrule[0.25pt]
+5 & System & Save the vocabulary entry and its links to tags in one transaction.\\\midrule[0.25pt]
+6 & Learner & Open Vocabulary on the dashboard. Filter the list or study the enabled entries.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+1a & To change an existing entry, open it from the list. Aieo keeps the same entry ID.\\\midrule[0.25pt]
+4a & If the phrase is empty, ask the learner to enter one.\\\midrule[0.25pt]
+5a & If a tag is invalid or belongs to another account, cancel the save. Keep the previous entry and tags.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The expression and its tags appear in the learner's personal list across workspaces. Only the learner can change the entry. If it is linked to a shared workspace, the other members of that workspace can read it there.\par}
+
+\smallskip{\sffamily\footnotesize FR6\hfill Activity on p.~\hyperref[act:S6]{\pageref*{act:S6}}\qquad Sequence on p.~\hyperref[seq:S6]{\pageref*{seq:S6}}\par}

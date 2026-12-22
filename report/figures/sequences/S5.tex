@@ -1,0 +1,74 @@
+\begin{tikzpicture}[sd]
+% sd S5 Time a writing session  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-14.460);
+\draw[sdframe,fill=white] (0,0) -- (3.684,0) -- (3.684,-0.26) -- (3.524,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S5\enspace Time a writing session};
+\sdActorIcon{1.577}{-0.980}
+\node[sdname] at (1.577,-1.380) {Learner};
+\sdBoundaryIcon{6.619}{-0.980}
+\node[sdname] at (6.619,-1.380) {{\underline{:Session}}\\{\underline{Timer}}};
+\sdControlIcon{11.660}{-0.980}
+\node[sdname] at (11.660,-1.380) {{\underline{:SessionTimer}}\\{\underline{Control}}};
+\draw[sdlife] (1.577,-1.730) -- (1.577,-14.340);
+\draw[sdlife] (6.619,-2.040) -- (6.619,-14.340);
+\draw[sdlife] (11.660,-2.040) -- (11.660,-14.340);
+\draw[sdframe] (11.320,-3.280) rectangle (15.736,-4.640);
+\draw[sdframe] (6.279,-6.000) rectangle (12.643,-7.330);
+\draw[sdframe] (1.237,-7.970) rectangle (12.100,-9.910);
+\draw[sdframe] (1.017,-5.440) rectangle (12.863,-10.090);
+\draw[sdsep] (1.017,-7.470) -- (12.863,-7.470);
+\draw[sdframe] (1.237,-10.270) rectangle (12.100,-13.310);
+\draw[sdbar] (11.670,-4.160) rectangle (11.850,-4.460);
+\draw[sdbar] (11.570,-3.080) rectangle (11.750,-4.950);
+\draw[sdbar] (6.529,-2.570) rectangle (6.709,-5.260);
+\draw[sdbar] (6.529,-6.870) rectangle (6.709,-7.170);
+\draw[sdbar] (11.570,-6.750) rectangle (11.750,-7.090);
+\draw[sdbar] (11.570,-9.350) rectangle (11.750,-9.650);
+\draw[sdbar] (6.529,-8.840) rectangle (6.709,-9.750);
+\draw[sdbar] (6.529,-11.140) rectangle (6.709,-11.770);
+\draw[sdbar] (11.570,-11.020) rectangle (11.750,-11.360);
+\draw[sdbar] (11.570,-12.750) rectangle (11.750,-13.050);
+\draw[sdbar] (6.529,-12.240) rectangle (6.709,-13.150);
+\draw[sdbar] (1.487,-2.360) rectangle (1.667,-14.110);
+\draw[sdframe,fill=white] (11.320,-3.280) -- (12.066,-3.280) -- (12.066,-3.480) -- (11.946,-3.600) -- (11.320,-3.600) -- cycle;
+\node[sdop,anchor=west] at (11.410,-3.440) {opt};
+\node[sdguard,anchor=north west,align=left] at (12.186,-3.315) {[minutes is a positive number]};
+\draw[sdframe,fill=white] (6.279,-6.000) -- (7.156,-6.000) -- (7.156,-6.200) -- (7.036,-6.320) -- (6.279,-6.320) -- cycle;
+\node[sdop,anchor=west] at (6.369,-6.160) {loop};
+\node[sdguard,anchor=north west,align=left] at (7.276,-6.035) {[every second while running and time remains]};
+\draw[sdframe,fill=white] (1.237,-7.970) -- (1.982,-7.970) -- (1.982,-8.170) -- (1.862,-8.290) -- (1.237,-8.290) -- cycle;
+\node[sdop,anchor=west] at (1.327,-8.130) {opt};
+\node[sdguard,anchor=north west,align=left] at (2.102,-8.005) {[learner pauses, resumes or stops]};
+\draw[sdframe,fill=white] (1.017,-5.440) -- (1.777,-5.440) -- (1.777,-5.640) -- (1.657,-5.760) -- (1.017,-5.760) -- cycle;
+\node[sdop,anchor=west] at (1.107,-5.600) {par};
+\draw[sdframe,fill=white] (1.237,-10.270) -- (1.982,-10.270) -- (1.982,-10.470) -- (1.862,-10.590) -- (1.237,-10.590) -- cycle;
+\node[sdop,anchor=west] at (1.327,-10.430) {opt};
+\node[sdguard,anchor=north west,align=left] at (2.102,-10.305) {[remaining time reaches zero]};
+\draw[sdsync] (1.667,-2.570) -- (6.529,-2.570);
+\draw[sdsync] (6.709,-3.080) -- (11.570,-3.080);
+\draw[sdsync] (11.750,-3.890) -- (12.270,-3.890) -- (12.270,-4.160) -- (11.850,-4.160);
+\draw[sdreply] (11.570,-4.950) -- (6.709,-4.950);
+\draw[sdreply] (6.529,-5.260) -- (1.667,-5.260);
+\draw[sdasync] (11.570,-6.870) -- (6.709,-6.870);
+\draw[sdsync] (1.667,-8.840) -- (6.529,-8.840);
+\draw[sdasync] (6.709,-9.350) -- (11.570,-9.350);
+\draw[sdasync] (11.570,-11.140) -- (6.709,-11.140);
+\draw[sdasync] (6.529,-11.650) -- (1.667,-11.650);
+\draw[sdsync] (1.667,-12.240) -- (6.529,-12.240);
+\draw[sdasync] (6.709,-12.750) -- (11.570,-12.750);
+\draw[sdframe,fill=white] (6.512,-13.490) -- (11.260,-13.490) -- (11.420,-13.650) -- (11.420,-13.960) -- (6.512,-13.960) -- cycle;
+\draw[sdframe] (11.260,-13.490) -- (11.260,-13.650) -- (11.420,-13.650);
+\node[sdtext,anchor=west,align=left] at (6.652,-13.725) {\{runs in the browser; the draft stays open\}};
+\node[sdmsg,anchor=south] at (4.098,-2.535) {start(minutes)};
+\node[sdmsg,anchor=south] at (9.140,-3.045) {start(minutes)};
+\node[sdmsg,anchor=west] at (12.350,-4.025) {setRemaining(minutes × 60)};
+\node[sdmsg,anchor=south] at (9.140,-4.915) {started, or ignored};
+\node[sdmsg,anchor=south] at (4.098,-5.225) {countdown shown};
+\node[sdmsg,anchor=south] at (9.140,-6.835) {showRemaining(time)};
+\node[sdmsg,anchor=south] at (4.098,-8.805) {changeState(action)};
+\node[sdmsg,anchor=south] at (9.140,-9.315) {changeState(action)};
+\node[sdmsg,anchor=south] at (9.140,-11.105) {showTimeUp()};
+\node[sdmsg,anchor=south] at (4.098,-11.615) {alert("Time's up")};
+\node[sdmsg,anchor=south] at (4.098,-12.205) {acknowledge()};
+\node[sdmsg,anchor=south] at (9.140,-12.715) {reset()};
+\end{tikzpicture}

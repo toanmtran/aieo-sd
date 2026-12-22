@@ -1,0 +1,43 @@
+% State machine of M_FeedbackJob (status and progress) -- hand-drawn.
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2.1mm,width=1.6mm]}]
+\tikzset{tr/.style={uline,->},lab/.style={tlabel,align=left}}
+% ---------------------------------------------------------------- top
+\node[uinit] (i0) at (.3,-.45) {};
+\node[ustate,minimum width=2.4cm] (pend) at (5.4,-.45) {Pending};
+\draw[tr] (i0) -- node[lab,above=1pt,align=center]{start(box, options)\\/ copy saved draft} (pend);
+% ---------------------------------------------------------------- Running (composite)
+\node[ucomposite,minimum width=13.6cm,minimum height=6.15cm,anchor=north west] (run) at (1.2,-2.15) {};
+\node[font=\ufont\bfseries,anchor=north west] at (1.35,-2.2) {Running};
+\draw[uline] (1.2,-2.65) -- (14.8,-2.65);
+\node[font=\ufont,anchor=north west,align=left] at (1.35,-2.7) {heartbeat() / heartbeatAt := now \quad(every 10\,s while the worker runs the job)};
+\node[uinit] (i1) at (1.55,-5.0) {};
+\node[ustate,minimum width=2.3cm] (start) at (4.0,-5.0) {Starting pass \textit{n}};
+\node[ustate,minimum width=2.3cm] (write) at (10.0,-5.0) {Writing pass \textit{n}};
+\node[ustate,minimum width=2.3cm] (retry) at (7.0,-7.3) {Retrying pass \textit{n}};
+\draw[tr] (i1) -- node[lab,above=1pt]{/ \textit{n} := 1} (start);
+\draw[tr] (start) -- node[lab,above=1pt,align=center]{recordProgress(pass\textit{n}\_writing)\\{}[first text received]} (write);
+\draw[tr] (10.3,-4.65) -- (10.3,-3.65) -- node[lab,above=1pt,align=center]{recordProgress(pass\textit{n}+1\_starting) [pass \textit{n} finished $\wedge$ \textit{n} < passCount] / \textit{n} := \textit{n} + 1} (3.7,-3.65) -- (3.7,-4.65);
+\draw[tr] (4.0,-5.35) |- node[lab,pos=.7,above=1pt]{recordProgress(retrying)} (retry.west);
+\draw[tr] (10.5,-5.35) |- node[lab,pos=.7,above=1pt]{recordProgress(retrying)} (retry.east);
+\draw[tr] (7.0,-6.95) -- (7.0,-6.1) -- node[lab,above=1pt]{recordProgress(pass\textit{n}\_writing)} (9.5,-6.1) -- (9.5,-5.35);
+\draw[tr] (retry.south) -- ++(0,-.35) -- ++(1.6,0) node[lab,right=1pt]{recordProgress(retrying)} -- ++(0,.4) -- ($(retry.east)+(0,-.12)$);
+\node[lab,anchor=north west,fill=none,text=Muted] at (11.3,-5.7) {passCount = 1, or with high\\thinking 2 (Task~1) or 3 (Task~2).\\\textit{retrying}: an attempt failed\\and another attempt remains.};
+% ---------------------------------------------------------------- bottom row
+\node[ustatebig,minimum width=6.3cm,anchor=north west] (err) at (.6,-11.3) {\textbf{Error}\nodepart{two}entry / completedAt := now; errorMessage set};
+\node[ustatebig,minimum width=3.0cm,anchor=north west] (done) at (8.3,-11.3) {\textbf{Done}\nodepart{two}review saved, credits charged};
+\node[ustatebig,minimum width=3.0cm,text width=2.75cm,anchor=north west] (abt) at (12.2,-11.3) {\textbf{Aborted}\nodepart{two}settle(aborted, credits)\\{}[creditsUsed = null]\\/ charge recorded calls};
+% ---------------------------------------------------------------- transitions out of Pending
+\draw[tr] (pend.south) -- node[lab,right=2pt]{claim() [status = pending] / startedAt, heartbeatAt := now} (5.4,-2.15);
+\draw[tr] (pend.east) -- (15.6,-.45) -- node[lab,pos=.06,left=1pt,align=right]{abort(requester)\\{}[requester owns job]} (15.6,-11.75) -- (abt.east|-0,-11.75);
+\draw[tr] (4.45,-.8) -- (4.45,-1.2) -- node[lab,above=1pt,pos=.5]{fail(message)} (.4,-1.2) -- (.4,-11.75) -- (.6,-11.75);
+\draw[tr] (4.95,-.8) -- (4.95,-1.85) -- node[lab,above=1pt,pos=.5]{flagStuck(requester) [as from Running]} (.8,-1.85) -- (.8,-11.3);
+% ---------------------------------------------------------------- transitions out of Running
+\draw[tr] (1.2,-8.3) ++(.55,0) -- node[lab,right=1pt,align=left,pos=.4]{fail(message)\\{}[refusal, provider\\failure or time limit]} (1.75,-11.3);
+\draw[tr] (3.9,-8.3) -- node[lab,right=1pt,align=left,pos=.4]{flagStuck(requester)\\{}[heartbeat > 180\,s old\\$\wedge$ job > 60\,s old\\$\wedge$ not in flight here]} (3.9,-11.3);
+\draw[uline] (9.8,-8.3) -- node[lab,right=1pt,pos=.45]{settle(done, credits, result)} (9.8,-10.0);
+\node[uchoice] (ch) at (9.8,-10.2) {};
+\draw[tr] (ch.west) -| (6.4,-11.3);
+\node[lab,anchor=south,align=center] at (8.15,-10.15) {[draft changed $\vee$ requester\\not a member] / keep draft, no charge};
+\draw[tr] (ch.south) -- node[lab,right=1pt,align=left,pos=.35]{[else] / write review,\\comments, remark} (9.8,-11.3);
+\draw[tr] (13.7,-8.3) -- node[lab,right=1pt,align=left,pos=.4]{abort(requester)\\{}[requester\\owns job]} (13.7,-11.3);
+\end{tikzpicture}

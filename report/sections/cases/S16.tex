@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S16}\pdfbookmark[3]{S16 Stop an active review}{uc-S16}
+{\sffamily\large\bfseries S16\enspace Stop an active review\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S16} & \textbf{Stop an active review}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Stop a review that is still in progress.\\\midrule[0.25pt]
+\thead{Activation event} & The learner selects Stop while viewing the progress of a review.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner who requested the review is signed in. The latest update showed the job as pending or running.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Choose Stop for the current review.\\\midrule[0.25pt]
+2 & System & Send the job ID to the server with a request to stop processing.\\\midrule[0.25pt]
+3 & System & Check that the account requested the review and that the job is still pending or running.\\\midrule[0.25pt]
+4 & System & Mark the job as cancelled if it is still active and belongs to the requester, and acknowledge the request.\\\midrule[0.25pt]
+5 & System & Receive the final status of the job separately. A running worker settles any usage already recorded and does not apply a later reply.\\\midrule[0.25pt]
+6 & Learner & Inspect the outcome and decide whether to start a different review.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+1a & If the learner closes the progress view, the browser stops listening for updates. The review can continue.\\\midrule[0.25pt]
+3a & Reject a request with no job ID. If the job belongs to someone else or has already ended, leave it unchanged.\\\midrule[0.25pt]
+4a & If the review finishes first, show the completed review. A job stopped before processing has no provider usage.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The progress indicator closes and the box can be edited again. If the review had already finished, its result is shown; otherwise the box is unchanged. A cancelled review may still incur a charge for work the provider completed before cancellation.\par}
+
+\smallskip{\sffamily\footnotesize FR7\hfill Activity on p.~\hyperref[act:S16]{\pageref*{act:S16}}\qquad Sequence on p.~\hyperref[seq:S16]{\pageref*{seq:S16}}\par}

@@ -1,0 +1,17 @@
+% Wireframe styles (tools/design-model/wireframes.py)
+\newsavebox\wfstrikebox
+\providecommand{\wfdel}[1]{\sbox\wfstrikebox{#1}\rlap{\rule[.55ex]{\wd\wfstrikebox}{.45pt}}\usebox\wfstrikebox}
+\providecommand{\wfchip}[1]{{\setlength\fboxsep{.8pt}\setlength\fboxrule{.35pt}\fbox{#1}}}
+\providecommand{\wfont}{\fontsize{6.6}{7.8}\selectfont\sffamily}
+\tikzset{
+  wf/.style={draw=black!75,line width=.5pt},
+  wfthin/.style={draw=black!45,line width=.35pt},
+  wfbtn/.style={wf,rounded corners=2pt,fill=white,font=\wfont,inner xsep=3pt,inner ysep=0pt,minimum height=.40cm,anchor=north west},
+  wfprim/.style={wfbtn,fill=black!78,text=white,font=\wfont\bfseries},
+  wfin/.style={wfthin,fill=white,font=\wfont,text=black!45,anchor=north west,inner xsep=3pt,inner ysep=0pt,minimum height=.40cm,text depth=0pt},
+  wflab/.style={font=\wfont\bfseries,anchor=north west,inner sep=0pt},
+  wftxt/.style={font=\wfont,anchor=north west,inner sep=0pt,align=left},
+  wfdim/.style={font=\wfont,anchor=north west,inner sep=0pt,align=left,text=black!55},
+  wfh/.style={font=\fontsize{9}{10.5}\selectfont\sffamily\bfseries,anchor=north west,inner sep=0pt},
+  wftab/.style={font=\wfont,anchor=north west,inner sep=0pt},
+}

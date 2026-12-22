@@ -1,0 +1,304 @@
+\section{User interface design}\label{sec:ui}
+This section designs the user interface~\cite{course}: an analysis of the users and their tasks, a prototype of every major interface, a specification of each interface, the screen flows that connect them, and an evaluation.
+
+\subsection{User and interface analysis}\label{sec:ui-analysis}
+Aieo has three kinds of human user (Section~\ref{sec:actors}). A \emph{learner} takes on further roles depending on the object: the owner or a contributor of a workspace, and the author of a task or the proposer of a correction. Table~\ref{tab:ui-users} summarizes what each user needs from the interface. All users work in English, in a current desktop or mobile browser; learners practise for an exam and spend most of their time in one screen, the writing workspace, so that screen must keep the question, the draft and the feedback visible together.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{2.3cm}L{4.1cm}L{4.3cm}L{4.6cm}@{}}
+\caption{Users, tasks and interface requirements}\label{tab:ui-users}\\
+\toprule\rowcolor{LaneBlue}\thead{User} & \thead{Main tasks} & \thead{Information needed} & \thead{Interface requirements}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\thead{User} & \thead{Main tasks} & \thead{Information needed} & \thead{Interface requirements}\\\midrule\endhead
+\bottomrule\endfoot
+Visitor & Browse and search the public question bank; open a task; sign up, or sign in again as a returning user (S1, U1, U2). & Task type, prompt, diagram, tags, popularity. & Usable without an account; a visible sign-in action wherever an action needs an account.\\
+Learner as writer & Start a workspace, plan, time the session, write, request feedback, review suggestions, ask questions, collect vocabulary, sign out, check charges (S4--S16, U3, U4). & The question beside the draft; save state; word count; credits; review progress; suggestions in reading order. & One workspace screen with panes and tabs instead of separate pages; never lose text; show the available credit balance before a paid action and the actual charge afterwards.\\
+Learner as workspace owner or contributor & Invite or remove contributors; review a shared draft; take over editing (S11, R1, R2). & Who is in the workspace, who is editing now, pending invitations. & Clear indication when someone else holds the workspace; destructive actions confirmed.\\
+Learner as task author or proposer & Create a task with a preview; edit or restore it; propose a correction; accept or decline proposals (S2, S3, T1--T3). & Similar existing tasks; the difference between the current and proposed content; version history. & Show changes side by side before they are saved; prevent duplicates and invalid diagrams.\\
+Administrator & Inspect AI usage and failures; observe a workspace for support; publish announcements (P1--P3). & Requests, tokens, errors by category and per user; who holds a workspace. & Dense tables with filters; observer mode that cannot change data and is invisible to members.\\
+\end{longtable}}
+
+The analysis leads to five interface design decisions that recur in the prototypes:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{One workspace page.} Planning, writing, the task, vocabulary, the comment tray and chat are tabs and panels of one page (UI08--UI15) rather than separate pages. On a wide screen the learner can keep the draft beside the question or the comments; on a phone the learner switches panes with the \emph{Write} and \emph{Task} tabs without leaving the workspace (NFR-U5).
+  \item \textbf{Visible system state.} Save failures, the editing lease, review progress, the credit balance and the charges made are shown (UI10, UI15, UI20).
+  \item \textbf{Review before commit.} Task edits and proposals show a \emph{Review changes} tab, and task authors and administrators see the proposed changes before they accept (UI06, UI07).
+  \item \textbf{Confirmation of destructive actions.} Deleting writing, a task, a comment or a plan, taking over a workspace and sending an announcement ask for confirmation.
+  \item \textbf{Role-dependent controls.} Controls that a user may not use are hidden rather than disabled: only the task author or an administrator sees \emph{Edit task} on a task that is not built in, only the workspace owner sees \emph{Take Over}, and only administrators see the Admin group and the provider choice.
+\end{enumerate}
+
+\subsection{Interface prototypes}\label{sec:ui-prototypes}
+Table~\ref{tab:ui-inventory} lists the 23 interfaces of the final design. UI01, UI02, UI04 and UI08 are screenshots of the running application. The other nineteen are \emph{prototype wireframes} drawn from the implemented components: their labels, fields, buttons and messages are copied from the application, while positions and sizes are approximate. Notes in grey beside or below a wireframe describe states that cannot be shown at once, such as empty lists and error messages. Example data such as names and numbers is invented.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{1.0cm}L{4.0cm}L{3.6cm}L{2.5cm}L{2.3cm}L{1.35cm}@{}}
+\caption{Interface inventory}\label{tab:ui-inventory}\\
+\toprule\rowcolor{LaneBlue}\thead{ID} & \thead{Interface} & \thead{Route} & \thead{Users} & \thead{Use cases} & \thead{Figure}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\thead{ID} & \thead{Interface} & \thead{Route} & \thead{Users} & \thead{Use cases} & \thead{Figure}\\\midrule\endhead
+\bottomrule\endfoot
+UI01 & Home page and task catalogue, signed out & \code{/} & Visitor & S1, U1, U2 & \ref{fig:ui01}\\
+UI02 & Home page, signed in & \code{/} & Learner, admin & S1 & \ref{fig:ui02}\\
+UI03 & Navigation bar, account menu, sidebar & every page & All & U1--U4, S12, S15, P1, P2 & \ref{fig:ui03}\\
+UI04 & Task detail & \code{/task/[id]} & All & S1, S4, T1--T3 & \ref{fig:ui04}\\
+UI05 & Create a task with preview & \code{/task/create} & Learner & S2, S3 & \ref{fig:ui05}\\
+UI06 & Task editor dialog & dialog on \code{/task/[id]} & Learner, admin & T1, T2 & \ref{fig:ui06}\\
+UI07 & Task requests and version history & section of \code{/task/[id]} & Task maintainer, proposer & T1, T2, T3 & \ref{fig:ui07}\\
+UI08 & Writing workspace & \code{/write/[projectId]} & Learner & S4, S7, S14, R1 & \ref{fig:ui08}\\
+UI09 & Planning and timer & Plan tab of UI08 & Learner & S5, S13 & \ref{fig:ui09}\\
+UI10 & AI feedback request and progress & toolbar and dialog in UI08 & Learner & S8, S16 & \ref{fig:ui10}\\
+UI11 & Suggested edits, comments, Comment Tray & UI08 & Learner & S9, R1 & \ref{fig:ui11}\\
+UI12 & Contextual chat & Chat tab of UI08 & Learner & S10 & \ref{fig:ui12}\\
+UI13 & Add to Vocabulary & dialog in UI08 & Learner & S6 & \ref{fig:ui13}\\
+UI14 & Manage Contributors & dialog in UI08 and UI16 & Workspace owner & S11 & \ref{fig:ui14}\\
+UI15 & Workspace lease states and save banner & UI08 & Learner, admin & S4, S14, R2, P3 & \ref{fig:ui15}\\
+UI16 & Dashboard & \code{/dashboard} & Learner & S12 & \ref{fig:ui16}\\
+UI17 & Vocabulary study & Vocabulary tab of UI16 & Learner & S6 & \ref{fig:ui17}\\
+UI18 & Notifications & bell and \code{/notifications} & Learner, admin & S15 & \ref{fig:ui18}\\
+UI19 & Announcement & \code{/announcements/[id]} & Learner & S15, P2 & \ref{fig:ui19}\\
+UI20 & AI usage and credits & \code{/usage} & Learner & U4 & \ref{fig:ui20}\\
+UI21 & Admin usage statistics & \code{/admin} & Admin & P1 & \ref{fig:ui21}\\
+UI22 & Admin user requests & \code{/admin/users/[id]} & Admin & P1, P3 & \ref{fig:ui22}\\
+UI23 & Announcement management & \code{/admin/announcements} & Admin & P2 & \ref{fig:ui23}\\
+\end{longtable}}
+
+\newcommand{\uiwire}[4]{% label, file, caption, use cases
+\begin{figure}[H]\centering\fitfig{\dfig{#2}}
+\caption[#3]{#3 (wireframe). Use cases #4.}\label{#1}\end{figure}}
+\newcommand{\uishot}[4]{% label, image, caption, use cases
+\begin{figure}[H]\centering\includegraphics[width=.92\linewidth]{images/#2}
+\caption[#3]{#3 (screenshot). Use cases #4.}\label{#1}\end{figure}}
+
+\subsubsection{Public pages, navigation and tasks}
+\uishot{fig:ui01}{homepage.jpg}{UI01 Home page and task catalogue, signed out}{S1, U1}
+\uishot{fig:ui02}{dashboard.png}{UI02 Home page of a signed-in administrator, with the sidebar}{S1, U2}
+\uiwire{fig:ui03}{ui-navigation}{UI03 Navigation bar, account menu and sidebar}{U1--U4, S12, S15, P1, P2}
+\begin{figure}[H]\centering\includegraphics[width=.72\linewidth]{images/task-detail.jpg}
+\caption[UI04 Task detail]{UI04 Task detail, signed out (screenshot). A signed-in user sees \emph{Start Writing} instead of the sign-in prompt, and \emph{Edit task} or \emph{Propose an update} above the task. Use cases S1, S4, T1--T3.}\label{fig:ui04}\end{figure}
+\uiwire{fig:ui05}{ui-create-task}{UI05 Create a task with similar-task check and preview}{S2, S3}
+\uiwire{fig:ui06}{ui-task-editor}{UI06 Task editor dialog, here as \emph{Propose an update}}{T1, T2}
+\uiwire{fig:ui07}{ui-task-requests}{UI07 Task requests and version history below the task}{T1, T2, T3}
+
+\subsubsection{Writing workspace}
+\uishot{fig:ui08}{workspace-feedback.png}{UI08 Writing workspace with suggested edits after an AI review}{S4, S7, S14, R1}
+\uiwire{fig:ui09}{ui-plan-timer}{UI09 Planning boxes and session timer}{S5, S13}
+\uiwire{fig:ui10}{ui-feedback}{UI10 AI feedback: request dialog, progress and notices}{S8, S16}
+\uiwire{fig:ui11}{ui-comment-tray}{UI11 Suggested edits, comments and the Comment Tray}{S9, R1}
+\uiwire{fig:ui12}{ui-chat}{UI12 Contextual chat: conversation list and thread}{S10}
+\uiwire{fig:ui13}{ui-vocab-modal}{UI13 Add to Vocabulary dialog}{S6}
+\uiwire{fig:ui14}{ui-contributors}{UI14 Manage Contributors dialog}{S11}
+\begin{figure}[H]\centering\fitfig{\dfig{ui-occupied}}
+\caption[UI15 Workspace lease states and the save-failure banner]{UI15 Workspace lease states and the save-failure banner (wireframe). Use cases S4, S14, R2, P3.}\label{fig:ui15}\label{fig:ui-occupied}\end{figure}
+
+\subsubsection{Personal pages}
+\uiwire{fig:ui16}{ui-dashboard}{UI16 Dashboard: My Writing and My Questions}{S12}
+\uiwire{fig:ui17}{ui-vocab-study}{UI17 Vocabulary study and flashcards}{S6}
+\uiwire{fig:ui18}{ui-notifications}{UI18 Notification drop-down and notifications page}{S15}
+\uiwire{fig:ui19}{ui-announcement-view}{UI19 Announcement opened from a notification}{S15, P2}
+\uiwire{fig:ui20}{ui-usage}{UI20 AI usage: balance and charges}{U4}
+
+\subsubsection{Administration}
+\uiwire{fig:ui21}{ui-admin-stats}{UI21 Administrator usage statistics}{P1}
+\uiwire{fig:ui22}{ui-admin-user}{UI22 Requests of one user, with links to observe a workspace}{P1, P3}
+\uiwire{fig:ui23}{ui-announcements}{UI23 Announcement management}{P2}
+\FloatBarrier
+
+\subsection{Interface specification}\label{sec:ui-specs}
+Each interface is specified with four fields (\emph{content}, \emph{condition}, \emph{complexity} and, as its title, the interface name) and, where the interface checks input, its validation rules; its users and use cases are those of Table~\ref{tab:ui-inventory}. The user actions and system responses are those of the use case specifications (Section~\ref{app:usecases}), and the navigation between interfaces is shown in the screen flows (Section~\ref{sec:screenflow}). \emph{Condition} states when the interface is available or shown. \emph{Complexity} is Low for an interface that only displays data or collects one or two fields, Medium for a form or list with validation and several states, and High for an interface with concurrent updates, background work or many states.
+
+\newcommand{\uispec}[2]{\par\Needspace{9\baselineskip}\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}%
+\begin{longtable}{@{}L{2.6cm}L{12.8cm}@{}}\toprule\rowcolor{LaneBlue}\multicolumn{2}{@{}l@{}}{\thead{#1\quad #2}}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\multicolumn{2}{@{}l@{}}{\thead{#1\quad #2 (continued)}}\\\midrule\endhead\bottomrule\endfoot}
+\newcommand{\uispecend}{\end{longtable}\endgroup\par}
+\newcommand{\uirow}[2]{\textcolor{Muted}{#1} & #2\\}
+
+\uispec{UI01}{Home page and task catalogue (signed out)}
+\uirow{Content}{Headline and \emph{Sign in with Google}; task catalogue grouped into report tasks (Task~1) and essay tasks (Task~2); filters: tag search, ALL / TASK~1 / TASK~2, page size 6 or 18, grid or list view; task cards with type, short ID, diagram or prompt, author, number of workspaces and likes; navigation bar (UI03).}
+\uirow{Condition}{Always available. Lists public tasks only.}
+\uirow{Complexity}{Medium: filters, paging and two layouts.}
+\uispecend
+
+\uispec{UI02}{Home page (signed in)}
+\uirow{Content}{The catalogue of UI01 with the sidebar (UI03) on the left. The sidebar shows Dashboard and AI usage and, for administrators, the Admin group.}
+\uirow{Condition}{Signed in.}
+\uirow{Complexity}{Medium.}
+\uispecend
+
+\uispec{UI03}{Navigation bar, account menu and sidebar}
+\uirow{Content}{Bar: logo, search field, \emph{Create a Task}, \emph{Sign in with Google} or the user's avatar and name, notification bell with unread count. Account menu: Dashboard, Create Task (narrow screens only), Sign Out. Sidebar: Dashboard, AI usage; Admin group with Usage stats and Announcements.}
+\uirow{Condition}{Bar on every page. Sidebar on the home, dashboard, notifications and AI usage pages of a signed-in user; Admin group for administrators only.}
+\uirow{Complexity}{Low.}
+\uispecend
+
+\uispec{UI04}{Task detail}
+\uirow{Content}{Back button; type badge; short ID; number of workspaces started from the task; like button; prompt; diagram (image or chart drawn in a sandboxed frame); tags; author or ``System task by Aieo''; contributors whose changes were accepted. Signed out: \emph{Sign in to start practicing}. Signed in: \emph{Start Writing}; for the owner or an administrator \emph{Edit task} and \emph{Delete}; for another user \emph{Propose an update}, or a \emph{Pending} banner with \emph{View request} while their proposal waits.}
+\uirow{Condition}{Public and system tasks for everyone; a private task for its author and for members of a workspace started from it. System tasks cannot be edited or proposed to.}
+\uirow{Complexity}{Medium: role-dependent controls.}
+\uirow{Validation}{Liking and writing require sign-in (``Sign in to like tasks'').}
+\uispecend
+
+\uispec{UI05}{Create a task}
+\uirow{Content}{Visibility (Public: visible in search results / Private: only accessible via direct link); task type (Task~1 report, Task~2 essay); prompt with word counter (0 / 120 words); \emph{Similar tasks} list; tags (required, several allowed); for Task~1 a diagram as an image URL or diagram code, with a link to the diagram instructions; \emph{Preview Task} panel; Cancel and Create Task.}
+\uirow{Condition}{Signed in; otherwise the page explains that a Google account is needed.}
+\uirow{Complexity}{High: live similar-task search, diagram rendering and validation.}
+\uirow{Validation}{Prompt required and at most 120 words; at least one tag, each at most three words; diagram only for Task~1.}
+\uispecend
+
+\uispec{UI06}{Task editor dialog}
+\uirow{Content}{Title \emph{Edit task} (task author or administrator) or \emph{Propose an update} (another signed-in learner); type badge and short ID; tabs \emph{Edit} and \emph{Review changes (n)}, which reuses the Task~1 preview of UI05; prompt with word counter; tags; diagram (image URL or chart code); visibility (Edit task only); footer listing what changed; Cancel and Save changes or Send request.}
+\uirow{Condition}{Opened from UI04 by a signed-in user who may edit or propose. A user with a pending proposal cannot open a second one.}
+\uirow{Complexity}{High: two modes, change detection and a diff view.}
+\uirow{Validation}{Footer states ``No changes yet'', ``Add at least one tag'' and ``Limit reached''; the prompt limit is 120 words; closing with changes asks \emph{Discard your changes?}}
+\uispecend
+
+\uispec{UI07}{Task requests and version history}
+\uirow{Content}{For the owner or an administrator: tabs \emph{Pending Requests} and \emph{Version History}. A request card shows the proposer, its age, Decline and Accept, and, when expanded, the changes to prompt, tags and diagram with deletions struck through and additions underlined, plus a preview. A version card shows its number, author and date with \emph{Revert}; the current version is marked. For a proposer: \emph{My update requests} with a status chip (pending, accepted, declined).}
+\uirow{Condition}{Below the task in UI04 for signed-in users with requests or history; opened directly by a notification link (\code{?request=}).}
+\uirow{Complexity}{Medium.}
+\uirow{Validation}{Accept, decline and revert ask for confirmation.}
+\uispecend
+
+\uispec{UI08}{Writing workspace}
+\uirow{Content}{Left pane: header \emph{Your work} with members and \emph{Manage}, credit balance, tabs \emph{Write} and \emph{Plan}; writing boxes, each with a title, toolbar (view options, move up and down, copy, AI feedback, delete), the rich-text editor with Editing / Suggesting modes and a word count, and the overall remark below the box. Right pane: tabs \emph{Task}, \emph{Vocab}, \emph{Comment Tray} (with item count) and \emph{Chat}; timer field and Start.}
+\uirow{Condition}{Signed-in member of the workspace (owner or contributor). Editing requires the editing lease (UI15); administrators who are not members observe read-only.}
+\uirow{Complexity}{High: concurrent saving, live updates from other members and background reviews.}
+\uirow{Validation}{A writing box holds at most 1\,000 words; deleting a box asks for confirmation.}
+\uispecend
+
+\uispec{UI09}{Planning and timer}
+\uirow{Content}{\emph{Planning} heading with the hint ``Map out your approach before you write. You can create up to 10 plan boxes.''; numbered plan boxes with bold, italic and delete; \emph{+ New box} and \emph{Collapse}. Timer: minutes field and Start; while running the remaining time with Pause and Stop; when paused Resume; the \emph{Time's up!} dialog.}
+\uirow{Condition}{Plan tab of UI08; timer in the right pane.}
+\uirow{Complexity}{Medium.}
+\uirow{Validation}{At most 10 plan boxes; clearing or deleting asks for confirmation.}
+\uispecend
+
+\uispec{UI10}{AI feedback request and progress}
+\uirow{Content}{AI button in the box toolbar (\emph{Get AI feedback}, or \emph{Stop AI feedback} while a review runs); dialog \emph{Run AI feedback?} with \emph{Include Task Prompt} and, for administrators, the provider choice (Venice or OpenRouter); progress strip beside the mode switch with phase messages; toast \emph{AI review complete} with credits used and remaining; notices for failures.}
+\uirow{Condition}{The user holds the editing lease, has an active subscription and credits, and no review is running for the box.}
+\uirow{Complexity}{High: background job, live progress, cancellation and charging.}
+\uirow{Validation}{At most 380 words (Task~1) or 400 words (Task~2); a non-empty draft; the rate limits of Section~\ref{sec:nfr}.}
+\uispecend
+
+\uispec{UI11}{Suggested edits, comments and the Comment Tray}
+\uirow{Content}{In the box: tracked insertions (underlined) and deletions (struck through) in Suggesting mode; a selection popup with \emph{Comment} and \emph{Add to Vocab}. Beside the box: cards for a suggestion (Accept, Reject), a new comment (Cancel, Save) and a saved comment (Edit, Delete, Add to chat). Comment Tray tab: all items of the selected box in reading order.}
+\uirow{Condition}{UI08; suggestions exist after a review or when a member writes in Suggesting mode.}
+\uirow{Complexity}{High: anchoring of cards to text that keeps changing.}
+\uirow{Validation}{Confirmations ``Accept this addition?'', ``Reject suggestion?'', ``Delete comment?''}
+\uispecend
+
+\uispec{UI12}{Contextual chat}
+\uirow{Content}{List view: \emph{Chat with Aieo AI}, explanation, writing-box selector, new-conversation button, conversations with date and delete. Thread view: back, title, message counter (n/30), messages, attached items as chips, composer ``Ask Aieo about your writing\ldots''.}
+\uirow{Condition}{Chat tab of UI08; sending requires a subscription and at least 150 credits.}
+\uirow{Complexity}{High: streamed replies and per-message charges.}
+\uirow{Validation}{At most 400 words per question; at most 30 learner questions per conversation (the counter is labelled as messages; assistant replies do not count).}
+\uispecend
+
+\uispec{UI13}{Add to Vocabulary}
+\uirow{Content}{Phrase (from the selection); example context (Minimal, + Previous, + Next, Both, Custom) with a preview; definition or note (optional); tags; \emph{Active} switch; Save. In edit mode the title is \emph{Edit Vocabulary Entry} and the example is editable.}
+\uirow{Condition}{Text selected in UI08 and \emph{Add to Vocab} chosen; or an entry edited from UI17.}
+\uirow{Complexity}{Medium.}
+\uirow{Validation}{A custom example has at most 100 words.}
+\uispecend
+
+\uispec{UI14}{Manage Contributors}
+\uirow{Content}{Members with their role and pending changes; remove buttons; \emph{Add contributor} field that matches a full e-mail address; Discard and OK. Non-owners see a read-only \emph{Workspace Members} list.}
+\uirow{Condition}{\emph{Manage} in UI08 or UI16.}
+\uirow{Complexity}{Medium.}
+\uirow{Validation}{The owner can add up to two contributors (the dialog shows ``Maximum reached -- workspaces support up to 3 collaborators''). The database checks who may invite people but does not enforce this limit.}
+\uispecend
+
+\uispec{UI15}{Workspace lease states and save banner}
+\uirow{Content}{(a) \emph{Workspace occupied}: who is working, ``You can edit once they leave'', \emph{Take Over} for the owner. (b) \emph{Owner has taken over}: the interface tells the former editor that the owner took over. (c) Observer bar for an administrator: ``Observing as admin -- read-only -- invisible to members'' and the current holder or ``Workspace vacant''. (d) Banner ``Some edits have not saved. Keep this workspace open.'' with \emph{Retry saves}.}
+\uirow{Condition}{(a) Another member holds the lease. (b) The owner took over from this member. (c) An administrator opened the workspace from UI22. (d) A queued save failed.}
+\uirow{Complexity}{High: driven by live lease changes (Figure~\ref{fig:sm-editing-lease}).}
+\uispecend
+
+\uispec{UI16}{Dashboard}
+\uirow{Content}{Sidebar; tabs \emph{My Writing}, \emph{My Questions} and \emph{Vocabulary}. My Writing: workspaces split into Owner and Contributor with title, task type and date, \emph{Manage} and delete. My Questions: tasks the learner created and update requests they sent, with status.}
+\uirow{Condition}{Signed in.}
+\uirow{Complexity}{Medium: three lists with their own loading, empty and error states.}
+\uirow{Validation}{Deleting asks \emph{Delete this writing?}}
+\uispecend
+
+\uispec{UI17}{Vocabulary study}
+\uirow{Content}{Number of entries across workspaces; tag filter; \emph{Learning}, \emph{Shuffle} and \emph{Flashcards}; entries with phrase, tags, context, source workspace, active switch and remove; full-screen flashcards with the phrase on the front and example and definition on the back.}
+\uirow{Condition}{Vocabulary tab of UI16.}
+\uirow{Complexity}{Medium.}
+\uispecend
+
+\uispec{UI18}{Notifications}
+\uirow{Content}{Bell drop-down with the five most recent notices, \emph{Mark all as read} and \emph{View all notifications}; notifications page with All / Unread, sort order, \emph{Mark all as read}, paged list. Notices: invitation to a workspace, a proposal to the user's task, acceptance or rejection of the user's proposal, announcements.}
+\uirow{Condition}{Signed in; new notices arrive without reloading.}
+\uirow{Complexity}{Medium.}
+\uispecend
+
+\uispec{UI19}{Announcement}
+\uirow{Content}{Back link to notifications; title; sender \emph{Admin} with date and time; body rendered from Markdown.}
+\uirow{Condition}{Recipient of the announcement.}
+\uirow{Complexity}{Low.}
+\uispecend
+
+\uispec{UI20}{AI usage and credits}
+\uirow{Content}{Sidebar; balance; \emph{Chat} spending per workspace (sorted by last use or credits) with conversation count; \emph{Feedback} charges per review with task type and date and a note that charges for the same job may vary; \emph{Billing} entries (top-ups, bonuses and other changes).}
+\uirow{Condition}{Signed in.}
+\uirow{Complexity}{Low.}
+\uispecend
+
+\uispec{UI21}{Administrator usage statistics}
+\uirow{Content}{Range (7, 14, 30 days, lifetime, custom); \emph{Summary} tab with the activity chart (requests, input and output tokens), errors by category, AI providers and subscribed users tables (requests, peaks, tokens, errors, failure rate); \emph{All requests} tab with filters and a table of every feedback request.}
+\uirow{Condition}{Administrators only; other users are redirected.}
+\uirow{Complexity}{High: aggregated data with filters.}
+\uispecend
+
+\uispec{UI22}{Requests of one user}
+\uirow{Content}{Back to stats; name and e-mail; range; filters (task, high thinking, status, provider, duration); table of the user's feedback requests with duration, tokens, rounds, status, provider, task and \emph{Open} for the workspace; total count.}
+\uirow{Condition}{Administrators only.}
+\uirow{Complexity}{Medium.}
+\uispecend
+
+\uispec{UI23}{Announcement management}
+\uirow{Content}{Recipients (Everyone with the count, or specific people chosen by search); title with counter; message with Markdown and a preview; recipient summary and \emph{Send announcement}; \emph{Special messages} (the welcome message sent at first sign-in) with View and Edit; list of sent announcements with audience and ``Read by x of y''.}
+\uirow{Condition}{Administrators only.}
+\uirow{Complexity}{Medium.}
+\uirow{Validation}{Title at most 120 characters and message at most 10\,000; sending asks \emph{Send to everyone?} or \emph{Send to n people?}}
+\uispecend
+
+\subsection{Screen flow}\label{sec:screenflow}
+The screen flows show how a user moves between the interfaces. Each thumbnail is the prototype of Section~\ref{sec:ui-prototypes}; an arrow is a navigation action labelled with the control that triggers it, and a guard in brackets is the condition under which the control is offered. A dashed arrow returns to the previous interface; a dashed box refers to an interface drawn in another flow. The flows are grouped by task: finding and maintaining tasks (\figref{fig:screenflow-tasks}), writing (\figref{fig:screenflow-workspace}), personal pages (\figref{fig:screenflow-personal}) and administration (\figref{fig:screenflow-admin}).
+
+\begin{figure}[H]\centering\fitfig{\dfig{screenflow-tasks}}
+\caption[Screen flow: finding and maintaining tasks]{Screen flow for visitors and learners: from the home page to a task, its editor and requests, and into a workspace.}
+\label{fig:screenflow-tasks}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{screenflow-workspace}}
+\caption[Screen flow: writing workspace]{Screen flow inside the writing workspace.}
+\label{fig:screenflow-workspace}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{screenflow-personal}}
+\caption[Screen flow: personal pages]{Screen flow for the personal pages reached from the navigation bar, the account menu, the sidebar and the bell.}
+\label{fig:screenflow-personal}\end{figure}
+
+\begin{figure}[H]\centering\fitfig{\dfig{screenflow-admin}}
+\caption[Screen flow: administration]{Screen flow for administrators.}
+\label{fig:screenflow-admin}\end{figure}
+\FloatBarrier
+
+\subsection{Interface evaluation}\label{sec:ui-evaluation}
+Evaluation by inspection against design principles is distinct from evaluation with users~\cite{course}. No usability test or user study has been carried out for this report, so this section reports only (a) the findings of an inspection that the report authors made while reconstructing the prototypes from the implementation and (b) the criteria proposed for a later test with users.
+
+\paragraph{(a) Inspection findings.} The implemented interfaces were compared with common usability heuristics (visibility of system status, consistency, error prevention, recovery from errors, user control) and with the requirements NFR-U1--NFR-U6 of Section~\ref{sec:nfr}.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{3.3cm}L{6.4cm}L{5.7cm}@{}}
+\caption{Inspection of the implemented interfaces (no users involved)}\label{tab:ui-inspection}\\
+\toprule\rowcolor{LaneBlue}\thead{Heuristic} & \thead{Observation} & \thead{Assessment}\\\midrule\endfirsthead
+\toprule\rowcolor{LaneBlue}\thead{Heuristic} & \thead{Observation} & \thead{Assessment}\\\midrule\endhead
+\bottomrule\endfoot
+Visibility of system status & Review progress (UI10), lease holder (UI15), unsaved edits (UI15d), unread counts (UI03) and credits (UI08, UI20) are shown while the editor is open. & Supports NFR-U1. The exit save is best-effort, and signing out does not wait for queued saves (see \emph{User control}).\\
+Error prevention & Deleting a box, comment or plan and taking over a workspace ask for confirmation (UI08, UI15); the similar-task check (UI05) and \emph{Review changes} (UI06) come before saving. & Supports NFR-U2. Finding: the takeover confirmation warns that unsaved changes may be lost, but the former editor is then told that their recent changes have been saved, which is not guaranteed. A consistent message would be ``The owner took over. Changes that had not finished saving may be lost.''\\
+Error prevention (reviews) & The \emph{Run AI feedback?} dialog (UI10) confirms the review options. & Finding: a successful review replaces all comments on the box, including other members' comments, and its overall remark, but the dialog does not say so. Proposed (not implemented): add ``A new review will replace all comments on this response.''\\
+Recovery from errors & Failed saves can be retried; failed reviews leave the draft unchanged and explain the cause (UI10). & Supports NFR-U3.\\
+Consistency, match with the system & The private-visibility option is described as ``Only accessible via direct link'' in UI05 but ``Only you can see it'' in UI06. A private question is hidden from the catalogue; its author and members of a workspace created from it can open it, and a link alone does not grant access. & Finding: the two labels disagree and neither states the actual rule.\\
+User control & Destructive actions are confirmed; a running review can be stopped. Signing out from UI03 while edits are still queued does not wait for them to be saved. & Finding: possible loss of the last edits.\\
+Accessibility & The page language is declared as English; icon buttons such as \emph{Go back} have accessible names; flashcards can be used with the keyboard. Contrast and screen-reader behaviour have not been measured. & NFR-U4 is a requirement that has not yet been verified.\\
+\end{longtable}}
+
+\paragraph{(b) Proposed evaluation with users.} A formative test with five first-time IELTS learners, and separately one administrator, is proposed. Each participant would perform representative tasks (find a Task~1 question and start writing; write a paragraph and request feedback; accept two suggestions and ask one question in chat; save a phrase and study it; invite a contributor; as administrator, find the failed requests of one user). For each task the test would record completion, time on task, errors and a post-test System Usability Scale questionnaire. The acceptance targets are those of requirements NFR-U1--NFR-U6, for example that every participant can tell whether their work is saved and that no confirmation is missed. Until such a test is run, the statements in this section are design intentions, not measured results.

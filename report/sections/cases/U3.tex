@@ -1,0 +1,42 @@
+\phantomsection\label{uc:U3}\pdfbookmark[3]{U3 Sign out}{uc-U3}
+{\sffamily\large\bfseries U3\enspace Sign out\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{U3} & \textbf{Sign out}\\\midrule[0.25pt]
+\thead{Actors} & Learner, Identity service\\\midrule[0.25pt]
+\thead{Usage} & Sign out before leaving a shared device or switching accounts.\\\midrule[0.25pt]
+\thead{Activation event} & The learner chooses Sign out in the navigation menu.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in. A learner with unsaved changes should save them first (S14).\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.50cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Finish editing and open the account menu.\\\midrule[0.25pt]
+2 & System & Show the account name and the Sign out option.\\\midrule[0.25pt]
+3 & Learner & Choose Sign out.\\\midrule[0.25pt]
+4 & System & Remove the account name, photo and cached profile from the browser.\\\midrule[0.25pt]
+5 & Identity service & End the session.\\\midrule[0.25pt]
+6 & System & Return to the home page.\\\midrule[0.25pt]
+7 & Learner & Check that the Sign in option is visible.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & Closing the menu does not change the session.\\\midrule[0.25pt]
+5a & If the connection fails, the session may still be open. Reload the page to check before leaving the device.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} On success, the session ends and the public home page appears. If sign-out fails, the local profile is cleared but the session may remain active.\par}
+
+\smallskip{\sffamily\footnotesize FR1\hfill Activity on p.~\hyperref[act:U3]{\pageref*{act:U3}}\qquad Sequence on p.~\hyperref[seq:U3]{\pageref*{seq:U3}}\par}

@@ -1,0 +1,21 @@
+\begin{swimlane}{Learner/6.5,Aieo/8.6}{S3\quad Preview a Task 1 diagram}{A Task 1 creation form contains a draft question.}{The author can inspect the draft with its visual before publication.}
+\node[start] (s) at (3.25,-0.60) {};
+\node[decision] (merge) at (3.25,-1.54) {};
+\node[act] (entry) at (3.25,-2.75) {Supply or revise\\the diagram source};
+\node[decision] (source) at (10.8,-2.75) {};
+\node[act] (code) at (8.72,-3.62) {Run chart code in\\a separate frame};
+\node[act] (img) at (12.88,-3.62) {Load the image\\from its link};
+\node[decision] (join) at (10.8,-4.40) {};
+\node[act] (show) at (10.8,-5.61) {Display the question\\and visual together};
+\node[act] (inspect) at (3.25,-5.61) {Compare quantities,\\units and labels};
+\node[decision] (choice) at (3.25,-6.82) {};
+\node[act] (done) at (3.25,-8.03) {Return to the\\creation form};
+\node[end] (end) at (3.25,-9.12) {};
+\draw[flow] (s)--(merge);\draw[flow] (merge)--(entry);\draw[flow] (entry)--(source);
+\draw[flow] (source.west)-|node[guard,near start,above]{[code]}(code.north);
+\draw[flow] (source.east)-|node[guard,near start,above]{[URL]}(img.north);
+\draw[flow] (code.south)|-(join.west);\draw[flow] (img.south)|-(join.east);
+\draw[flow] (join)--(show);\draw[flow] (show)--(inspect);\draw[flow] (inspect)--(choice);
+\draw[flow] (choice.west)--node[guard,above]{[revise]}(.46,-6.82)|-(merge.west);
+\draw[flow] (choice)--node[guard,right]{[ready]}(done);\draw[flow] (done)--(end);
+\end{swimlane}

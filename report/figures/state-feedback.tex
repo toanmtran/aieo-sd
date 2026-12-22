@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\draw[assoc] (0,2.45) rectangle (15.3,-8.35);
+\node[font=\sffamily\footnotesize\bfseries,anchor=west] at (.2,2.05) {stm\quad Review status in the database};
+\node[start] (s) at (.5,0) {};
+\node[state,text width=2.6cm] (pending) at (3.5,0) {pending};
+\node[state,text width=2.6cm] (running) at (10.6,0) {running};
+\node[state,text width=2.6cm] (done) at (10.6,-3) {done};
+\node[state,text width=2.6cm] (aborted) at (3.5,-6.3) {aborted};
+\node[state,text width=2.6cm] (error) at (10.6,-6.3) {error};
+\draw[flow] (s)--(pending);
+\draw[flow] (pending)--node[labeltext,above=2pt]{worker claim}(running);
+\draw[flow] (running)--node[labeltext,right=2pt]{settle [valid]}(done);
+\draw[flow] (pending)--node[labeltext,left=2pt]{Stop}(aborted);
+\draw[flow] (running.south west)--(7.6,-1.5)--(7.6,-6.3)--(aborted.east);
+\node[labeltext,anchor=east] at (7.5,-4.3) {Stop};
+\draw[flow] (running.east)--(13.6,0)--(13.6,-6.3)--(error.east);
+\node[labeltext,align=left,anchor=east] at (13.5,-4.6) {failure, conflict\\ or stale-job cleanup};
+\draw[flow] (pending.north)--(3.5,1.25)--(14.8,1.25)--(14.8,-7.75)--(10.6,-7.75)--(error.south);
+\node[labeltext,above=2pt] at (9,1.25) {setup failure or stale-job cleanup};
+\node[font=\sffamily\scriptsize,align=center] at (6.8,-7.75) {A completed job keeps\\ its final status.};
+\draw[assoc] (0,-9.1) rectangle (15.3,-12.15);
+\node[font=\sffamily\footnotesize\bfseries,anchor=west] at (.2,-9.5) {stm\quad Browser observer};
+\node[state,text width=2.6cm] (attached) at (3.5,-10.9) {attached};
+\node[state,text width=2.6cm] (detached) at (11.5,-10.9) {detached};
+\draw[flow] (attached)--node[labeltext,above=2pt]{leave view / unsubscribe}(detached);
+\end{tikzpicture}

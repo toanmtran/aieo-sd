@@ -1,0 +1,74 @@
+\begin{tikzpicture}[sd]
+% sd S14b Leave the workspace  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-13.160);
+\draw[sdframe,fill=white] (0,0) -- (3.849,0) -- (3.849,-0.26) -- (3.689,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S14b\enspace Leave the workspace};
+\sdActorIcon{1.357}{-0.980}
+\node[sdname] at (1.357,-1.380) {Learner};
+\sdBoundaryIcon{3.632}{-0.980}
+\node[sdname] at (3.632,-1.380) {{\underline{:Workspace}}\\{\underline{View}}};
+\sdBoundaryIcon{5.394}{-0.980}
+\node[sdname] at (5.394,-1.380) {{\underline{:Writing}}\\{\underline{Editor}}};
+\sdControlIcon{7.997}{-0.980}
+\node[sdname] at (7.997,-1.380) {{\underline{:DocumentSave}}\\{\underline{Control}}};
+\sdControlIcon{11.092}{-0.980}
+\node[sdname] at (11.092,-1.380) {{\underline{:EditingLease}}\\{\underline{Control}}};
+\sdEntityIcon{13.490}{-0.980}
+\node[sdname] at (13.490,-1.380) {{\underline{:EditingLease}}};
+\sdEntityIcon{15.252}{-0.980}
+\node[sdname] at (15.252,-1.380) {{\underline{:WritingBox}}};
+\draw[sdlife] (1.357,-1.730) -- (1.357,-13.040);
+\draw[sdlife] (3.632,-2.040) -- (3.632,-13.040);
+\draw[sdlife] (5.394,-2.040) -- (5.394,-13.040);
+\draw[sdlife] (7.997,-2.040) -- (7.997,-13.040);
+\draw[sdlife] (11.092,-2.040) -- (11.092,-13.040);
+\draw[sdlife] (13.490,-1.730) -- (13.490,-13.040);
+\draw[sdlife] (15.252,-1.730) -- (15.252,-13.040);
+\draw[sdframe] (10.752,-6.850) rectangle (15.692,-8.180);
+\draw[sdframe] (3.292,-10.730) rectangle (6.698,-12.090);
+\draw[sdbar] (7.907,-3.900) rectangle (8.087,-4.200);
+\draw[sdbar] (5.304,-3.080) rectangle (5.484,-4.300);
+\draw[sdbar] (7.907,-5.280) rectangle (8.087,-5.730);
+\draw[sdbar] (13.400,-6.220) rectangle (13.580,-6.670);
+\draw[sdbar] (15.162,-7.720) rectangle (15.342,-8.020);
+\draw[sdbar] (13.400,-8.670) rectangle (13.580,-8.970);
+\draw[sdbar] (11.002,-4.770) rectangle (11.182,-10.550);
+\draw[sdbar] (3.642,-11.610) rectangle (3.822,-11.910);
+\draw[sdbar] (3.542,-2.570) rectangle (3.722,-12.700);
+\draw[sdbar] (1.267,-2.360) rectangle (1.447,-12.810);
+\draw[sdframe,fill=white] (10.752,-6.850) -- (11.629,-6.850) -- (11.629,-7.050) -- (11.509,-7.170) -- (10.752,-7.170) -- cycle;
+\node[sdop,anchor=west] at (10.842,-7.010) {loop};
+\node[sdguard,anchor=north west,align=left] at (11.749,-6.885) {[each unsaved write]};
+\draw[sdframe,fill=white] (3.292,-10.730) -- (4.037,-10.730) -- (4.037,-10.930) -- (3.917,-11.050) -- (3.292,-11.050) -- cycle;
+\node[sdop,anchor=west] at (3.382,-10.890) {opt};
+\node[sdguard,anchor=north west,align=left] at (4.157,-10.765) {[the final save failed]};
+\draw[sdsync] (1.447,-2.570) -- (3.542,-2.570);
+\draw[sdsync] (3.722,-3.080) -- (5.304,-3.080);
+\draw[sdasync] (5.484,-3.900) -- (7.907,-3.900);
+\draw[sdsync] (3.722,-4.770) -- (11.002,-4.770);
+\draw[sdsync] (11.002,-5.280) -- (8.087,-5.280);
+\draw[sdreply] (8.087,-5.730) -- (11.002,-5.730);
+\draw[sdsync] (11.182,-6.220) -- (13.400,-6.220);
+\draw[sdreply] (13.400,-6.670) -- (11.182,-6.670);
+\draw[sdsync] (11.182,-7.720) -- (15.162,-7.720);
+\draw[sdsync] (11.182,-8.670) -- (13.400,-8.670);
+\draw[sdreply] (11.002,-10.550) -- (3.722,-10.550);
+\draw[sdsync] (3.722,-11.340) -- (4.242,-11.340) -- (4.242,-11.610) -- (3.822,-11.610);
+\draw[sdasync] (3.542,-12.580) -- (1.447,-12.580);
+\draw[sdframe,fill=white] (8.451,-9.130) -- (13.090,-9.130) -- (13.250,-9.290) -- (13.250,-10.220) -- (8.451,-10.220) -- cycle;
+\draw[sdframe] (13.090,-9.130) -- (13.090,-9.290) -- (13.250,-9.290);
+\node[sdtext,anchor=west,align=left] at (8.591,-9.675) {\{one transaction: a rejected write undoes\\this request only and keeps the lease;\\earlier saves stay committed\}};
+\node[sdmsg,anchor=south] at (2.494,-2.535) {leave()};
+\node[sdmsg,anchor=south] at (4.513,-3.045) {flushEdits()};
+\node[sdmsg,anchor=south] at (6.696,-3.865) {queueSave(\\document, content)};
+\node[sdmsg,anchor=south] at (7.362,-4.735) {leaveWorkspace(workspace)};
+\node[sdmsg,anchor=south] at (9.545,-5.245) {awaitSaves(workspace)};
+\node[sdmsg,anchor=south] at (9.545,-5.695) {unsaved writes};
+\node[sdmsg,anchor=south] at (12.291,-6.185) {isHeldBy(learner)};
+\node[sdmsg,anchor=south] at (12.291,-6.635) {held?};
+\node[sdmsg,anchor=south] at (13.172,-7.685) {updateContent(content)};
+\node[sdmsg,anchor=south] at (12.291,-8.635) {release()};
+\node[sdmsg,anchor=south] at (7.362,-10.515) {released, or error};
+\node[sdmsg,anchor=west] at (4.322,-11.475) {logFailure()};
+\node[sdmsg,anchor=south] at (2.494,-12.545) {exitWorkspace()};
+\end{tikzpicture}

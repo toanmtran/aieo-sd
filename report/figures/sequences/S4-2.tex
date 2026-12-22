@@ -1,0 +1,98 @@
+\begin{tikzpicture}[sd]
+% sd S4b Open a workspace  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-17.850);
+\draw[sdframe,fill=white] (0,0) -- (3.439,0) -- (3.439,-0.26) -- (3.279,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S4b\enspace Open a workspace};
+\sdActorIcon{1.577}{-0.980}
+\node[sdname] at (1.577,-1.380) {Learner};
+\sdBoundaryIcon{4.958}{-0.980}
+\node[sdname] at (4.958,-1.380) {{\underline{:Workspace}}\\{\underline{View}}};
+\sdControlIcon{7.315}{-0.980}
+\node[sdname] at (7.315,-1.380) {{\underline{:Workspace}}\\{\underline{Control}}};
+\sdControlIcon{9.973}{-0.980}
+\node[sdname] at (9.973,-1.380) {{\underline{:EditingLease}}\\{\underline{Control}}};
+\sdEntityIcon{11.687}{-0.980}
+\node[sdname] at (11.687,-1.380) {{\underline{:Workspace}}};
+\sdEntityIcon{13.401}{-0.980}
+\node[sdname] at (13.401,-1.380) {{\underline{:Membership}}};
+\sdEntityIcon{15.136}{-0.980}
+\node[sdname] at (15.136,-1.380) {{\underline{:EditingLease}}};
+\draw[sdlife] (1.577,-1.730) -- (1.577,-17.730);
+\draw[sdlife] (4.958,-2.040) -- (4.958,-17.730);
+\draw[sdlife] (7.315,-2.040) -- (7.315,-17.730);
+\draw[sdlife] (9.973,-2.040) -- (9.973,-17.730);
+\draw[sdlife] (11.687,-1.730) -- (11.687,-17.730);
+\draw[sdlife] (13.401,-1.730) -- (13.401,-17.730);
+\draw[sdlife] (15.136,-1.730) -- (15.136,-17.730);
+\draw[sdframe] (6.975,-8.720) rectangle (12.127,-10.530);
+\draw[sdframe] (6.755,-6.090) rectangle (15.576,-10.710);
+\draw[sdframe] (1.237,-11.510) rectangle (6.453,-14.770);
+\draw[sdsep] (1.237,-12.830) -- (6.453,-12.830);
+\draw[sdsep] (1.237,-13.780) -- (6.453,-13.780);
+\draw[sdframe] (4.618,-15.050) rectangle (15.576,-17.370);
+\draw[sdbar] (11.597,-4.210) rectangle (11.777,-4.660);
+\draw[sdbar] (13.311,-5.150) rectangle (13.491,-5.910);
+\draw[sdbar] (15.046,-7.780) rectangle (15.226,-8.230);
+\draw[sdbar] (9.883,-7.270) rectangle (10.063,-8.540);
+\draw[sdbar] (11.597,-9.590) rectangle (11.777,-10.350);
+\draw[sdbar] (7.225,-3.700) rectangle (7.405,-11.330);
+\draw[sdbar] (4.868,-2.880) rectangle (5.048,-14.890);
+\draw[sdbar] (15.046,-16.430) rectangle (15.226,-16.880);
+\draw[sdbar] (9.883,-15.920) rectangle (10.063,-17.190);
+\draw[sdbar] (4.868,-15.800) rectangle (5.048,-17.270);
+\draw[sdbar] (1.487,-2.360) rectangle (1.667,-17.500);
+\draw[sdframe,fill=white] (6.975,-8.720) -- (7.721,-8.720) -- (7.721,-8.920) -- (7.601,-9.040) -- (6.975,-9.040) -- cycle;
+\node[sdop,anchor=west] at (7.065,-8.880) {opt};
+\node[sdguard,anchor=north west,align=left] at (7.841,-8.755) {[lease granted]};
+\draw[sdframe,fill=white] (6.755,-6.090) -- (7.501,-6.090) -- (7.501,-6.290) -- (7.381,-6.410) -- (6.755,-6.410) -- cycle;
+\node[sdop,anchor=west] at (6.845,-6.250) {opt};
+\node[sdguard,anchor=north west,align=left] at (7.621,-6.125) {[workspace exists and the learner is a member]};
+\draw[sdframe,fill=white] (1.237,-11.510) -- (1.895,-11.510) -- (1.895,-11.710) -- (1.775,-11.830) -- (1.237,-11.830) -- cycle;
+\node[sdop,anchor=west] at (1.327,-11.670) {alt};
+\node[sdguard,anchor=north west,align=left] at (2.015,-11.545) {[editable]};
+\node[sdguard,anchor=north west,align=left] at (2.015,-12.895) {[another member holds the lease]};
+\node[sdguard,anchor=north west,align=left] at (2.015,-13.845) {[deleted, not a member, or load failed]};
+\draw[sdframe,fill=white] (4.618,-15.050) -- (5.495,-15.050) -- (5.495,-15.250) -- (5.375,-15.370) -- (4.618,-15.370) -- cycle;
+\node[sdop,anchor=west] at (4.708,-15.210) {loop};
+\node[sdguard,anchor=north west,align=left] at (5.615,-15.085) {[every 10 s while the learner holds the lease]};
+\draw[sdsync] (1.667,-2.880) -- (4.868,-2.880);
+\draw[sdsync] (5.048,-3.700) -- (7.225,-3.700);
+\draw[sdsync] (7.405,-4.210) -- (11.597,-4.210);
+\draw[sdreply] (11.597,-4.660) -- (7.405,-4.660);
+\draw[sdsync] (7.405,-5.150) -- (13.311,-5.150);
+\draw[sdreply] (13.311,-5.910) -- (7.405,-5.910);
+\draw[sdsync] (7.405,-7.270) -- (9.883,-7.270);
+\draw[sdsync] (10.063,-7.780) -- (15.046,-7.780);
+\draw[sdreply] (15.046,-8.230) -- (10.063,-8.230);
+\draw[sdreply] (9.883,-8.540) -- (7.405,-8.540);
+\draw[sdsync] (7.405,-9.590) -- (11.597,-9.590);
+\draw[sdreply] (11.597,-10.350) -- (7.405,-10.350);
+\draw[sdreply] (7.225,-11.330) -- (5.048,-11.330);
+\draw[sdasync] (4.868,-12.690) -- (1.667,-12.690);
+\draw[sdasync] (4.868,-13.640) -- (1.667,-13.640);
+\draw[sdasync] (4.868,-14.590) -- (1.667,-14.590);
+\draw[sdsync] (5.048,-15.920) -- (9.883,-15.920);
+\draw[sdsync] (10.063,-16.430) -- (15.046,-16.430);
+\draw[sdreply] (15.046,-16.880) -- (10.063,-16.880);
+\draw[sdreply] (9.883,-17.190) -- (5.048,-17.190);
+\node[sdmsg,anchor=south] at (3.267,-2.845) {openWorkspace(\\workspace)};
+\node[sdmsg,anchor=south] at (6.137,-3.665) {openWorkspace(\\workspace)};
+\node[sdmsg,anchor=south] at (9.501,-4.175) {find(workspace)};
+\node[sdmsg,anchor=south] at (9.501,-4.625) {workspace or none};
+\node[sdmsg,anchor=south] at (10.358,-5.115) {roleOf(user, workspace)};
+\node[sdmsg,anchor=south] at (10.358,-5.875) {owner, contributor\\or none};
+\node[sdmsg,anchor=south] at (8.644,-7.235) {requestLease(\\workspace, learner)};
+\node[sdmsg,anchor=south] at (12.554,-7.745) {acquire(learner)};
+\node[sdmsg,anchor=south] at (12.554,-8.195) {granted or holder};
+\node[sdmsg,anchor=south] at (8.644,-8.505) {granted or holder};
+\node[sdmsg,anchor=south] at (9.501,-9.555) {getDocuments()};
+\node[sdmsg,anchor=south] at (9.501,-10.315) {boxes, plans,\\comments};
+\node[sdmsg,anchor=south] at (6.137,-11.295) {editable, waiting\\or unavailable};
+\node[sdmsg,anchor=south] at (3.267,-12.655) {showEditor(question,\\documents)};
+\node[sdmsg,anchor=south] at (3.267,-13.605) {showHolder(name)};
+\node[sdmsg,anchor=south] at (3.267,-14.555) {showUnavailableOrRetry()};
+\node[sdmsg,anchor=south] at (7.465,-15.885) {renewLease(workspace)};
+\node[sdmsg,anchor=south] at (12.554,-16.395) {renew(member)};
+\node[sdmsg,anchor=south] at (12.554,-16.845) {held or lost};
+\node[sdmsg,anchor=south] at (7.465,-17.155) {held or lost};
+\end{tikzpicture}

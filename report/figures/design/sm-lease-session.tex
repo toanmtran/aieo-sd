@@ -1,0 +1,53 @@
+% State machine of C_EditingLeaseController (one browser's lease session for one workspace) -- hand-drawn.
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2.1mm,width=1.6mm]}]
+\tikzset{tr/.style={uline,->},lab/.style={tlabel,align=left}}
+% ---------------------------------------------------------------- entry
+\node[uinit] (i0) at (.5,0) {};
+\node[uchoice] (ch) at (2.0,0) {};
+\draw[tr] (i0) -- (ch);
+\node[lab,anchor=south west] at (.3,.14) {open(workspace, observer)};
+\node[ustatebig,text width=3.9cm,anchor=west] (obs) at (9.6,0) {\textbf{Observing}\nodepart{two}administrator's read-only view\\entry / peek holder\\after(5\,s) / peek holder};
+\draw[tr] (ch) -- node[lab,above=1pt]{[observer] / status := acquired} (obs);
+% ---------------------------------------------------------------- Lease session (composite)
+\node[ucomposite,minimum width=14.6cm,minimum height=7.5cm,anchor=north west] (ses) at (.6,-1.6) {};
+\node[font=\ufont\bfseries,anchor=north west] at (.75,-1.65) {Lease session};
+\draw[uline] (.6,-2.1) -- (15.2,-2.1);
+\node[font=\ufont,anchor=north west,align=left] at (.75,-2.17) {%
+lockTakeover / acquire()\\
+lockReleased [not acquired] / acquire()\\
+leaseChanged [not acquired] / acquire()\\
+after(2\,s) [not acquired] / acquire()\\
+pageshow [persisted] / acquire()};
+\node[font=\ufont,anchor=north west,align=left] at (7.3,-2.17) {%
+takeover() [isOwner] / take over the lease; acquire();\\
+\hspace*{1.2em}broadcast lockTakeover\\
+acquireFailed / error := \textquotedbl could not connect, retrying\textquotedbl\\
+pagehide / send release beacon with the unsaved writes\\
+(acquire() does nothing while an earlier request is in flight)};
+\draw[tr] (ch) -- node[lab,right=2pt]{[else] / status := loading} (2.0,-1.6);
+% states
+\node[uinit] (i1) at (1.2,-4.9) {};
+\node[ustate,minimum width=2.4cm] (load) at (3.2,-4.9) {Loading};
+\draw[tr] (i1) -- (load);
+\node[ustatebig,text width=3.45cm,anchor=north] (acq) at (8.1,-4.3) {\textbf{Acquired}\nodepart{two}%
+after(10\,s) / renew()\\
+renewed(ok) [ok] / error := null\\
+renewFailed / error :=\\\hspace*{1.2em}\textquotedbl connection interrupted\textquotedbl};
+\node[ustate,minimum width=2.4cm] (kick) at (13.8,-4.9) {Kicked};
+\node[ustatebig,text width=3.0cm,anchor=north] (blk) at (8.1,-7.35) {\textbf{Blocked}\nodepart{two}shows the holder; the owner\\may take over};
+% transitions between substates
+\draw[tr] (load.east) -- node[lab,above=1pt,align=center]{replied(r)\\{}[r.acquired]} (acq.west|-load.east);
+\draw[tr] (load.south) |- node[lab,below=1pt,pos=.72]{replied(r) [not r.acquired]} (blk.west|-0,-7.85);
+\draw[tr] (7.5,-6.0) -- node[lab,left=1pt,align=right]{replied(r)\\{}[not r.acquired]} (7.5,-7.35);
+\draw[tr] (8.7,-7.35) -- node[lab,right=1pt]{replied(r)\\{}[r.acquired]} (8.7,-6.0);
+\draw[tr] (acq.east|-0,-4.7) -- node[lab,above=1pt,align=center]{renewed(ok) [not ok]\\/ acquire()} (kick.west|-0,-4.7);
+\draw[tr] (kick.west|-0,-5.1) -- node[lab,below=1pt,align=center]{replied(r)\\{}[r.acquired]} (acq.east|-0,-5.1);
+\draw[tr] (13.3,-5.25) -- (13.3,-6.3) -- (14.3,-6.3) -- (14.3,-5.25);
+\node[lab,anchor=north] at (13.8,-6.38) {replied(r) [not r.acquired]};
+\draw[tr] (blk.east|-0,-7.75) -- (11.0,-7.75) -- (11.0,-8.3) -- (blk.east|-0,-8.3);
+\node[lab,anchor=west] at (11.1,-8.02) {replied(r) [not r.acquired]\\/ holder := r.holder};
+% ---------------------------------------------------------------- final
+\node[ufinal] (fin) at (8.1,-10.2) {};
+\draw[tr] (8.1,-9.1) -- node[lab,right=2pt]{unmount / await the open request and pending saves;\\saveAndRelease(unsaved writes)} (fin);
+\draw[tr] (obs.east) -- node[lab,above=1pt]{unmount} (15.8,0) -- (15.8,-10.2) -- (fin);
+\end{tikzpicture}

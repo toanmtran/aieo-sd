@@ -1,0 +1,43 @@
+\phantomsection\label{uc:S9}\pdfbookmark[3]{S9 Accept or reject suggested edits}{uc-S9}
+{\sffamily\large\bfseries S9\enspace Accept or reject suggested edits\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S9} & \textbf{Accept or reject suggested edits}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Choose which edits to accept and which wording to keep.\\\midrule[0.25pt]
+\thead{Activation event} & The editor selects a mark in the text or an entry in the comment tray.\\\midrule[0.25pt]
+\thead{Preconditions} & The writing box contains a tracked change or a comment. The learner must hold the editing lease to resolve a change.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Select a marked passage or its entry in the comment tray.\\\midrule[0.25pt]
+2 & System & Find the passage and show the proposed edit or the reviewer's comment.\\\midrule[0.25pt]
+3 & Learner & Compare the original wording with the proposed addition or deletion.\\\midrule[0.25pt]
+4 & Learner & Choose Accept and confirm the decision.\\\midrule[0.25pt]
+5 & System & Apply the change and remove its mark from the passage.\\\midrule[0.25pt]
+6 & System & Save the revised text in order with earlier edits and show whether the save succeeded.\\\midrule[0.25pt]
+7 & Learner & Reread the passage in context and select another mark if needed.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If several comments mark the same passage, choose the one to inspect.\\\midrule[0.25pt]
+4a & Reject the change to keep the original wording, or cancel to decide later.\\\midrule[0.25pt]
+4b & If the suggested wording is unclear, attach the edit to a chat question (S10) before deciding.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The saved response reflects the editor's decisions. Changes the editor has only read remain open for a decision.\par}
+
+\smallskip{\sffamily\footnotesize FR5\hfill Activity on p.~\hyperref[act:S9]{\pageref*{act:S9}}\qquad Sequence on p.~\hyperref[seq:S9]{\pageref*{seq:S9}}\par}

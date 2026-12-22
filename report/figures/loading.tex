@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\node[box,text width=4.1cm] (request) at (7.65,0) {Load the selected tab};
+\node[box,text width=4.1cm] (read) at (7.65,-1.65) {Reuse a recent list or\\request one from the server};
+\node[decision] (outcome) at (7.65,-3.05) {};
+\node[box,text width=3.6cm] (first) at (2.25,-5.0) {First load failed\\Offer a retry};
+\node[box,text width=3.6cm] (refresh) at (7.65,-5.0) {Refresh failed\\Keep the previous list};
+\node[box,text width=3.6cm] (valid) at (13.05,-5.0) {List received\\Check its version};
+\node[decision] (current) at (13.05,-6.5) {};
+\node[box,text width=3.6cm] (show) at (13.05,-8.0) {Show the list\\Load the next tab};
+\node[box,text width=3.6cm] (stale) at (7.65,-8.0) {Ignore the older reply\\Keep recent changes};
+\draw[flow] (request)--(read);\draw[flow] (read)--(outcome);
+\draw[flow] (outcome.west)--(2.25,-3.05)--(first.north);
+\node[guard,above] at (4.55,-3.05) {[first load failed]};
+\draw[flow] (outcome)--node[guard,right]{[refresh failed]}(refresh);
+\draw[flow] (outcome.east)--(13.05,-3.05)--(valid.north);
+\node[guard,above] at (10.5,-3.05) {[success]};
+\draw[flow] (valid)--(current);
+\draw[flow] (current)--node[guard,right]{[current]}(show);
+\draw[flow] (current.west)--(7.65,-6.5)--(stale.north);
+\node[guard,above] at (10.35,-6.5) {[outdated]};
+\end{tikzpicture}

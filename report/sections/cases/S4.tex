@@ -1,0 +1,43 @@
+\phantomsection\label{uc:S4}\pdfbookmark[3]{S4 Start or reopen a writing workspace}{uc-S4}
+{\sffamily\large\bfseries S4\enspace Start or reopen a writing workspace\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S4} & \textbf{Start or reopen a writing workspace}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Start a new response or return to a saved workspace.\\\midrule[0.25pt]
+\thead{Activation event} & A learner chooses Start Writing or opens a saved workspace.\\\midrule[0.25pt]
+\thead{Preconditions} & To start a new workspace, the learner needs access to the question. To reopen a workspace, the learner must be its owner or a contributor.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Choose Start Writing on a task.\\\midrule[0.25pt]
+2 & System & Verify that the learner is signed in and can use this task to start a workspace.\\\midrule[0.25pt]
+3 & System & Create the workspace, copy the question and register the learner as its owner.\\\midrule[0.25pt]
+4 & System & Open the writing page and check the member list.\\\midrule[0.25pt]
+5 & System & Request permission to edit and load the saved responses and notes.\\\midrule[0.25pt]
+6 & System & Show the editor and start renewing the editing lease.\\\midrule[0.25pt]
+7 & Learner & Check the displayed question before composing an answer.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+1a & If the learner selects an existing workspace on the dashboard, continue at step 4.\\\midrule[0.25pt]
+3a & If the question is unavailable to this learner, refuse the request and keep its contents private.\\\midrule[0.25pt]
+5a & If another member is editing, show their name and wait. If the documents fail to load, offer a retry without writing to them.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The editor can work on the saved question. Later changes to the catalogue leave this copy intact. A member who is waiting to edit cannot save changes.\par}
+
+\smallskip{\sffamily\footnotesize FR4, FR9\hfill Activity on p.~\hyperref[act:S4]{\pageref*{act:S4}}\qquad Sequence on p.~\hyperref[seq:S4]{\pageref*{seq:S4}}\par}

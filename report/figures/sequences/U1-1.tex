@@ -1,0 +1,90 @@
+\begin{tikzpicture}[sd]
+% sd U1a Sign up with Google  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-18.640);
+\draw[sdframe,fill=white] (0,0) -- (3.603,0) -- (3.603,-0.26) -- (3.443,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace U1a\enspace Sign up with Google};
+\sdActorIcon{1.225}{-0.980}
+\node[sdname] at (1.225,-1.380) {Visitor};
+\sdBoundaryIcon{3.747}{-0.980}
+\node[sdname] at (3.747,-1.380) {{\underline{:SignInForm}}};
+\sdControlIcon{5.995}{-0.980}
+\node[sdname] at (5.995,-1.380) {{\underline{:SignIn}}\\{\underline{Control}}};
+\sdControlIcon{8.443}{-0.980}
+\node[sdname] at (8.443,-1.380) {{\underline{:AccountSetup}}\\{\underline{Control}}};
+\sdEntityIcon{11.223}{-11.650}
+\node[sdname] at (11.223,-12.050) {{\underline{:Profile}}};
+\sdBoundaryIcon{13.222}{-0.980}
+\node[sdname] at (13.222,-1.380) {{\underline{:IdentityService}}\\{\underline{Interface}}};
+\sdActorIcon{15.484}{-0.980}
+\node[sdname] at (15.484,-1.380) {Identity\\service};
+\draw[sdlife] (1.225,-1.730) -- (1.225,-18.520);
+\draw[sdlife] (3.747,-1.730) -- (3.747,-18.520);
+\draw[sdlife] (5.995,-2.040) -- (5.995,-18.520);
+\draw[sdlife] (8.443,-2.040) -- (8.443,-18.520);
+\draw[sdlife] (11.223,-12.420) -- (11.223,-18.520);
+\draw[sdlife] (13.222,-2.040) -- (13.222,-18.520);
+\draw[sdlife] (15.484,-2.040) -- (15.484,-18.520);
+\draw[sdframe] (5.655,-8.060) rectangle (15.920,-14.640);
+\draw[sdframe] (0.885,-15.440) rectangle (6.047,-18.060);
+\draw[sdsep] (0.885,-16.760) -- (6.047,-16.760);
+\draw[sdbar] (6.005,-4.220) rectangle (6.185,-4.520);
+\draw[sdbar] (15.394,-5.830) rectangle (15.574,-6.590);
+\draw[sdbar] (13.132,-5.010) rectangle (13.312,-6.900);
+\draw[sdbar] (15.394,-9.440) rectangle (15.574,-9.890);
+\draw[sdbar] (13.132,-8.930) rectangle (13.312,-10.200);
+\draw[sdbar] (8.353,-11.000) rectangle (8.533,-13.660);
+\draw[sdbar] (6.005,-14.160) rectangle (6.185,-14.460);
+\draw[sdbar] (5.905,-3.700) rectangle (6.085,-15.260);
+\draw[sdbar] (3.657,-2.880) rectangle (3.837,-18.180);
+\draw[sdbar] (1.135,-2.360) rectangle (1.315,-18.290);
+\draw[sdframe,fill=white] (8.023,-12.640) rectangle (14.253,-13.310);
+\draw[sdframe,fill=white] (8.023,-12.640) -- (8.543,-12.640) -- (8.543,-12.840) -- (8.423,-12.960) -- (8.023,-12.960) -- cycle;
+\node[sdop] at (8.253,-12.800) {ref};
+\node[sdtext] at (11.388,-13.025) {Grant entitlements and welcome notice (U1b)};
+\draw[sdframe,fill=white] (5.655,-8.060) -- (6.401,-8.060) -- (6.401,-8.260) -- (6.281,-8.380) -- (5.655,-8.380) -- cycle;
+\node[sdop,anchor=west] at (5.745,-8.220) {opt};
+\node[sdguard,anchor=north west,align=left] at (6.521,-8.095) {[authorization code received]};
+\draw[sdframe,fill=white] (0.885,-15.440) -- (1.543,-15.440) -- (1.543,-15.640) -- (1.423,-15.760) -- (0.885,-15.760) -- cycle;
+\node[sdop,anchor=west] at (0.975,-15.600) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.663,-15.475) {[signed in]};
+\node[sdguard,anchor=north west,align=left] at (1.663,-16.825) {[cancelled, or code missing or invalid]};
+\draw[sdsync] (1.315,-2.880) -- (3.657,-2.880);
+\draw[sdsync] (3.837,-3.700) -- (5.905,-3.700);
+\draw[sdsync] (6.085,-3.950) -- (6.605,-3.950) -- (6.605,-4.220) -- (6.185,-4.220);
+\draw[sdsync] (6.085,-5.010) -- (13.132,-5.010);
+\draw[sdsync] (13.312,-5.830) -- (15.394,-5.830);
+\draw[sdreply] (15.394,-6.590) -- (13.312,-6.590);
+\draw[sdreply] (13.132,-6.900) -- (6.085,-6.900);
+\draw[sdsync] (6.085,-8.930) -- (13.132,-8.930);
+\draw[sdsync] (13.312,-9.440) -- (15.394,-9.440);
+\draw[sdreply] (15.394,-9.890) -- (13.312,-9.890);
+\draw[sdreply] (13.132,-10.200) -- (6.085,-10.200);
+\draw[sdsync] (6.085,-11.000) -- (8.353,-11.000);
+\draw[sdcreate] (8.533,-11.650) -- (10.913,-11.650);
+\draw[sdreply] (8.353,-13.660) -- (6.085,-13.660);
+\draw[sdsync] (6.085,-13.890) -- (6.605,-13.890) -- (6.605,-14.160) -- (6.185,-14.160);
+\draw[sdreply] (5.905,-15.260) -- (3.837,-15.260);
+\draw[sdasync] (3.657,-16.620) -- (1.315,-16.620);
+\draw[sdasync] (3.657,-17.880) -- (1.315,-17.880);
+\draw[sdframe,fill=white] (11.592,-7.080) -- (15.084,-7.080) -- (15.244,-7.240) -- (15.244,-7.860) -- (11.592,-7.860) -- cycle;
+\draw[sdframe] (15.084,-7.080) -- (15.084,-7.240) -- (15.244,-7.240);
+\node[sdtext,anchor=west,align=left] at (11.732,-7.470) {The visitor chooses a Google\\account and approves sharing};
+\node[sdmsg,anchor=south] at (2.486,-2.845) {signInWithGoogle(\\requestedPage)};
+\node[sdmsg,anchor=south] at (4.871,-3.665) {signIn(\\requestedPage)};
+\node[sdmsg,anchor=west] at (6.685,-4.085) {rememberReturnPage(page)};
+\node[sdmsg,anchor=south] at (9.609,-4.975) {requestAuthorization()};
+\node[sdmsg,anchor=south] at (14.353,-5.795) {authorize(\\profileScope)};
+\node[sdmsg,anchor=south] at (14.353,-6.555) {code or\\cancellation};
+\node[sdmsg,anchor=south] at (9.609,-6.865) {authorization result};
+\node[sdmsg,anchor=south] at (9.609,-8.895) {exchangeCode(code)};
+\node[sdmsg,anchor=south] at (14.353,-9.405) {exchange(code)};
+\node[sdmsg,anchor=south] at (14.353,-9.855) {session, identity};
+\node[sdmsg,anchor=south] at (9.609,-10.165) {session, identity};
+\node[sdmsg,anchor=south] at (7.219,-10.965) {setUpAccount(\\identity)};
+\node[sdmsg,anchor=south] at (9.723,-11.615) {«create»(identity)};
+\node[sdmsg,anchor=south] at (7.219,-13.625) {profile};
+\node[sdmsg,anchor=west] at (6.685,-14.025) {validateReturnPage(page)};
+\node[sdmsg,anchor=south] at (4.871,-15.225) {account and\\page, or error};
+\node[sdmsg,anchor=south] at (2.486,-16.585) {openPage(page,\\accountMenu)};
+\node[sdmsg,anchor=south] at (2.486,-17.845) {showHome(\\signed out)};
+\end{tikzpicture}

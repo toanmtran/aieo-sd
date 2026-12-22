@@ -1,0 +1,43 @@
+\phantomsection\label{uc:U2}\pdfbookmark[3]{U2 Sign in again}{uc-U2}
+{\sffamily\large\bfseries U2\enspace Sign in again\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{U2} & \textbf{Sign in again}\\\midrule[0.25pt]
+\thead{Actors} & Visitor, Identity service\\\midrule[0.25pt]
+\thead{Usage} & Return to saved work, vocabulary and conversations with the same Google account.\\\midrule[0.25pt]
+\thead{Activation event} & A returning visitor chooses Google sign-in after opening a task or following a protected link.\\\midrule[0.25pt]
+\thead{Preconditions} & The visitor has signed in with this Google account before.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.50cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Visitor & Select Google sign-in and choose the account used on the earlier visit.\\\midrule[0.25pt]
+2 & System & Remember the requested page and send the browser to Google.\\\midrule[0.25pt]
+3 & Identity service & Verify the account and return an authorization code.\\\midrule[0.25pt]
+4 & System & Check that the requested page belongs to Aieo. Exchange the code for a session and identify the learner.\\\midrule[0.25pt]
+5 & System & Update the profile and finish any steps left over from account setup.\\\midrule[0.25pt]
+6 & System & Remove the temporary cookie and open the requested page under the learner's account.\\\midrule[0.25pt]
+7 & Visitor & Continue with the task or personal page.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & If the visitor cancels, Google returns no code. The visitor can start again.\\\midrule[0.25pt]
+4a & If the address points outside Aieo, open the default page. If the code is invalid, return the visitor to the home page, still signed out.\\\midrule[0.25pt]
+6a & If the profile takes time to load, display a cached copy only if it belongs to the same account.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The learner is signed in to the existing account. Aieo checks access before opening a private page.\par}
+
+\smallskip{\sffamily\footnotesize FR1\hfill Activity on p.~\hyperref[act:U2]{\pageref*{act:U2}}\qquad Sequence on p.~\hyperref[seq:U2]{\pageref*{seq:U2}}\par}

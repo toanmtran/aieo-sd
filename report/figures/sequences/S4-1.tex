@@ -1,0 +1,71 @@
+\begin{tikzpicture}[sd]
+% sd S4a Start a new workspace  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-14.450);
+\draw[sdframe,fill=white] (0,0) -- (3.876,0) -- (3.876,-0.26) -- (3.716,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S4a\enspace Start a new workspace};
+\sdActorIcon{1.225}{-0.980}
+\node[sdname] at (1.225,-1.380) {Learner};
+\sdBoundaryIcon{3.787}{-0.980}
+\node[sdname] at (3.787,-1.380) {{\underline{:TaskPage}}};
+\sdControlIcon{7.018}{-0.980}
+\node[sdname] at (7.018,-1.380) {{\underline{:Workspace}}\\{\underline{Control}}};
+\sdEntityIcon{10.216}{-0.980}
+\node[sdname] at (10.216,-1.380) {{\underline{:Task}}};
+\sdEntityIcon{11.895}{-6.170}
+\node[sdname] at (11.895,-6.570) {{\underline{:Workspace}}};
+\sdEntityIcon{13.573}{-7.590}
+\node[sdname] at (13.573,-7.990) {{\underline{:Membership}}};
+\sdEntityIcon{15.252}{-9.010}
+\node[sdname] at (15.252,-9.410) {{\underline{:WritingBox}}};
+\draw[sdlife] (1.225,-1.730) -- (1.225,-14.330);
+\draw[sdlife] (3.787,-1.730) -- (3.787,-14.330);
+\draw[sdlife] (7.018,-2.040) -- (7.018,-14.330);
+\draw[sdlife] (10.216,-1.730) -- (10.216,-14.330);
+\draw[sdlife] (11.895,-6.940) -- (11.895,-14.330);
+\draw[sdlife] (13.573,-8.360) -- (13.573,-14.330);
+\draw[sdlife] (15.252,-9.780) -- (15.252,-14.330);
+\draw[sdframe] (6.678,-4.220) rectangle (15.920,-10.650);
+\draw[sdframe] (0.585,-11.450) rectangle (14.213,-13.870);
+\draw[sdsep] (0.585,-12.880) -- (14.213,-12.880);
+\draw[sdbar] (10.126,-3.590) rectangle (10.306,-4.040);
+\draw[sdbar] (10.126,-5.090) rectangle (10.306,-5.540);
+\draw[sdbar] (6.928,-3.080) rectangle (7.108,-11.270);
+\draw[sdbar] (3.697,-2.570) rectangle (3.877,-13.990);
+\draw[sdbar] (1.135,-2.360) rectangle (1.315,-14.100);
+\draw[sdframe,fill=white] (6.678,-4.220) -- (7.424,-4.220) -- (7.424,-4.420) -- (7.304,-4.540) -- (6.678,-4.540) -- cycle;
+\node[sdop,anchor=west] at (6.768,-4.380) {opt};
+\node[sdguard,anchor=north west,align=left] at (7.544,-4.255) {[task usable by this learner]};
+\draw[sdframe,fill=white] (0.805,-12.030) rectangle (13.993,-12.700);
+\draw[sdframe,fill=white] (0.805,-12.030) -- (1.325,-12.030) -- (1.325,-12.230) -- (1.205,-12.350) -- (0.805,-12.350) -- cycle;
+\node[sdop] at (1.035,-12.190) {ref};
+\node[sdtext] at (7.649,-12.415) {Open a workspace (S4b)};
+\draw[sdframe,fill=white] (0.585,-11.450) -- (1.243,-11.450) -- (1.243,-11.650) -- (1.123,-11.770) -- (0.585,-11.770) -- cycle;
+\node[sdop,anchor=west] at (0.675,-11.610) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.363,-11.485) {[workspace created]};
+\node[sdguard,anchor=north west,align=left] at (1.363,-12.945) {[task unavailable]};
+\draw[sdsync] (1.315,-2.570) -- (3.697,-2.570);
+\draw[sdsync] (3.877,-3.080) -- (6.928,-3.080);
+\draw[sdsync] (7.108,-3.590) -- (10.126,-3.590);
+\draw[sdreply] (10.126,-4.040) -- (7.108,-4.040);
+\draw[sdsync] (7.108,-5.090) -- (10.126,-5.090);
+\draw[sdreply] (10.126,-5.540) -- (7.108,-5.540);
+\draw[sdcreate] (7.108,-6.170) -- (11.585,-6.170);
+\draw[sdcreate] (7.108,-7.590) -- (13.263,-7.590);
+\draw[sdcreate] (7.108,-9.010) -- (14.942,-9.010);
+\draw[sdreply] (6.928,-11.270) -- (3.877,-11.270);
+\draw[sdasync] (3.697,-13.690) -- (1.315,-13.690);
+\draw[sdframe,fill=white] (12.135,-9.980) -- (14.124,-9.980) -- (14.284,-10.140) -- (14.284,-10.450) -- (12.135,-10.450) -- cycle;
+\draw[sdframe] (14.124,-9.980) -- (14.124,-10.140) -- (14.284,-10.140);
+\node[sdtext,anchor=west,align=left] at (12.275,-10.215) {\{saved together\}};
+\node[sdmsg,anchor=south] at (2.506,-2.535) {startWriting(taskId)};
+\node[sdmsg,anchor=south] at (5.403,-3.045) {createWorkspace(taskId)};
+\node[sdmsg,anchor=south] at (8.617,-3.555) {canBeUsedBy(learner)};
+\node[sdmsg,anchor=south] at (8.617,-4.005) {usable or not};
+\node[sdmsg,anchor=south] at (8.617,-5.055) {currentSnapshot()};
+\node[sdmsg,anchor=south] at (8.617,-5.505) {question snapshot};
+\node[sdmsg,anchor=south] at (9.347,-6.135) {«create»(snapshot, source task)};
+\node[sdmsg,anchor=south] at (10.186,-7.555) {«create»(learner, owner)};
+\node[sdmsg,anchor=south] at (11.025,-8.975) {«create»(position)};
+\node[sdmsg,anchor=south] at (5.403,-11.235) {workspace or\\"Task unavailable"};
+\node[sdmsg,anchor=south] at (2.506,-13.655) {showUnavailable()};
+\end{tikzpicture}

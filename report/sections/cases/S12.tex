@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S12}\pdfbookmark[3]{S12 Return to saved work}{uc-S12}
+{\sffamily\large\bfseries S12\enspace Return to saved work\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S12} & \textbf{Return to saved work}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Find a previous attempt, a task, a shared project or a vocabulary entry.\\\midrule[0.25pt]
+\thead{Activation event} & The learner opens the dashboard or selects a different tab.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Choose My Writing, questions or vocabulary.\\\midrule[0.25pt]
+2 & System & Look for this learner's list in the browser cache and display the most recent copy, if available.\\\midrule[0.25pt]
+3 & System & If the browser is already fetching this list, wait for that request. Otherwise, request a fresh list when needed.\\\midrule[0.25pt]
+4 & System & Check that the same account is still active and that the list has not changed since the request began.\\\midrule[0.25pt]
+5 & Learner & Select an owned or shared workspace, a question or a vocabulary entry.\\\midrule[0.25pt]
+6 & System & Open the selected item. Load the other tabs in the background after the first list is ready.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & If the first load fails, show an error and a Retry button. Show an empty list only when a successful request finds no items.\\\midrule[0.25pt]
+4a & If a refresh fails, keep the previous list visible and let the learner try again.\\\midrule[0.25pt]
+4b & Ignore a reply that arrives after the learner deletes an item or changes accounts.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The dashboard shows the selected account's most recent list. If the list fails to load, the learner can try again.\par}
+
+\smallskip{\sffamily\footnotesize FR10\hfill Activity on p.~\hyperref[act:S12]{\pageref*{act:S12}}\qquad Sequence on p.~\hyperref[seq:S12]{\pageref*{seq:S12}}\par}

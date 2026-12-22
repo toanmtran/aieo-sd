@@ -1,0 +1,42 @@
+\phantomsection\label{uc:U4}\pdfbookmark[3]{U4 Check the credit balance and charges}{uc-U4}
+{\sffamily\large\bfseries U4\enspace Check the credit balance and charges\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{U4} & \textbf{Check the credit balance and charges}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Check which reviews and chat replies changed the credit balance.\\\midrule[0.25pt]
+\thead{Activation event} & The learner chooses Usage in the sidebar.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Open Usage for the signed-in account.\\\midrule[0.25pt]
+2 & System & Show a recent copy of the first page if one is available. Fetch it from the server if the copy is missing or out of date.\\\midrule[0.25pt]
+3 & System & Show the balance, up to 50 feedback transactions, chat totals by workspace and the most recent other adjustments to the balance.\\\midrule[0.25pt]
+4 & Learner & Choose a charge and check which review or conversation it belongs to.\\\midrule[0.25pt]
+5 & Learner & Choose Next or Previous in the feedback history.\\\midrule[0.25pt]
+6 & System & Replace the current page with the selected page of feedback charges.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If the first request fails and there is no saved page, show an error and ask the learner to try again later.\\\midrule[0.25pt]
+3a & If the account has no transactions, show the balance and an empty history.\\\midrule[0.25pt]
+5a & If a page contains fewer than 50 transactions, disable Next. Disable Previous on the first page.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The learner sees the current balance and can trace changes to reviews, conversations and credit adjustments.\par}
+
+\smallskip{\sffamily\footnotesize FR1, FR10\hfill Activity on p.~\hyperref[act:U4]{\pageref*{act:U4}}\qquad Sequence on p.~\hyperref[seq:U4]{\pageref*{seq:U4}}\par}

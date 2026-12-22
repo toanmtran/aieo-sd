@@ -1,0 +1,42 @@
+\phantomsection\label{uc:P2}\pdfbookmark[3]{P2 Publish an announcement}{uc-P2}
+{\sffamily\large\bfseries P2\enspace Publish an announcement\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{P2} & \textbf{Publish an announcement}\\\midrule[0.25pt]
+\thead{Actor} & Administrator\\\midrule[0.25pt]
+\thead{Usage} & Send an announcement to all users or to selected accounts.\\\midrule[0.25pt]
+\thead{Activation event} & The administrator opens Announcements and begins a message.\\\midrule[0.25pt]
+\thead{Preconditions} & The sender is an administrator. A targeted announcement requires at least one registered recipient.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Administrator & Compose the announcement title and body.\\\midrule[0.25pt]
+2 & Administrator & Select all users or search for individual recipients.\\\midrule[0.25pt]
+3 & System & Check the draft and display the number of selected recipients.\\\midrule[0.25pt]
+4 & Administrator & Review the recipients and confirm the announcement.\\\midrule[0.25pt]
+5 & System & Verify the sender's administrator role, save the announcement and create a notification for each recipient.\\\midrule[0.25pt]
+6 & System & Return the recipient count and refresh the history.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & If the sender chooses a specific audience, require at least one recipient.\\\midrule[0.25pt]
+4a & Cancel confirmation to change the draft or audience without publishing.\\\midrule[0.25pt]
+5a & If the connection drops, check the sent history before sending the announcement again.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The announcement appears in the sender's history with its recipient count. Each recipient receives a separate notice.\par}
+
+\smallskip{\sffamily\footnotesize FR11\hfill Activity on p.~\hyperref[act:P2]{\pageref*{act:P2}}\qquad Sequence on p.~\hyperref[seq:P2]{\pageref*{seq:P2}}\par}

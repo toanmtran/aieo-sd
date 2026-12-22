@@ -1,0 +1,32 @@
+% Access and task discovery. Task browser is an abstract actor specialized by Visitor and Learner.
+\begin{tikzpicture}[gen/.style={draw=lineC,line width=.6pt,-{Triangle[open,length=3mm,width=2.8mm]}}]
+\draw[assoc] (4.55,1.55) rectangle (12.05,-11.05);
+\node[font=\sffamily\bfseries\small] at (8.3,1.07) {Aieo\quad Access and task discovery};
+\node[uc,minimum width=6.3cm,minimum height=1.12cm,text width=5.0cm] (U1) at (8.3,0.0) {\textbf{U1}\enspace Sign up with Google};
+\node[uc,minimum width=6.3cm,minimum height=1.12cm,text width=5.0cm] (U2) at (8.3,-1.5) {\textbf{U2}\enspace Sign in again};
+\node[uc,minimum width=6.3cm,minimum height=1.12cm,text width=5.0cm] (S1) at (8.3,-3.4) {\textbf{S1}\enspace Browse and search tasks};
+\node[uc,minimum width=6.3cm,minimum height=1.12cm,text width=5.0cm] (U3) at (8.3,-5.3) {\textbf{U3}\enspace Sign out};
+\node[uc,minimum width=6.3cm,minimum height=1.12cm,text width=5.0cm] (U4) at (8.3,-6.8) {\textbf{U4}\enspace Check the credit balance and charges};
+\node[uc,minimum width=6.3cm,minimum height=1.12cm,text width=5.0cm] (S2) at (8.3,-8.3) {\textbf{S2}\enspace Create a practice task};
+\node[uc,minimum width=6.3cm,minimum height=1.12cm,text width=5.0cm] (S3) at (8.3,-10.25) {\textbf{S3}\enspace Preview a Task 1 diagram};
+\draw[dep] (S3.north)--node[guard,right=2pt]{\guillemotleft extend\guillemotright\ [Task 1 visual]}(S2.south);
+% human actors
+\umlactor{visitor}{0.95}{-0.95}{Visitor}
+\draw[assoc] (1.27,-0.65)--(U1.west);
+\draw[assoc] (1.27,-0.65)--(U2.west);
+\umlactor{browser}{3.05}{-3.70}{\itshape Task browser}
+\draw[assoc] (3.37,-3.40)--(S1.west);
+\umlactor{learner}{0.95}{-6.90}{Learner}
+\draw[assoc] (1.27,-6.60)--(U3.west);
+\draw[assoc] (1.27,-6.60)--(U4.west);
+\draw[assoc] (1.27,-6.60)--(S2.west);
+\draw[assoc] (1.27,-6.60)--(S3.west);
+% generalizations: Visitor and Learner are task browsers
+\draw[gen] (1.10,-1.95)--(2.85,-2.95);
+\draw[gen] (1.10,-6.10)--(2.85,-4.55);
+% external system
+\umlactor{ids}{13.55}{-2.70}{Identity service}
+\draw[assoc] (13.23,-2.40)--(U1.east);
+\draw[assoc] (13.23,-2.40)--(U2.east);
+\draw[assoc] (13.23,-2.40)--(U3.east);
+\end{tikzpicture}

@@ -1,0 +1,69 @@
+\begin{tikzpicture}[sd]
+% sd S3 Preview a Task 1 diagram  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-14.190);
+\draw[sdframe,fill=white] (0,0) -- (4.094,0) -- (4.094,-0.26) -- (3.934,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S3\enspace Preview a Task 1 diagram};
+\sdActorIcon{1.357}{-0.980}
+\node[sdname] at (1.357,-1.380) {Learner};
+\sdBoundaryIcon{4.769}{-0.980}
+\node[sdname] at (4.769,-1.380) {{\underline{:TaskForm}}};
+\sdControlIcon{8.342}{-0.980}
+\node[sdname] at (8.342,-1.380) {{\underline{:TaskAuthoring}}\\{\underline{Control}}};
+\sdBoundaryIcon{12.133}{-0.980}
+\node[sdname] at (12.133,-1.380) {{\underline{:Diagram}}\\{\underline{Preview}}};
+\draw[sdlife] (1.357,-1.730) -- (1.357,-14.070);
+\draw[sdlife] (4.769,-1.730) -- (4.769,-14.070);
+\draw[sdlife] (8.342,-2.040) -- (8.342,-14.070);
+\draw[sdlife] (12.133,-2.040) -- (12.133,-14.070);
+\draw[sdframe] (11.793,-4.900) rectangle (15.920,-7.520);
+\draw[sdsep] (11.793,-6.220) -- (15.920,-6.220);
+\draw[sdframe] (1.017,-7.700) rectangle (12.573,-9.700);
+\draw[sdsep] (1.017,-8.710) -- (12.573,-8.710);
+\draw[sdframe] (1.017,-10.180) rectangle (12.573,-13.040);
+\draw[sdbar] (8.352,-3.910) rectangle (8.532,-4.210);
+\draw[sdbar] (12.143,-5.780) rectangle (12.323,-6.080);
+\draw[sdbar] (12.143,-7.040) rectangle (12.323,-7.340);
+\draw[sdbar] (12.043,-4.700) rectangle (12.223,-9.820);
+\draw[sdbar] (8.252,-3.390) rectangle (8.432,-9.920);
+\draw[sdbar] (4.679,-2.570) rectangle (4.859,-10.020);
+\draw[sdbar] (12.043,-12.380) rectangle (12.223,-12.680);
+\draw[sdbar] (8.252,-11.870) rectangle (8.432,-12.780);
+\draw[sdbar] (4.679,-11.050) rectangle (4.859,-12.880);
+\draw[sdbar] (1.267,-2.360) rectangle (1.447,-13.840);
+\draw[sdframe,fill=white] (11.793,-4.900) -- (12.451,-4.900) -- (12.451,-5.100) -- (12.331,-5.220) -- (11.793,-5.220) -- cycle;
+\node[sdop,anchor=west] at (11.883,-5.060) {alt};
+\node[sdguard,anchor=north west,align=left] at (12.571,-4.935) {[chart code supplied]};
+\node[sdguard,anchor=north west,align=left] at (12.571,-6.285) {[image link only]};
+\draw[sdframe,fill=white] (1.017,-7.700) -- (1.675,-7.700) -- (1.675,-7.900) -- (1.555,-8.020) -- (1.017,-8.020) -- cycle;
+\node[sdop,anchor=west] at (1.107,-7.860) {alt};
+\node[sdguard,anchor=north west,align=left] at (1.795,-7.735) {[rendered]};
+\node[sdguard,anchor=north west,align=left] at (1.795,-8.775) {[blank chart or image error]};
+\draw[sdframe,fill=white] (1.017,-10.180) -- (1.894,-10.180) -- (1.894,-10.380) -- (1.774,-10.500) -- (1.017,-10.500) -- cycle;
+\node[sdop,anchor=west] at (1.107,-10.340) {loop};
+\node[sdguard,anchor=north west,align=left] at (2.014,-10.215) {[learner corrects the link or code]};
+\draw[sdsync] (1.447,-2.570) -- (4.679,-2.570);
+\draw[sdsync] (4.859,-3.390) -- (8.252,-3.390);
+\draw[sdsync] (8.432,-3.640) -- (8.952,-3.640) -- (8.952,-3.910) -- (8.532,-3.910);
+\draw[sdasync] (8.432,-4.700) -- (12.043,-4.700);
+\draw[sdsync] (12.223,-5.510) -- (12.743,-5.510) -- (12.743,-5.780) -- (12.323,-5.780);
+\draw[sdsync] (12.223,-6.770) -- (12.743,-6.770) -- (12.743,-7.040) -- (12.323,-7.040);
+\draw[sdasync] (12.043,-8.570) -- (1.447,-8.570);
+\draw[sdasync] (12.043,-9.520) -- (1.447,-9.520);
+\draw[sdsync] (1.447,-11.050) -- (4.679,-11.050);
+\draw[sdsync] (4.859,-11.870) -- (8.252,-11.870);
+\draw[sdasync] (8.432,-12.380) -- (12.043,-12.380);
+\draw[sdframe,fill=white] (5.009,-13.220) -- (10.508,-13.220) -- (10.668,-13.380) -- (10.668,-13.690) -- (5.009,-13.690) -- cycle;
+\draw[sdframe] (10.508,-13.220) -- (10.508,-13.380) -- (10.668,-13.380);
+\node[sdtext,anchor=west,align=left] at (5.149,-13.455) {\{nothing is saved until the task is submitted (S2)\}};
+\node[sdmsg,anchor=south] at (3.063,-2.535) {openPreview()};
+\node[sdmsg,anchor=south] at (6.555,-3.355) {preparePreview(question,\\imageLink, chartCode, tags)};
+\node[sdmsg,anchor=west] at (9.032,-3.775) {chooseSource()};
+\node[sdmsg,anchor=south] at (10.237,-4.665) {show(question, diagram, tags)};
+\node[sdmsg,anchor=west] at (12.823,-5.645) {runInIsolatedFrame(code)};
+\node[sdmsg,anchor=west] at (12.823,-6.905) {loadImage(link)};
+\node[sdmsg,anchor=south] at (6.745,-8.535) {displayPreview()};
+\node[sdmsg,anchor=south] at (6.745,-9.485) {showUnableToRender()};
+\node[sdmsg,anchor=south] at (3.063,-11.015) {editSource(source)};
+\node[sdmsg,anchor=south] at (6.555,-11.835) {preparePreview(question,\\imageLink, chartCode, tags)};
+\node[sdmsg,anchor=south] at (10.237,-12.345) {refresh(diagram)};
+\end{tikzpicture}

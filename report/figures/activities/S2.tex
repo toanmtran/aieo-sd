@@ -1,0 +1,30 @@
+\begin{swimlane}{Learner/6.3,Aieo/8.8}{S2\quad Create a practice task}{The author has signed in and can create a question.}{The author can use an existing question or save a new one.}
+\node[start] (zero) at (3.15,-0.54) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.47) {Enter question and tags};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.24) {Suggest similar questions};
+\node[decision] (gate) at (10.7,-3.35) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.35) {Open an existing task};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.72) {Present the preview};
+\node[act,text width=4.25cm,minimum height=7mm] (input) at (3.15,-6.25) {Submit the proposed task};
+\node[act,text width=4.25cm,minimum height=7mm] (process) at (10.7,-7.02) {Check limits and fields};
+\node[decision] (outcome) at (10.7,-8.13) {};
+\node[act,text width=4.25cm,minimum height=7mm] (alternative) at (3.15,-8.13) {Correct the draft};
+\node[act,text width=4.25cm,minimum height=7mm] (result) at (10.7,-9.24) {Save task and first version};
+\node[end] (final) at (10.7,-10.23) {};
+\draw[flow] (zero)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[reuse]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[new task]}(proceed.north);
+\node[decision,minimum size=5.7mm] (retryEntry) at (3.15,-5.14) {};
+\draw[flow] (proceed.west)--(5.75,-4.72)|-(retryEntry.east);
+\draw[flow] (retryEntry)--(input);
+\draw[flow] (input.east) -| (process.north);
+\draw[flow] (process)--(outcome);
+\draw[flow] (outcome.west)--node[guard,above=1pt]{[invalid]}(alternative.east);
+\draw[flow] (outcome.south)--node[guard,right=2pt]{[valid]}(result.north);
+\draw[flow] (result)--(final);
+\node[end] (stop1) at (3.15,-4.34) {};
+\draw[flow] (fail)--(stop1);
+\draw[flow] (alternative.west) -- (.43,-8.13) |- (retryEntry.west);
+\end{swimlane}

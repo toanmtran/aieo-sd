@@ -1,0 +1,28 @@
+\begin{swimlane}{Learner/4.3,Document queue/5.4,PostgreSQL/5.4}{S14\quad Save writing and leave}
+{The learner holds the editing lease.}{The database releases the lease only after it saves all remaining edits.}
+\node[start] (s) at (2.15,-0.60) {};
+\node[act] (a) at (2.15,-1.58) {Edit a document};
+\node[act] (b) at (7,-1.58) {Queue changes\\by document ID};
+\node[act] (c) at (12.4,-1.58) {Save the next edit};
+\node[act] (d) at (12.4,-2.79) {Report save status};
+\node[decision] (new) at (7,-2.79) {};
+\node[act] (pending) at (7,-3.95) {Keep unsaved text};
+\node[decision] (merge) at (7,-5.11) {};
+\node[act] (exit) at (2.15,-5.93) {Leave the editor};
+\node[act] (wait) at (7,-6.80) {Send recent edits\\and wait for saves};
+\node[act] (final) at (12.4,-6.80) {Check the lease\\and save final edits};
+\node[decision] (out) at (12.4,-8.01) {};
+\node[act] (rollback) at (12.4,-9.39) {Roll back changes\\and retain existing lease};
+\node[act] (ok) at (12.4,-10.81) {Release the lease};
+\node[end] (x) at (7,-9.39) {};
+\node[end] (y) at (7,-10.81) {};
+\draw[flow] (s)--(a);\draw[flow] (a)--(b);\draw[flow] (b)--(c);\draw[flow] (c)--(d);\draw[flow] (d)--(new);
+\draw[flow] (new)--node[guard,right]{[failed or superseded]}(pending);\draw[flow] (pending)--(merge);
+\draw[flow] (new.west)--(4.83,-2.79)--node[guard,rotate=90,above]{[latest saved]}(4.83,-5.11)--(merge.west);
+\draw[flow] (merge.south)--(7,-5.93)--(exit.east);
+\draw[flow] (exit.south)--(2.15,-6.80)--(wait.west);
+\draw[flow] (wait)--(final);\draw[flow] (final)--(out);
+\draw[flow] (out)--node[guard,right]{[failed]}(rollback);
+\draw[flow] (out.east)--(14.65,-8.01)--node[guard,rotate=90,below]{[all saved]}(14.65,-10.81)--(ok.east);
+\draw[flow] (rollback)--(x);\draw[flow] (ok)--(y);
+\end{swimlane}

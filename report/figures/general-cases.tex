@@ -1,0 +1,78 @@
+% General use case diagram: all 28 use cases. Actor generalizations are shown in fig:actor-model.
+\begin{tikzpicture}[guc/.style={uc,minimum width=4.60cm,minimum height=.80cm,text width=3.70cm,font=\sffamily\scriptsize}]
+\node[font=\sffamily\small\bfseries] (title) at (8.15,-0.05) {Aieo};
+\node[guc] (S1) at (5.00,-1.00) {\textbf{S1}\enspace Browse and search tasks};
+\node[guc] (U1) at (5.00,-2.60) {\textbf{U1}\enspace Sign up with Google};
+\node[guc] (U2) at (5.00,-3.60) {\textbf{U2}\enspace Sign in again};
+\node[guc] (U3) at (5.00,-4.60) {\textbf{U3}\enspace Sign out};
+\node[guc] (U4) at (5.00,-5.60) {\textbf{U4}\enspace Check the credit balance and charges};
+\node[guc] (S2) at (5.00,-6.60) {\textbf{S2}\enspace Create a practice task};
+\node[guc] (S8) at (5.00,-8.75) {\textbf{S8}\enspace Request AI feedback};
+\node[guc] (S10) at (5.00,-9.75) {\textbf{S10}\enspace Ask about a correction};
+\node[guc] (S4) at (5.00,-10.75) {\textbf{S4}\enspace Start or reopen a writing workspace};
+\node[guc] (S5) at (5.00,-11.75) {\textbf{S5}\enspace Time a writing session};
+\node[guc] (S7) at (5.00,-12.75) {\textbf{S7}\enspace Organize writing boxes};
+\node[guc] (S13) at (5.00,-13.75) {\textbf{S13}\enspace Draft and save a plan};
+\node[guc] (S14) at (5.00,-14.75) {\textbf{S14}\enspace Save writing and leave};
+\node[guc] (S9) at (5.00,-15.75) {\textbf{S9}\enspace Accept or reject suggested edits};
+\node[guc] (S16) at (5.00,-16.75) {\textbf{S16}\enspace Stop an active review};
+\node[guc] (S6) at (5.00,-17.75) {\textbf{S6}\enspace Collect and study vocabulary};
+\node[guc] (S12) at (5.00,-18.75) {\textbf{S12}\enspace Return to saved work};
+\node[guc] (S15) at (5.00,-19.75) {\textbf{S15}\enspace Read notifications};
+\node[guc] (T2) at (5.00,-20.75) {\textbf{T2}\enspace Propose a task correction};
+\node[guc] (S3) at (5.00,-7.75) {\textbf{S3}\enspace Preview a Task 1 diagram};
+\node[guc] (S11) at (11.30,-10.10) {\textbf{S11}\enspace Manage workspace contributors};
+\node[guc] (R2) at (11.30,-11.10) {\textbf{R2}\enspace Take over editing};
+\node[guc] (R1) at (11.30,-12.60) {\textbf{R1}\enspace Review a shared draft};
+\node[guc] (T1) at (11.30,-14.40) {\textbf{T1}\enspace Edit or restore a task version};
+\node[guc] (T3) at (11.30,-15.40) {\textbf{T3}\enspace Accept or decline a task change};
+\node[guc] (P1) at (11.30,-16.80) {\textbf{P1}\enspace Check AI usage and failed requests};
+\node[guc] (P2) at (11.30,-17.80) {\textbf{P2}\enspace Publish an announcement};
+\node[guc] (P3) at (11.30,-18.80) {\textbf{P3}\enspace Observe a workspace for support};
+% System boundary fitted around the title and every use case, so no oval can cross it.
+\node[draw=lineC,line width=.6pt,inner xsep=.22cm,inner ysep=.22cm,fit=(title)(S1)(T2)(S3)(S11)(P3)(U4)(S4)(R1)] (boundary) {};
+\draw[dep] (S3.east)--++(.55,0)|-node[guard,right=1pt,pos=.25]{\guillemotleft extend\guillemotright}(S2.east);
+\umlactor{tb}{0.85}{-1.25}{\itshape Task browser}
+\draw[assoc] (1.17,-0.95)--(S1.west);
+\umlactor{vis}{0.85}{-3.40}{Visitor}
+\draw[assoc] (1.17,-3.10)--(U1.west);
+\draw[assoc] (1.17,-3.10)--(U2.west);
+\umlactor{lrn}{0.85}{-12.30}{}
+\node[font=\sffamily\scriptsize\bfseries,anchor=north east,inner sep=0pt] at (1.12,-12.80) {Learner}; % label left of the fan of associations
+\draw[assoc] (1.17,-12.00)--(U3.west);
+\draw[assoc] (1.17,-12.00)--(U4.west);
+\draw[assoc] (1.17,-12.00)--(S2.west);
+\draw[assoc] (1.17,-12.00)--(S3.west);
+\draw[assoc] (1.17,-12.00)--(S8.west);
+\draw[assoc] (1.17,-12.00)--(S10.west);
+\draw[assoc] (1.17,-12.00)--(S4.west);
+\draw[assoc] (1.17,-12.00)--(S5.west);
+\draw[assoc] (1.17,-12.00)--(S7.west);
+\draw[assoc] (1.17,-12.00)--(S13.west);
+\draw[assoc] (1.17,-12.00)--(S14.west);
+\draw[assoc] (1.17,-12.00)--(S9.west);
+\draw[assoc] (1.17,-12.00)--(S16.west);
+\draw[assoc] (1.17,-12.00)--(S6.west);
+\draw[assoc] (1.17,-12.00)--(S12.west);
+\draw[assoc] (1.17,-12.00)--(S15.west);
+\draw[assoc] (1.17,-12.00)--(T2.west);
+\umlactor{ids}{15.25}{-3.90}{Identity service}
+\draw[assoc] (14.93,-3.60)--(U1.east);
+\draw[assoc] (14.93,-3.60)--(U2.east);
+\draw[assoc] (14.93,-3.60)--(U3.east);
+\umlactor{aip}{15.25}{-8.40}{AI provider}
+\draw[assoc] (14.93,-8.10)--(S8.east);
+\draw[assoc] (14.93,-8.10)--(S10.east);
+\umlactor{own}{15.25}{-10.90}{Workspace owner}
+\draw[assoc] (14.93,-10.60)--(S11.east);
+\draw[assoc] (14.93,-10.60)--(R2.east);
+\umlactor{con}{15.25}{-12.90}{Workspace contributor}
+\draw[assoc] (14.93,-12.60)--(R1.east);
+\umlactor{tm}{15.25}{-15.20}{\itshape Task maintainer}
+\draw[assoc] (14.93,-14.90)--(T1.east);
+\draw[assoc] (14.93,-14.90)--(T3.east);
+\umlactor{adm}{15.25}{-18.10}{Administrator}
+\draw[assoc] (14.93,-17.80)--(P1.east);
+\draw[assoc] (14.93,-17.80)--(P2.east);
+\draw[assoc] (14.93,-17.80)--(P3.east);
+\end{tikzpicture}

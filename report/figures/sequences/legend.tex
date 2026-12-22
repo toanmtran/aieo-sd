@@ -1,0 +1,33 @@
+\begin{tikzpicture}[sd]
+\draw[sdframe] (0,0) rectangle (16,-3.55);
+\node[sdtext,anchor=west,font=\sffamily\bfseries\fontsize{7.6}{8.8}\selectfont] at (0.2,-0.28) {Lifelines};
+\sdActorIcon{1.0}{-0.95}
+\node[sdname] at (1.0,-1.35) {Actor};
+\sdBoundaryIcon{3.2}{-0.98}
+\node[sdname] at (3.2,-1.38) {{\underline{:Boundary}}};
+\sdControlIcon{5.4}{-0.98}
+\node[sdname] at (5.4,-1.38) {{\underline{:Control}}};
+\sdEntityIcon{7.6}{-0.98}
+\node[sdname] at (7.6,-1.38) {{\underline{:Entity}}};
+\node[sdtext,anchor=north west,align=left,text width=6.9cm] at (8.75,-0.62)
+  {An anonymous object of an analysis class. The dashed lifeline carries
+   activation bars while the object is executing; a cross ends a destroyed object.};
+\node[sdtext,anchor=west,font=\sffamily\bfseries\fontsize{7.6}{8.8}\selectfont] at (0.2,-2.05) {Messages};
+\draw[sdsync] (0.3,-2.75) -- (2.6,-2.75); \node[sdmsg,anchor=south] at (1.45,-2.72) {call()};
+\node[sdtext] at (1.45,-3.12) {synchronous call};
+\draw[sdasync] (3.3,-2.75) -- (5.6,-2.75); \node[sdmsg,anchor=south] at (4.45,-2.72) {signal()};
+\node[sdtext] at (4.45,-3.12) {asynchronous message};
+\draw[sdreply] (8.6,-2.75) -- (6.3,-2.75); \node[sdmsg,anchor=south] at (7.45,-2.72) {result};
+\node[sdtext] at (7.45,-3.12) {reply};
+\draw[sdcreate] (9.3,-2.75) -- (11.2,-2.75); \node[sdmsg,anchor=south] at (10.25,-2.72) {«create»};
+\sdEntityIcon{11.48}{-2.75}
+\node[sdtext] at (10.4,-3.12) {creation};
+\draw[sdsync] (12.3,-2.75) -- (14.2,-2.75); \node[sdmsg,anchor=south] at (13.25,-2.72) {«destroy»};
+\draw[sdx] (14.25,-2.6) -- (14.55,-2.9) (14.25,-2.9) -- (14.55,-2.6);
+\node[sdtext] at (13.4,-3.12) {destruction};
+\draw[sdlife] (15.0,-2.30) -- (15.0,-2.98);
+\draw[sdbar] (14.91,-2.40) rectangle (15.09,-2.94);
+\draw[sdbar] (15.01,-2.70) rectangle (15.19,-2.88);
+\draw[sdsync] (15.09,-2.50) -- (15.50,-2.50) -- (15.50,-2.70) -- (15.19,-2.70);
+\node[sdtext] at (15.15,-3.12) {self call};
+\end{tikzpicture}

@@ -1,0 +1,103 @@
+\begin{tikzpicture}[sd]
+% sd S11a Add contributors  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-19.110);
+\draw[sdframe,fill=white] (0,0) -- (3.316,0) -- (3.316,-0.26) -- (3.156,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S11a\enspace Add contributors};
+\sdActorIcon{1.577}{-0.980}
+\node[sdname] at (1.577,-1.380) {Workspace\\owner};
+\sdBoundaryIcon{4.849}{-0.980}
+\node[sdname] at (4.849,-1.380) {{\underline{:Contributor}}\\{\underline{Form}}};
+\sdControlIcon{8.012}{-0.980}
+\node[sdname] at (8.012,-1.380) {{\underline{:Contributor}}\\{\underline{Control}}};
+\sdEntityIcon{10.601}{-0.980}
+\node[sdname] at (10.601,-1.380) {{\underline{:Workspace}}};
+\sdEntityIcon{12.104}{-0.980}
+\node[sdname] at (12.104,-1.380) {{\underline{:Profile}}};
+\sdEntityIcon{13.606}{-12.800}
+\node[sdname] at (13.606,-13.200) {{\underline{:Membership}}};
+\sdEntityIcon{15.238}{-14.220}
+\node[sdname] at (15.238,-14.620) {{\underline{:Notification}}};
+\draw[sdlife] (1.577,-2.040) -- (1.577,-18.990);
+\draw[sdlife] (4.849,-2.040) -- (4.849,-18.990);
+\draw[sdlife] (8.012,-2.040) -- (8.012,-18.990);
+\draw[sdlife] (10.601,-1.730) -- (10.601,-18.990);
+\draw[sdlife] (12.104,-1.730) -- (12.104,-18.990);
+\draw[sdlife] (13.606,-13.570) -- (13.606,-18.990);
+\draw[sdlife] (15.238,-14.990) -- (15.238,-18.990);
+\draw[sdframe] (1.237,-4.840) rectangle (12.544,-8.780);
+\draw[sdframe] (7.672,-11.790) rectangle (15.800,-15.860);
+\draw[sdframe] (7.452,-11.230) rectangle (15.920,-16.040);
+\draw[sdframe] (1.237,-16.530) rectangle (5.289,-18.530);
+\draw[sdsep] (1.237,-17.540) -- (5.289,-17.540);
+\draw[sdbar] (10.511,-3.590) rectangle (10.691,-4.040);
+\draw[sdbar] (7.922,-3.080) rectangle (8.102,-4.350);
+\draw[sdbar] (4.759,-2.570) rectangle (4.939,-4.660);
+\draw[sdbar] (12.014,-6.730) rectangle (12.194,-7.180);
+\draw[sdbar] (7.922,-6.220) rectangle (8.102,-7.490);
+\draw[sdbar] (4.859,-7.990) rectangle (5.039,-8.290);
+\draw[sdbar] (4.759,-5.710) rectangle (4.939,-8.600);
+\draw[sdbar] (10.511,-10.600) rectangle (10.691,-11.050);
+\draw[sdbar] (7.922,-10.090) rectangle (8.102,-16.350);
+\draw[sdbar] (4.759,-9.270) rectangle (4.939,-18.650);
+\draw[sdbar] (1.487,-2.360) rectangle (1.667,-18.760);
+\draw[sdframe,fill=white] (1.237,-4.840) -- (2.114,-4.840) -- (2.114,-5.040) -- (1.994,-5.160) -- (1.237,-5.160) -- cycle;
+\node[sdop,anchor=west] at (1.327,-5.000) {loop};
+\node[sdguard,anchor=north west,align=left] at (2.234,-4.875) {[owner adds an account (at most three members)]};
+\draw[sdframe,fill=white] (7.672,-11.790) -- (8.549,-11.790) -- (8.549,-11.990) -- (8.429,-12.110) -- (7.672,-12.110) -- cycle;
+\node[sdop,anchor=west] at (7.762,-11.950) {loop};
+\node[sdguard,anchor=north west,align=left] at (8.669,-11.825) {[each selected account, until one fails]};
+\draw[sdframe,fill=white] (7.452,-11.230) -- (8.197,-11.230) -- (8.197,-11.430) -- (8.077,-11.550) -- (7.452,-11.550) -- cycle;
+\node[sdop,anchor=west] at (7.542,-11.390) {opt};
+\node[sdguard,anchor=north west,align=left] at (8.317,-11.265) {[requester owns the workspace]};
+\draw[sdframe,fill=white] (1.237,-16.530) -- (1.895,-16.530) -- (1.895,-16.730) -- (1.775,-16.850) -- (1.237,-16.850) -- cycle;
+\node[sdop,anchor=west] at (1.327,-16.690) {alt};
+\node[sdguard,anchor=north west,align=left] at (2.015,-16.565) {[all added]};
+\node[sdguard,anchor=north west,align=left] at (2.015,-17.605) {[an addition failed]};
+\draw[sdsync] (1.667,-2.570) -- (4.759,-2.570);
+\draw[sdsync] (4.939,-3.080) -- (7.922,-3.080);
+\draw[sdsync] (8.102,-3.590) -- (10.511,-3.590);
+\draw[sdreply] (10.511,-4.040) -- (8.102,-4.040);
+\draw[sdreply] (7.922,-4.350) -- (4.939,-4.350);
+\draw[sdreply] (4.759,-4.660) -- (1.667,-4.660);
+\draw[sdsync] (1.667,-5.710) -- (4.759,-5.710);
+\draw[sdsync] (4.939,-6.220) -- (7.922,-6.220);
+\draw[sdsync] (8.102,-6.730) -- (12.014,-6.730);
+\draw[sdreply] (12.014,-7.180) -- (8.102,-7.180);
+\draw[sdreply] (7.922,-7.490) -- (4.939,-7.490);
+\draw[sdsync] (4.939,-7.720) -- (5.459,-7.720) -- (5.459,-7.990) -- (5.039,-7.990);
+\draw[sdreply] (4.759,-8.600) -- (1.667,-8.600);
+\draw[sdsync] (1.667,-9.270) -- (4.759,-9.270);
+\draw[sdsync] (4.939,-10.090) -- (7.922,-10.090);
+\draw[sdsync] (8.102,-10.600) -- (10.511,-10.600);
+\draw[sdreply] (10.511,-11.050) -- (8.102,-11.050);
+\draw[sdcreate] (8.102,-12.800) -- (13.296,-12.800);
+\draw[sdcreate] (8.102,-14.220) -- (14.928,-14.220);
+\draw[sdreply] (7.922,-16.350) -- (4.939,-16.350);
+\draw[sdasync] (4.759,-17.400) -- (1.667,-17.400);
+\draw[sdasync] (4.759,-18.350) -- (1.667,-18.350);
+\draw[sdframe,fill=white] (11.769,-15.190) -- (14.838,-15.190) -- (14.998,-15.350) -- (14.998,-15.660) -- (11.769,-15.660) -- cycle;
+\draw[sdframe] (14.838,-15.190) -- (14.838,-15.350) -- (14.998,-15.350);
+\node[sdtext,anchor=west,align=left] at (11.909,-15.425) {\{each pair saved together\}};
+\node[sdmsg,anchor=south] at (3.213,-2.535) {openManage(workspace)};
+\node[sdmsg,anchor=south] at (6.431,-3.045) {listMembers(workspace)};
+\node[sdmsg,anchor=south] at (9.307,-3.555) {members()};
+\node[sdmsg,anchor=south] at (9.307,-4.005) {owner, contributors};
+\node[sdmsg,anchor=south] at (6.431,-4.315) {members};
+\node[sdmsg,anchor=south] at (3.213,-4.625) {members, places left};
+\node[sdmsg,anchor=south] at (3.213,-5.675) {searchByEmail(email)};
+\node[sdmsg,anchor=south] at (6.431,-6.185) {findUser(email)};
+\node[sdmsg,anchor=south] at (10.058,-6.695) {findByEmail(email)};
+\node[sdmsg,anchor=south] at (10.058,-7.145) {account or none};
+\node[sdmsg,anchor=south] at (6.431,-7.455) {account or none};
+\node[sdmsg,anchor=west] at (5.539,-7.855) {addToPending(account)};
+\node[sdmsg,anchor=south] at (3.213,-8.565) {pending list};
+\node[sdmsg,anchor=south] at (3.213,-9.235) {confirm()};
+\node[sdmsg,anchor=south] at (6.431,-10.055) {addContributors(\\workspace, accounts)};
+\node[sdmsg,anchor=south] at (9.307,-10.565) {isOwnedBy(user)};
+\node[sdmsg,anchor=south] at (9.307,-11.015) {owner?};
+\node[sdmsg,anchor=south] at (10.699,-12.765) {«create»(account, contributor)};
+\node[sdmsg,anchor=south] at (11.515,-14.185) {«create»(invitation, account)};
+\node[sdmsg,anchor=south] at (6.431,-16.315) {added, or failed};
+\node[sdmsg,anchor=south] at (3.213,-17.365) {showMembers(updated)};
+\node[sdmsg,anchor=south] at (3.213,-18.315) {showError(retry the rest)};
+\end{tikzpicture}

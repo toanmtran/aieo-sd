@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S11}\pdfbookmark[3]{S11 Manage workspace contributors}{uc-S11}
+{\sffamily\large\bfseries S11\enspace Manage workspace contributors\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S11} & \textbf{Manage workspace contributors}\\\midrule[0.25pt]
+\thead{Actor} & Workspace owner\\\midrule[0.25pt]
+\thead{Usage} & Give a registered peer access to one workspace or remove a contributor.\\\midrule[0.25pt]
+\thead{Activation event} & The owner opens Manage Contributors from the workspace or dashboard.\\\midrule[0.25pt]
+\thead{Preconditions} & The learner is signed in and owns the workspace. Invitees must already have accounts. A workspace can have up to three members including the owner.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Workspace owner & Open Manage Contributors for the selected project.\\\midrule[0.25pt]
+2 & System & Show the members and the number of places left.\\\midrule[0.25pt]
+3 & Workspace owner & Search for a registered user and select the account to invite.\\\midrule[0.25pt]
+4 & System & In the contributors dialog, check for repeated names and allow at most three members including the owner.\\\midrule[0.25pt]
+5 & Workspace owner & Confirm the invitations.\\\midrule[0.25pt]
+6 & System & Add each contributor, send a notification to each new member and refresh the list.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+3a & To remove a contributor, select their name and confirm removal. Aieo updates the list.\\\midrule[0.25pt]
+4a & If the workspace already has two contributors, the owner must remove one before inviting another.\\\midrule[0.25pt]
+6a & If one invitation fails after another succeeds, reload the member list. Retry only the missing invitations.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} New contributors can find the workspace under My Writing. Removing a contributor also removes their invitation notice; an ordinary former contributor can no longer open the workspace from a saved link.\par}
+
+\smallskip{\sffamily\footnotesize FR9\hfill Activity on p.~\hyperref[act:S11]{\pageref*{act:S11}}\qquad Sequence on p.~\hyperref[seq:S11]{\pageref*{seq:S11}}\par}

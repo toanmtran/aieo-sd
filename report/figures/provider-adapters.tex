@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\tikzset{unit/.style={entity,text width=7.1cm,inner sep=5pt},concrete/.style={unit,text width=6.25cm},
+realize/.style={draw=lineC,line width=.6pt,dashed,-{Triangle[open,length=2.7mm,width=2.6mm]}}}
+\node[unit] (pass) at (0,0) {\textbf{C11\quad Review pass}\nodepart{second}runFeedbackRound(round, attempts)\\Tries each eligible provider in order.};
+\node[unit] (contract) at (0,-3.05) {\guillemotleft interface\guillemotright\quad\textbf{FeedbackAdapter}\nodepart{second}+ provider : AiProvider\\+ model : string\\+ review(request) : Promise\textless{}ReviewResult\textgreater{}};
+\draw[dep] (pass.south)--node[guard,right=3pt]{calls review()}(contract.north);
+\node[concrete] (v) at (-4.12,-6.82) {\textbf{Venice adapter}\nodepart{second}Sets the Venice request options.\\Estimates the reasoning share when the provider omits the breakdown.};
+\node[concrete] (o) at (4.12,-6.82) {\textbf{OpenRouter adapter}\nodepart{second}Sets the routing preferences.\\Records the upstream provider named in the response, when available.};
+\draw[realize] (v.north)--(-4.12,-4.99)--(-2,-4.99)--([xshift=-2cm]contract.south);
+\draw[realize] (o.north)--(4.12,-4.99)--(2,-4.99)--([xshift=2cm]contract.south);
+\node[unit] (stream) at (0,-10.05) {\textbf{Shared stream reader}\nodepart{second}streamFeedback(request, controls)\\Reads text and usage from server-sent events.};
+\draw[dep] (v.south)--(-4.12,-8.53)--(-2,-8.53)--([xshift=-2cm]stream.north);
+\draw[dep] (o.south)--(4.12,-8.53)--(2,-8.53)--([xshift=2cm]stream.north);
+\end{tikzpicture}

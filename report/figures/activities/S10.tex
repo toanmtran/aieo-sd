@@ -1,0 +1,33 @@
+\begin{swimlane}{Learner/4.5,Aieo/6.1,AI provider/4.5}{S10\quad Ask about a correction}{The learner has a personal conversation for this writing box.}{The learner sees the reply status and can return to the original draft.}
+\node[start] (s) at (2.25,-0.53) {};
+\node[act,text width=3.21cm] (a) at (2.25,-1.51) {Submit a question};
+\node[act,text width=3.65cm] (b) at (7.55,-1.51) {Check conversation, limits and account};
+\draw[flow] (s)--(a);
+\draw[flow] (a)--(b);
+\node[act,text width=3.21cm] (e) at (12.85,-4.63) {Generate an answer};
+\node[act,text width=3.21cm] (f) at (12.85,-5.93) {Send text as it arrives};
+\draw[flow] (e)--(f);
+\node[decision] (g) at (7.55,-2.72) {};
+\node[act,text width=3.21cm] (other) at (2.25,-2.72) {Revise the request};
+\node[end] (eo) at (2.25,-3.76) {};
+\draw[flow] (b)--(g);
+\draw[flow] (g)--node[guard,above]{[rejected]}(other);
+\draw[flow] (other)--(eo);
+\node[act,text width=3.65cm] (d) at (7.55,-4.63) {Save question and collect earlier messages};
+\draw[flow] (g)--node[guard,right]{[eligible]}(d);
+\draw[flow] (d)--(e);
+\node[act,text width=3.65cm] (check) at (7.55,-5.93) {Save reply, summary\\and charge};
+\draw[flow] (f)--(check);
+\node[decision] (decision) at (7.55,-7.14) {};
+\node[act,text width=3.21cm] (recover) at (2.25,-7.14) {Reopen chat};
+\node[end] (failed) at (2.25,-8.18) {};
+\draw[flow] (check)--(decision);
+\draw[flow] (decision)--node[guard,above]{[uncertain]}(recover);
+\draw[flow] (recover)--(failed);
+\node[act,text width=3.65cm] (finish) at (7.55,-9.22) {Report completion};
+\node[act,text width=3.21cm] (read) at (2.25,-9.22) {Read the explanation};
+\node[end] (stop) at (2.25,-10.26) {};
+\draw[flow] (decision)--node[guard,right]{[committed]}(finish);
+\draw[flow] (finish)--(read);
+\draw[flow] (read)--(stop);
+\end{swimlane}

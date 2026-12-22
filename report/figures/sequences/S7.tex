@@ -1,0 +1,73 @@
+\begin{tikzpicture}[sd]
+% sd S7 Organize writing boxes  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-14.100);
+\draw[sdframe,fill=white] (0,0) -- (3.752,0) -- (3.752,-0.26) -- (3.592,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace S7\enspace Organize writing boxes};
+\sdActorIcon{1.665}{-0.980}
+\node[sdname] at (1.665,-1.380) {Learner};
+\sdBoundaryIcon{4.351}{-0.980}
+\node[sdname] at (4.351,-1.380) {{\underline{:Writing}}\\{\underline{Editor}}};
+\sdControlIcon{7.418}{-0.980}
+\node[sdname] at (7.418,-1.380) {{\underline{:Workspace}}\\{\underline{Control}}};
+\sdEntityIcon{9.816}{-0.980}
+\node[sdname] at (9.816,-1.380) {{\underline{:EditingLease}}};
+\sdEntityIcon{11.985}{-0.980}
+\node[sdname] at (11.985,-1.380) {{\underline{:Workspace}}};
+\sdEntityIcon{15.080}{-7.480}
+\node[sdname] at (15.080,-7.880) {{\underline{:WritingBox}}};
+\draw[sdlife] (1.665,-1.730) -- (1.665,-13.980);
+\draw[sdlife] (4.351,-2.040) -- (4.351,-13.980);
+\draw[sdlife] (7.418,-2.040) -- (7.418,-13.980);
+\draw[sdlife] (9.816,-1.730) -- (9.816,-13.980);
+\draw[sdlife] (11.985,-1.730) -- (11.985,-13.980);
+\draw[sdlife] (15.080,-8.250) -- (15.080,-13.980);
+\draw[sdframe] (11.645,-6.470) rectangle (15.680,-8.450);
+\draw[sdframe] (7.078,-5.400) rectangle (15.800,-9.740);
+\draw[sdframe] (1.325,-10.230) rectangle (8.821,-13.340);
+\draw[sdsep] (1.325,-12.040) -- (8.821,-12.040);
+\draw[sdframe] (1.105,-3.080) rectangle (15.920,-13.520);
+\draw[sdbar] (9.726,-4.770) rectangle (9.906,-5.220);
+\draw[sdbar] (11.995,-8.950) rectangle (12.175,-9.250);
+\draw[sdbar] (11.895,-6.270) rectangle (12.075,-9.560);
+\draw[sdbar] (7.328,-4.260) rectangle (7.508,-10.050);
+\draw[sdbar] (4.361,-11.110) rectangle (4.541,-11.410);
+\draw[sdbar] (4.261,-2.880) rectangle (4.441,-13.640);
+\draw[sdbar] (1.575,-2.360) rectangle (1.755,-13.750);
+\draw[sdframe,fill=white] (11.645,-6.470) -- (12.391,-6.470) -- (12.391,-6.670) -- (12.271,-6.790) -- (11.645,-6.790) -- cycle;
+\node[sdop,anchor=west] at (11.735,-6.630) {opt};
+\node[sdguard,anchor=north west,align=left] at (12.511,-6.505) {[add]};
+\draw[sdframe,fill=white] (7.078,-5.400) -- (7.824,-5.400) -- (7.824,-5.600) -- (7.704,-5.720) -- (7.078,-5.720) -- cycle;
+\node[sdop,anchor=west] at (7.168,-5.560) {opt};
+\node[sdguard,anchor=north west,align=left] at (7.944,-5.435) {[lease held and change valid]};
+\draw[sdframe,fill=white] (1.325,-10.230) -- (1.983,-10.230) -- (1.983,-10.430) -- (1.863,-10.550) -- (1.325,-10.550) -- cycle;
+\node[sdop,anchor=west] at (1.415,-10.390) {alt};
+\node[sdguard,anchor=north west,align=left] at (2.103,-10.265) {[accepted]};
+\node[sdguard,anchor=north west,align=left] at (2.103,-12.105) {[lease lost, limit reached or box unknown]};
+\draw[sdframe,fill=white] (1.105,-3.080) -- (1.851,-3.080) -- (1.851,-3.280) -- (1.731,-3.400) -- (1.105,-3.400) -- cycle;
+\node[sdop,anchor=west] at (1.195,-3.240) {opt};
+\node[sdguard,anchor=north west,align=left] at (1.971,-3.115) {[fewer than 30 boxes for an add, and no change pending]};
+\draw[sdsync] (1.755,-2.880) -- (4.261,-2.880);
+\draw[sdsync] (4.441,-4.260) -- (7.328,-4.260);
+\draw[sdsync] (7.508,-4.770) -- (9.726,-4.770);
+\draw[sdreply] (9.726,-5.220) -- (7.508,-5.220);
+\draw[sdsync] (7.508,-6.270) -- (11.895,-6.270);
+\draw[sdcreate] (12.075,-7.480) -- (14.770,-7.480);
+\draw[sdsync] (12.075,-8.680) -- (12.595,-8.680) -- (12.595,-8.950) -- (12.175,-8.950);
+\draw[sdreply] (11.895,-9.560) -- (7.508,-9.560);
+\draw[sdreply] (7.328,-10.050) -- (4.441,-10.050);
+\draw[sdsync] (4.441,-10.840) -- (4.961,-10.840) -- (4.961,-11.110) -- (4.541,-11.110);
+\draw[sdasync] (4.261,-11.900) -- (1.755,-11.900);
+\draw[sdasync] (4.261,-13.160) -- (1.755,-13.160);
+\node[sdmsg,anchor=south] at (3.008,-2.845) {requestBoxChange(\\change)};
+\node[sdmsg,anchor=south] at (5.885,-4.225) {changeBoxes(\\workspace, change)};
+\node[sdmsg,anchor=south] at (8.617,-4.735) {isHeldBy(learner)};
+\node[sdmsg,anchor=south] at (8.617,-5.185) {held or not};
+\node[sdmsg,anchor=south] at (9.702,-6.235) {applyBoxChange(change)};
+\node[sdmsg,anchor=south] at (13.423,-7.445) {«create»(position)};
+\node[sdmsg,anchor=west] at (12.675,-8.815) {renumberPositions()};
+\node[sdmsg,anchor=south] at (9.702,-9.525) {box IDs in order};
+\node[sdmsg,anchor=south] at (5.885,-10.015) {ordered IDs or rejection};
+\node[sdmsg,anchor=west] at (5.041,-10.975) {mergeOrder(ids, keep local text)};
+\node[sdmsg,anchor=south] at (3.008,-11.865) {showNewOrder()};
+\node[sdmsg,anchor=south] at (3.008,-13.125) {showError(order\\unchanged)};
+\end{tikzpicture}

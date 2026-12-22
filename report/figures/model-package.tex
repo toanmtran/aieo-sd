@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\node[entity,text width=3.86cm,inner sep=4pt] (M03) at (0.0,0.0) {\textbf{M03 TaskContribution}\nodepart{second}\code{task_id} : string\\\code{contributor_id} : string\\\code{status} : decision};
+\node[entity,text width=3.86cm,inner sep=4pt] (M02) at (5.8,0.0) {\textbf{M02 Task}\nodepart{second}\code{id} : string\\\code{type} : task kind\\\code{visibility} : access kind};
+\node[entity,text width=3.86cm,inner sep=4pt] (M04) at (11.6,0.0) {\textbf{M04 TaskVersion}\nodepart{second}\code{version_number} : number\\\code{contribution_id} : string?\\\code{tags_snapshot} : string[]};
+\node[entity,text width=3.86cm,inner sep=4pt] (M01) at (0.0,-3.76) {\textbf{M01 Profile}\nodepart{second}\code{id} : string\\\code{display_name} : string\\\code{is_admin} : boolean?};
+\node[entity,text width=3.86cm,inner sep=4pt] (M05) at (5.8,-3.76) {\textbf{M05 Project}\nodepart{second}\code{creator_id} : string\\\code{source_task_id} : string?\\\code{question_snapshot} : object?};
+\node[entity,text width=3.86cm,inner sep=4pt] (M06) at (11.6,-3.76) {\textbf{M06 ProjectContributor}\nodepart{second}\code{project_id} : string\\\code{user_id} : string\\\code{role} : role kind};
+\node[entity,text width=3.86cm,inner sep=4pt] (M10) at (0.0,-7.52) {\textbf{M10 VocabItem}\nodepart{second}\code{user_id} : string\\\code{phrase} : string\\\code{enabled} : boolean};
+\node[entity,text width=3.86cm,inner sep=4pt] (M07) at (5.8,-7.52) {\textbf{M07 WritingBox}\nodepart{second}\code{box_order} : number\\\code{content_html} : string\\\code{mode} : edit mode};
+\node[entity,text width=3.86cm,inner sep=4pt] (M08) at (11.6,-7.52) {\textbf{M08 PlanningBox}\nodepart{second}\code{id} : string\\\code{box_order} : number\\\code{content_md} : string};
+\node[entity,text width=3.86cm,inner sep=4pt] (M09) at (0.0,-11.28) {\textbf{M09 Comment}\nodepart{second}\code{writing_box_id} : string\\\code{quoted_text} : string\\\code{comment_type} : mark kind};
+\node[entity,text width=3.86cm,inner sep=4pt] (M11) at (5.8,-11.28) {\textbf{M11 ChatConversation}\nodepart{second}\code{id} : string\\\code{writing_box_id} : string\\\code{user_id} : string};
+\node[entity,text width=3.86cm,inner sep=4pt] (M12) at (11.6,-11.28) {\textbf{M12 ChatMessage}\nodepart{second}\code{conversation_id} : string\\\code{role} : speaker\\\code{status} : reply state};
+\draw[assoc] (M03)--node[guard,pos=.16,above]{0..*}node[guard,pos=.84,above]{1}(M02);
+\draw[assoc] (M02)--node[guard,pos=.16,above]{1}node[guard,pos=.84,above]{0..*}(M04);
+\draw[assoc] (M03)--node[guard,pos=.16,right]{0..*}node[guard,pos=.84,right]{1}(M01);
+\draw[assoc] (M01)--node[guard,pos=.16,above]{1}node[guard,pos=.84,above]{0..*}(M05);
+\draw[assoc] (M02)--node[guard,pos=.16,right]{0..1}node[guard,pos=.84,right]{0..*}(M05);
+\draw[assoc] (M05)--node[guard,pos=.16,above]{1}node[guard,pos=.84,above]{0..*}(M06);
+\draw[assoc] (M01)--node[guard,pos=.16,right]{1}node[guard,pos=.84,right]{0..*}(M10);
+\draw[assoc] (M05)--node[guard,pos=.16,right]{1}node[guard,pos=.84,right]{0..*}(M07);
+\draw[assoc] (M07)--node[guard,pos=.16,right]{1}node[guard,pos=.84,right]{0..*}(M11);
+\draw[assoc] (M11)--node[guard,pos=.16,above]{1}node[guard,pos=.84,above]{0..*}(M12);
+\draw[assoc] (M05.south east)--(7.87,-5.61)--(11.6,-5.61)--(M08.north);
+\node[guard,below left] at (M05.south east) {1};\node[guard,above right] at (M08.north) {0..*};
+\draw[assoc] (M07.south west)--(3.73,-9.39)--(0,-9.39)--(M09.north);
+\node[guard,below right] at (M07.south west) {1};\node[guard,above right] at (M09.north) {0..*};
+\end{tikzpicture}

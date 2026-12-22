@@ -1,0 +1,101 @@
+\begin{tikzpicture}[sd]
+% sd P2 Publish an announcement  (generated; analysis-level model)
+\draw[sdframe] (0,0) rectangle (16.000,-19.850);
+\draw[sdframe,fill=white] (0,0) -- (4.095,0) -- (4.095,-0.26) -- (3.935,-0.42) -- (0,-0.42) -- cycle;
+\node[sdtext,anchor=west] at (0.12,-0.205) {\textbf{sd}\enspace P2\enspace Publish an announcement};
+\sdActorIcon{1.797}{-0.980}
+\node[sdname] at (1.797,-1.380) {Administrator};
+\sdBoundaryIcon{4.618}{-0.980}
+\node[sdname] at (4.618,-1.380) {{\underline{:Announcement}}\\{\underline{Form}}};
+\sdControlIcon{7.317}{-0.980}
+\node[sdname] at (7.317,-1.380) {{\underline{:Announcement}}\\{\underline{Control}}};
+\sdEntityIcon{9.905}{-0.980}
+\node[sdname] at (9.905,-1.380) {{\underline{:Profile}}};
+\sdEntityIcon{12.492}{-11.980}
+\node[sdname] at (12.492,-12.380) {{\underline{:Announcement}}};
+\sdEntityIcon{15.080}{-13.960}
+\node[sdname] at (15.080,-14.360) {{\underline{:Notification}}};
+\draw[sdlife] (1.797,-1.730) -- (1.797,-19.730);
+\draw[sdlife] (4.618,-2.040) -- (4.618,-19.730);
+\draw[sdlife] (7.317,-2.040) -- (7.317,-19.730);
+\draw[sdlife] (9.905,-1.730) -- (9.905,-19.730);
+\draw[sdlife] (12.492,-12.750) -- (12.492,-19.730);
+\draw[sdlife] (15.080,-14.730) -- (15.080,-19.730);
+\draw[sdframe] (1.457,-3.200) rectangle (10.345,-6.340);
+\draw[sdframe] (6.977,-12.950) rectangle (15.680,-14.930);
+\draw[sdframe] (6.757,-10.970) rectangle (15.800,-16.550);
+\draw[sdframe] (1.457,-8.140) rectangle (15.920,-19.370);
+\draw[sdsep] (1.457,-17.930) -- (15.920,-17.930);
+\draw[sdbar] (4.528,-2.570) rectangle (4.708,-3.020);
+\draw[sdbar] (9.815,-5.090) rectangle (9.995,-5.540);
+\draw[sdbar] (7.227,-4.580) rectangle (7.407,-5.850);
+\draw[sdbar] (4.528,-4.070) rectangle (4.708,-6.160);
+\draw[sdbar] (4.628,-7.350) rectangle (4.808,-7.650);
+\draw[sdbar] (4.528,-6.830) rectangle (4.708,-7.960);
+\draw[sdbar] (9.815,-10.340) rectangle (9.995,-10.790);
+\draw[sdbar] (12.402,-15.420) rectangle (12.582,-15.720);
+\draw[sdbar] (7.227,-9.830) rectangle (7.407,-17.170);
+\draw[sdbar] (4.528,-9.010) rectangle (4.708,-17.790);
+\draw[sdbar] (4.528,-18.740) rectangle (4.708,-19.190);
+\draw[sdbar] (1.707,-2.360) rectangle (1.887,-19.500);
+\draw[sdframe,fill=white] (1.457,-3.200) -- (2.202,-3.200) -- (2.202,-3.400) -- (2.082,-3.520) -- (1.457,-3.520) -- cycle;
+\node[sdop,anchor=west] at (1.547,-3.360) {opt};
+\node[sdguard,anchor=north west,align=left] at (2.322,-3.235) {[specific people]};
+\draw[sdframe,fill=white] (6.977,-12.950) -- (7.854,-12.950) -- (7.854,-13.150) -- (7.734,-13.270) -- (6.977,-13.270) -- cycle;
+\node[sdop,anchor=west] at (7.067,-13.110) {loop};
+\node[sdguard,anchor=north west,align=left] at (7.974,-12.985) {[each recipient]};
+\draw[sdframe,fill=white] (6.757,-10.970) -- (7.503,-10.970) -- (7.503,-11.170) -- (7.383,-11.290) -- (6.757,-11.290) -- cycle;
+\node[sdop,anchor=west] at (6.847,-11.130) {opt};
+\node[sdguard,anchor=north west,align=left] at (7.623,-11.005) {[administrator, valid draft, at least one recipient]};
+\draw[sdframe,fill=white] (1.457,-8.140) -- (2.115,-8.140) -- (2.115,-8.340) -- (1.995,-8.460) -- (1.457,-8.460) -- cycle;
+\node[sdop,anchor=west] at (1.547,-8.300) {alt};
+\node[sdguard,anchor=north west,align=left] at (2.235,-8.175) {[administrator confirms]};
+\node[sdguard,anchor=north west,align=left] at (2.235,-17.995) {[administrator cancels]};
+\draw[sdsync] (1.887,-2.570) -- (4.528,-2.570);
+\draw[sdreply] (4.528,-3.020) -- (1.887,-3.020);
+\draw[sdsync] (1.887,-4.070) -- (4.528,-4.070);
+\draw[sdsync] (4.708,-4.580) -- (7.227,-4.580);
+\draw[sdsync] (7.407,-5.090) -- (9.815,-5.090);
+\draw[sdreply] (9.815,-5.540) -- (7.407,-5.540);
+\draw[sdreply] (7.227,-5.850) -- (4.708,-5.850);
+\draw[sdreply] (4.528,-6.160) -- (1.887,-6.160);
+\draw[sdsync] (1.887,-6.830) -- (4.528,-6.830);
+\draw[sdsync] (4.708,-7.080) -- (5.228,-7.080) -- (5.228,-7.350) -- (4.808,-7.350);
+\draw[sdreply] (4.528,-7.960) -- (1.887,-7.960);
+\draw[sdsync] (1.887,-9.010) -- (4.528,-9.010);
+\draw[sdsync] (4.708,-9.830) -- (7.227,-9.830);
+\draw[sdsync] (7.407,-10.340) -- (9.815,-10.340);
+\draw[sdreply] (9.815,-10.790) -- (7.407,-10.790);
+\draw[sdcreate] (7.407,-11.980) -- (12.182,-11.980);
+\draw[sdcreate] (7.407,-13.960) -- (14.770,-13.960);
+\draw[sdsync] (7.407,-15.420) -- (12.402,-15.420);
+\draw[sdreply] (7.227,-17.170) -- (4.708,-17.170);
+\draw[sdreply] (4.528,-17.790) -- (1.887,-17.790);
+\draw[sdsync] (1.887,-18.740) -- (4.528,-18.740);
+\draw[sdreply] (4.528,-19.190) -- (1.887,-19.190);
+\draw[sdframe,fill=white] (12.732,-15.880) -- (14.722,-15.880) -- (14.882,-16.040) -- (14.882,-16.350) -- (12.732,-16.350) -- cycle;
+\draw[sdframe] (14.722,-15.880) -- (14.722,-16.040) -- (14.882,-16.040);
+\node[sdtext,anchor=west,align=left] at (12.872,-16.115) {\{saved together\}};
+\node[sdmsg,anchor=south] at (3.208,-2.535) {compose(title, body)};
+\node[sdmsg,anchor=south] at (3.208,-2.985) {preview};
+\node[sdmsg,anchor=south] at (3.208,-4.035) {findRecipients(query)};
+\node[sdmsg,anchor=south] at (5.968,-4.545) {findUsers(query)};
+\node[sdmsg,anchor=south] at (8.611,-5.055) {search(query)};
+\node[sdmsg,anchor=south] at (8.611,-5.505) {accounts};
+\node[sdmsg,anchor=south] at (5.968,-5.815) {accounts};
+\node[sdmsg,anchor=south] at (3.208,-6.125) {selected recipients};
+\node[sdmsg,anchor=south] at (3.208,-6.795) {send()};
+\node[sdmsg,anchor=west] at (5.308,-7.215) {validateDraft()};
+\node[sdmsg,anchor=south] at (3.208,-7.925) {confirm: N recipients};
+\node[sdmsg,anchor=south] at (3.208,-8.975) {confirm()};
+\node[sdmsg,anchor=south] at (5.968,-9.795) {publish(sender, title,\\body, audience)};
+\node[sdmsg,anchor=south] at (8.611,-10.305) {isAdmin()};
+\node[sdmsg,anchor=south] at (8.611,-10.755) {admin?};
+\node[sdmsg,anchor=south] at (9.795,-11.945) {«create»(title, body, audience)};
+\node[sdmsg,anchor=south] at (11.089,-13.925) {«create»(announcement, recipient)};
+\node[sdmsg,anchor=south] at (9.905,-15.385) {setRecipientCount(n)};
+\node[sdmsg,anchor=south] at (5.968,-17.135) {recipient count\\or error};
+\node[sdmsg,anchor=south] at (3.208,-17.755) {delivered to N,\\or error (draft kept)};
+\node[sdmsg,anchor=south] at (3.208,-18.705) {cancel()};
+\node[sdmsg,anchor=south] at (3.208,-19.155) {draft kept};
+\end{tikzpicture}

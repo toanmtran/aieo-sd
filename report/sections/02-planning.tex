@@ -1,0 +1,137 @@
+\chapter{Planning}\label{ch:planning}
+\section{Motivation}
+Between lessons, students often have to decide for themselves whether a revision solves the problem their teacher identified. If they can ask about a correction while the draft is open, they can try new wording, compare the two sentences and ask a second question before moving on.
+
+The same difficulty often recurs across tasks. A student who learns how to describe an increase in a line chart may need the same expression weeks later when describing a table. Saving the expression with an example makes it easier to find and reuse.
+
+\section{Initial system request}
+\subsection{Business need}
+Students need feedback they can afford to request repeatedly. A classmate reviewing a draft needs to see the question and the passage under discussion. The people running Aieo need to maintain the question bank, investigate failed reviews and track the cost of AI requests.
+
+\subsection{Business requirements}
+
+\begin{table}[H]\centering\small
+\caption{Business requirements and expected outcomes}\label{tab:business}
+\begin{tabularx}{\linewidth}{@{}L{1.05cm}L{4.25cm}Y@{}}\toprule
+\thead{ID} & \thead{Business requirement} & \thead{What users should be able to do}\\\midrule
+BR1 & Practise in one place & Choose a task, write a response, read the feedback and ask a question in the same workspace.\\
+BR2 & Request feedback independently & Use AI feedback and chat with an active subscription, sufficient credits and unused requests.\\
+BR3 & Decide how to revise & Accept or reject each edit. See whether a save failed or a review refers to an earlier draft.\\
+BR4 & Maintain the question bank & Find public tasks, keep personal questions and suggest corrections. Authors can inspect and restore earlier versions.\\
+BR5 & Choose who can review a draft & Invite another learner to a workspace and withdraw that person's access later.\\
+BR6 & Manage operating costs & Check usage, limit requests and trace a charge to the review or reply that incurred it.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\subsection{Business value and success criteria}
+The team proposes to assess the accuracy of a correction and the usefulness of its explanation separately. A teacher can judge whether a suggested change is correct. A student can show what they learned by applying the same rule to a new sentence.
+
+\begingroup\small\renewcommand{\arraystretch}{1.29}
+\captionof{table}{Business value and evaluation criteria}\label{tab:value}
+\begin{tabularx}{\linewidth}{@{}L{3.25cm}L{4.42cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Outcome} & \thead{Indicator} & \thead{Evaluation method}\\\midrule
+\arrayrulecolor{Rule}
+Accurate feedback & Correctness of each suggestion & Ask a teacher to check the proposed change against the passage and the question.\\\midrule[0.25pt]
+Timely feedback & Time to see the review & Measure the time from confirmation to display. Record how many requests fail.\\\midrule[0.25pt]
+Useful explanations & Use of the same rule in a new sentence & Ask the student to explain a correction after discussing it in chat, then write another sentence that uses the same rule.\\\midrule[0.25pt]
+Affordable practice & Cost per completed review & Include failed attempts and follow-up questions in the total cost.\\\midrule[0.25pt]
+Returning to a draft & Availability of the original question & Revise the task in the catalogue. Reopen the workspace and check its question, drafts and notes.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+\subsection{Special issues and constraints}
+A review can take several minutes. During that time the writer may revise the response or lose access to the workspace. Before saving the review, Aieo must check whether the same person still has access and whether the text still matches what they submitted.
+
+Render runs the website and the process that requests feedback together. Starting the service after a period of inactivity can delay the first page. Restarting it during a review can leave a request unfinished.
+
+Publishing a question must leave students' answers private. Inviting a classmate to review one answer gives that person access to the workspace, including the other responses in it.
+
+\clearpage
+\section{Feasibility analysis}
+\subsection{Technical feasibility}
+The editor stores formatting and the positions of comments in the document. When a student edits an earlier paragraph, Aieo needs to keep each comment beside the passage it refers to. React displays the draft, TypeScript functions locate the comments in the text, and PostgreSQL stores the document and its comments.
+
+A second problem arises when two people try to save changes to the same response. Aieo gives one account temporary permission to edit the workspace. This permission is called an \emph{editing lease}. The database checks who holds it whenever a member saves a change.
+
+\begingroup\small\renewcommand{\arraystretch}{1.29}
+\begin{tabularx}{\linewidth}{@{}L{3.91cm}YY@{}}\toprule\rowcolor{LaneBlue}
+\thead{Question} & \thead{How to check} & \thead{Expected behavior}\\\midrule
+\arrayrulecolor{Rule}
+Who can save after a transfer? & Have the owner take over while another member is editing. & The database accepts the owner's changes and rejects further saves from the previous editor.\\\midrule[0.25pt]
+What if an author corrects a task? & Reopen a response after the author changes the question. & The workspace still shows the question the student answered.\\\midrule[0.25pt]
+What if chat disconnects? & Close the page while a reply is arriving. & On return the learner can see which messages the server saved.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsection{Operational feasibility}
+
+Students need a web browser and a Google account to save their writing. Anyone can browse public tasks. Returning students can find their work under My Writing. Administrators can investigate failed requests and publish notices about service interruptions.
+
+When a student reports a missing review, an administrator can look up the request and see which calls to the AI provider succeeded. The administrator should check whether Aieo saved the review and charged the student before suggesting another attempt.
+
+\clearpage
+
+\subsection{Economic feasibility}
+The cost of running Aieo includes hosting, database services, support and fees for AI requests. If the application makes $n$ calls to AI providers during a month, its monthly cost is
+\begin{equation}
+C_{\mathrm{period}} = C_{\mathrm{hosting}} + C_{\mathrm{data}} + C_{\mathrm{operations}} + \sum_{i=1}^{n} C_{\mathrm{AI},i}.
+\end{equation}
+A provider charges according to the amount of text it processes and generates. A single review can require several calls. The provider may charge Aieo even when a student cancels a review or Aieo discards an outdated result.
+
+To compare Aieo with teacher marking, the team needs the cost of a completed review, including the discussion that follows it. Suppose students complete $N$ reviews in a month and ask an average of $m$ follow-up questions per review. Let $r$ be the average cost of the calls that produce one review and $q$ the average cost of a chat reply. Let $F$ cover fixed monthly costs and $W$ the cost of unsuccessful calls. For $N>0$, the average cost per review is
+\[
+  \overline C = F/N + r + m q + W/N.
+\]
+The fixed cost per review falls as students complete more reviews. Each additional question adds an average of $q$. A fair comparison with teacher marking would use responses of similar length and include follow-up questions in both cases.
+
+\subsection{Legal and regulatory feasibility}
+
+Students need to know which parts of their work Aieo sends to an AI provider and when staff can read their writing. The operator must decide how long to keep records of AI requests. Some records can still identify an account after the user deletes the profile.
+
+Authors should check that they have permission to publish a question or chart. The operator also needs a way to handle requests to remove material. Students should understand that an AI review carries no official IELTS score.
+
+\subsection{Market feasibility}
+
+Students who need feedback between lessons could try the same writing task with Aieo, a teacher, a general chat tool and a dedicated writing service. A pilot study could compare the accuracy of the comments, the total cost and the time needed to resolve a question about a correction. Whether students choose to use Aieo again would provide a separate measure of demand.
+
+\clearpage
+\section{Initial project plan}
+\subsection{Project scope estimation}
+The proposed schedule covers 16 weeks. In the first four weeks, the team tests whether a student can submit one response, receive a correction and ask a question about it. Later work adds the task catalogue, revision tools and shared workspaces.
+
+\begingroup\small\renewcommand{\arraystretch}{1.29}
+\captionof{table}{Proposed schedule and criteria for completing each sprint}\label{tab:delivery}
+\begin{tabularx}{\linewidth}{@{}L{1.12cm}L{1.32cm}L{5.26cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Sprint} & \thead{Weeks} & \thead{Work planned} & \thead{How to check completion}\\\midrule
+\arrayrulecolor{Rule}
+1 & 1--2 & Collect sample responses and identify the feedback students need. & Agree on what a useful review should explain and how to evaluate it.\\\midrule[0.25pt]
+2 & 3--4 & Add Google sign-in, draft storage, AI feedback and chat. & Reopen a draft and find a correction discussed in chat.\\\midrule[0.25pt]
+3 & 5--6 & Build task creation, search and chart preview. & Create both types of task. Check who can find each task and start a response.\\\midrule[0.25pt]
+4 & 7--8 & Add planning boxes, a timer, vocabulary and multiple writing boxes. & Write a second answer without losing the first one.\\\midrule[0.25pt]
+5 & 9--10 & Link comments, edits and conversations to the draft. Store a copy of the question. & Accept an edit, close the workspace and reopen the discussion beside the same question.\\\midrule[0.25pt]
+6 & 11--12 & Check review quality, request limits and costs. Add cancellation. & Test rejection, retry, cancellation and a review that arrives after a new edit.\\\midrule[0.25pt]
+7 & 13--14 & Add the dashboard, invitations, task corrections and notices. & Invite a contributor, transfer editing rights and accept a proposed correction.\\\midrule[0.25pt]
+8 & 15--16 & Test complete practice sessions and prepare the release and report. & Repeat the main use cases on the deployed application.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\textbf{Scope.} The project covers practice for IELTS Academic Writing Tasks 1 and 2. Students can share a workspace and take turns editing. Official testing and certification are outside the scope of the project.
+
+\clearpage
+
+\subsection{Staffing plan}
+
+The work is divided by responsibility. A team member can take on more than one role. For example, the developers responsible for the editor and database agree on what a save request contains and how the editor will recognize a successful save.
+
+\begingroup\small\renewcommand{\arraystretch}{1.29}
+\begin{tabularx}{\linewidth}{@{}L{3.26cm}YY@{}}\toprule\rowcolor{LaneBlue}
+\thead{Role} & \thead{Analysis and design} & \thead{Implementation and testing}\\\midrule
+\arrayrulecolor{Rule}
+Coordination & Set priorities and identify which features depend on others. & Review each sprint and prepare the demonstration.\\\midrule[0.25pt]
+Requirements and evaluation & Collect sample responses and describe how students use them. & Check whether students can find, understand and act on a correction.\\\midrule[0.25pt]
+Interface design & Specify what users enter and how they move between screens. & Build the editor and test it on wide and narrow screens.\\\midrule[0.25pt]
+Application services & Define the data exchanged during feedback and chat. & Check requests, process replies, handle cancellations and record charges.\\\midrule[0.25pt]
+Database design & Define tables, keys and the permissions for each role. & Test access rules and check what happens when two saves overlap or a transaction fails.\\\midrule[0.25pt]
+Testing and release & Plan tests for access, saving and billing. & Run the tests and check the deployed application.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+\subsection{CASE and engineering tools}
+The team uses UML for the activity, sequence and class diagrams and draws them in TikZ. TypeScript describes the data that components exchange. The team records database changes as PostgreSQL migrations so it can reproduce the schema used in testing.
+
+Git tracks changes to the source code. GitHub Actions checks the types, runs the automated tests and builds the application after a push.

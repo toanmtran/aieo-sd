@@ -1,0 +1,29 @@
+\begin{swimlane}{Administrator/6.3,Aieo/8.8}{P3\quad Observe a workspace for support}{The administrator follows a link from a review record.}{An administrator viewing the draft leaves the current editor in control.}
+\node[start] (zero) at (3.15,-0.54) {};
+\node[act,text width=4.25cm,minimum height=7mm] (first) at (3.15,-1.47) {Open workspace link};
+\node[act,text width=4.25cm,minimum height=7mm] (check) at (10.7,-2.24) {Check role and membership};
+\node[decision] (gate) at (10.7,-3.35) {};
+\node[act,text width=4.25cm,minimum height=7mm] (fail) at (3.15,-3.35) {Open as a member};
+\node[act,text width=4.25cm,minimum height=7mm] (proceed) at (10.7,-4.72) {View without taking over};
+\node[act,text width=4.25cm,minimum height=7mm] (input) at (3.15,-5.49) {Inspect the open draft};
+\node[act,text width=4.25cm,minimum height=7mm] (process) at (10.7,-6.26) {Monitor connection};
+\node[decision] (outcome) at (10.7,-7.37) {};
+\node[act,text width=4.25cm,minimum height=7mm] (alternative) at (3.15,-7.37) {Return to job details};
+\node[act,text width=4.25cm,minimum height=7mm] (result) at (10.7,-8.81) {Display latest changes};
+\node[end] (final) at (10.7,-9.80) {};
+\draw[flow] (zero)--(first);
+\draw[flow] (first.east) -| (check.north);
+\draw[flow] (check)--(gate);
+\draw[flow] (gate.west)--node[guard,above=1pt]{[member]}(fail.east);
+\draw[flow] (gate.south)--node[guard,right=2pt]{[observer]}(proceed.north);
+\draw[flow] (proceed.west) -| (input.north);
+\draw[flow] (input.east) -| (process.north);
+\draw[flow] (process)--(outcome);
+\draw[flow] (outcome.west)--node[guard,above=1pt]{[link lost]}(alternative.east);
+\draw[flow] (outcome.south)--node[guard,right=2pt]{[connected]}(result.north);
+\draw[flow] (result)--(final);
+\node[end] (stop1) at (3.15,-4.34) {};
+\draw[flow] (fail)--(stop1);
+\node[end] (stop2) at (3.15,-8.36) {};
+\draw[flow] (alternative)--(stop2);
+\end{swimlane}

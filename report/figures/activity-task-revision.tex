@@ -1,0 +1,39 @@
+\begin{swimlane}{Task maintainer/6.2,Aieo/8.8}
+  {T3\quad Accept or decline a task change}
+  {The task author or an administrator opens a pending proposal.}
+  {Only an accepted proposal creates a new task version.}
+\node[start] (s) at (3.1,-.5) {};
+\node[act] (open) at (3.1,-1.4) {Open a pending request};
+\node[act] (show) at (10.6,-1.4) {Show the differences};
+\node[act] (choose) at (3.1,-2.9) {Compare versions\\Choose accept or decline};
+\node[act,text width=5cm] (check) at (10.6,-2.9) {Check permission, request limit\\and pending status};
+\node[decision] (valid) at (10.6,-4.3) {};
+\node[act] (invalid) at (3.1,-4.3) {Read the error};
+\node[end] (stop) at (3.1,-5.5) {};
+\node[decision] (choice) at (10.6,-5.7) {};
+\node[act,text width=3.4cm] (yes) at (8.45,-7.25) {Save the revised task,\\version and decision};
+\node[act,text width=3.4cm] (no) at (12.75,-7.25) {Record the decline,\\reviewer and time};
+\node[decision] (merge) at (10.6,-8.55) {};
+\node[decision] (saved) at (10.6,-9.8) {};
+\node[act] (error) at (3.1,-9.8) {Save failed\\Request still pending};
+\node[end] (abort) at (3.1,-10.95) {};
+\node[act,text width=5cm] (notify) at (10.6,-11.5) {Show the decision and\\notify the proposer};
+\node[end] (e) at (10.6,-12.6) {};
+\draw[flow] (s)--(open);
+\draw[flow] (open)--(show);
+\draw[flow] (show.south)--(10.6,-2.1)-|(choose.north);
+\draw[flow] (choose)--(check);
+\draw[flow] (check)--(valid);
+\draw[flow] (valid)--node[guard,above]{[check failed]}(invalid);
+\draw[flow] (invalid)--(stop);
+\draw[flow] (valid)--node[guard,right]{[valid]}(choice);
+\draw[flow] (choice.west)-|node[guard,above,pos=.25]{[accept]}(yes.north);
+\draw[flow] (choice.east)-|node[guard,above,pos=.25]{[decline]}(no.north);
+\draw[flow] (yes.south)|-(merge.west);
+\draw[flow] (no.south)|-(merge.east);
+\draw[flow] (merge)--(saved);
+\draw[flow] (saved)--node[guard,above]{[save failed]}(error);
+\draw[flow] (error)--(abort);
+\draw[flow] (saved)--node[guard,right]{[saved]}(notify);
+\draw[flow] (notify)--(e);
+\end{swimlane}

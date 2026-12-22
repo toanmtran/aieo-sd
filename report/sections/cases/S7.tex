@@ -1,0 +1,42 @@
+\phantomsection\label{uc:S7}\pdfbookmark[3]{S7 Organize writing boxes}{uc-S7}
+{\sffamily\large\bfseries S7\enspace Organize writing boxes\par}
+
+\begingroup\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{3.12cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Use case code} & \thead{Use case name}\\\midrule
+\arrayrulecolor{Rule}
+\textbf{S7} & \textbf{Organize writing boxes}\\\midrule[0.25pt]
+\thead{Actor} & Learner\\\midrule[0.25pt]
+\thead{Usage} & Keep several attempts at the same task and arrange them in the desired order.\\\midrule[0.25pt]
+\thead{Activation event} & The editor chooses where to add a box or which box to move.\\\midrule[0.25pt]
+\thead{Preconditions} & The workspace has loaded and the learner holds its editing lease.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Main event flow}
+
+\begingroup\small\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}L{2.36cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Index} & \thead{Performed by} & \thead{Action}\\\midrule
+\arrayrulecolor{Rule}
+1 & Learner & Select a position for a new box or choose an existing box and a direction.\\\midrule[0.25pt]
+2 & System & Check who holds the lease, how many boxes the project contains and whether another move is pending.\\\midrule[0.25pt]
+3 & System & Send the project ID, box type and proposed move or insertion to the database.\\\midrule[0.25pt]
+4 & System & Check the requested position and save all the new positions together.\\\midrule[0.25pt]
+5 & System & Use the IDs in the reply to put the boxes in order without replacing their text.\\\midrule[0.25pt]
+6 & Learner & Check the new order and resume writing.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+\subsubsection{Alternative and exception flows}
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{1.22cm}Y@{}}\toprule\rowcolor{LaneBlue}
+\thead{Step} & \thead{Condition and response}\\\midrule
+\arrayrulecolor{Rule}
+2a & When the workspace has 30 writing boxes, disable the option to add another.\\\midrule[0.25pt]
+2b & If another move is still in progress, wait for the result before starting a new one.\\\midrule[0.25pt]
+4a & Apply a move to the order currently saved. If the learner has lost the lease, the box no longer exists or the box limit is reached, reject the change and keep the last saved order.\\\arrayrulecolor{black}\bottomrule
+\end{tabularx}\par\endgroup
+
+{\small\textbf{Postconditions.} The boxes appear in the saved order. Each box keeps its comments and any text the learner typed while waiting for the server.\par}
+
+\smallskip{\sffamily\footnotesize FR4\hfill Activity on p.~\hyperref[act:S7]{\pageref*{act:S7}}\qquad Sequence on p.~\hyperref[seq:S7]{\pageref*{seq:S7}}\par}

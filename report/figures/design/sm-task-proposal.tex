@@ -1,0 +1,19 @@
+% State machine of M_TaskProposal (status of one proposed task change) -- hand-drawn.
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2.1mm,width=1.6mm]}]
+\tikzset{tr/.style={uline,->},lab/.style={tlabel,align=left}}
+\node[ucomposite,minimum width=15.2cm,minimum height=6.6cm,anchor=north west] (rec) at (.5,-1.5) {};
+\node[font=\ufont\bfseries,anchor=north west] at (.65,-1.55) {Recorded};
+\draw[uline] (.5,-2.0) -- (15.7,-2.0);
+% initial transition (creation)
+\node[uinit] (i0) at (.6,0) {};
+\node[ustatebig,text width=3.5cm,anchor=north west] (pen) at (1.2,-3.6) {\textbf{Pending}\nodepart{two}visible to the contributor,\\the task creator and\\administrators};
+\draw[tr] (i0) -- (2.0,0) -- node[lab,right=2pt,pos=.22]{\guillemotleft create\guillemotright\ submit(draft) [caller is signed in $\wedge$ caller is not the task creator $\wedge$ task is not a system task $\wedge$\\%
+\hspace*{1.2em}no pending proposal of the caller for this task $\wedge$ fewer than 20 proposals $\wedge$ 60\,s since the last one $\wedge$ type unchanged]\\%
+/ notify the task creator} (2.0,-3.6);
+\node[ustatebig,text width=4.1cm,anchor=north west] (acc) at (10.9,-3.0) {\textbf{Accepted}\nodepart{two}task content replaced; a new task\\version refers to this proposal;\\visible to everyone if the task is public};
+\node[ustatebig,text width=4.1cm,anchor=north west] (dec) at (10.9,-5.85) {\textbf{Declined}\nodepart{two}kept as history for the contributor,\\the task creator and administrators};
+\draw[tr] (pen.east|-0,-3.95) -- node[lab,above=1pt,align=center]{accept() [reviewer is the task creator $\vee$ administrator]\\/ copy content to the task; add version;\\reviewedAt, reviewedBy := now, reviewer;\\notify the contributor} (acc.west|-0,-3.95);
+\draw[tr] (3.6,-4.92) |- node[lab,below=1pt,pos=.75,align=center]{decline() [reviewer is the task creator $\vee$ administrator]\\/ reviewedAt, reviewedBy := now, reviewer;\\notify the contributor} (dec.west|-0,-6.3);
+\node[ufinal] (fin) at (8.1,-9.2) {};
+\draw[tr] (8.1,-8.1) -- node[lab,right=2pt]{taskDeleted, contributorDeleted / delete the proposal and its notifications} (fin);
+\end{tikzpicture}

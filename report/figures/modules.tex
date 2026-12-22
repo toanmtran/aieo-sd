@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\node[whitebox,rounded corners=0pt,text width=13.8cm,minimum height=1.25cm] (app) at (7.65,0) {\textbf{Pages and routes}\\Build pages and handle requests};
+\node[whitebox,rounded corners=0pt,text width=3.7cm,minimum height=1.8cm] (ui) at (2.3,-3.1) {\textbf{UI components}\\Header, editor, panels\\State and callbacks};
+\node[whitebox,rounded corners=0pt,text width=3.7cm,minimum height=1.8cm] (features) at (7.65,-3.1) {\textbf{Application logic}\\Workspace, tasks, chat\\Load data and apply edits};
+\node[whitebox,rounded corners=0pt,text width=3.7cm,minimum height=1.8cm] (adapters) at (13,-3.1) {\textbf{External adapters}\\Supabase and providers\\Send requests and read replies};
+\node[whitebox,rounded corners=0pt,text width=8.3cm,minimum height=1.25cm] (contracts) at (7.65,-6.6) {\textbf{Shared types}\\Requests, replies and stored records};
+\foreach \id in {app,ui,features,adapters,contracts}
+  \draw[assoc,fill=LaneBlue] (\id.north west) rectangle ($(\id.north west)+(1.35,.3)$);
+\draw[dep] (2.3,-.63)--(ui.north);
+\draw[dep] (7.65,-.63)--(features.north);
+\draw[dep] (13,-.63)--(adapters.north);
+\draw[dep] (ui)--(features);\draw[dep] (features)--(adapters);
+\draw[dep] (ui.south)--(2.3,-6.6)--(contracts.west);
+\draw[dep] (features.south)--(contracts.north);
+\draw[dep] (adapters.south)--(13,-6.6)--(contracts.east);
+\node[smallnote,align=center,text width=14.8cm] at (7.65,-8.1) {Dashed arrows point from a dependent package to the package it uses.\\Library and type modules do not depend on pages or components.};
+\end{tikzpicture}
